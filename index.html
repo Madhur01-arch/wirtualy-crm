@@ -42,6 +42,7 @@ a{-webkit-tap-highlight-color:transparent}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 @media(max-width:600px){.wrap{padding:0 14px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.offer{margin-top:10px;padding:12px;border:2px solid #000;border-radius:14px;background:#fafafa}.offer p{margin:0 0 8px}.offer .acts{margin:0}.offer [data-cd]{font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -745,6 +746,31 @@ const hue=n=>{let h=0;for(const c of String(n||''))h=(h*31+c.charCodeAt(0))%360;
 const zb=()=>document.querySelectorAll('.side .tab b').forEach(b=>b.toggleAttribute('data-z',!b.textContent||b.textContent==='0'));
 const initials=n=>esc((n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase());
 const stars=r=>{r=+r||0;return r?'★'.repeat(r)+'☆'.repeat(5-r):''};
+const SVC_CAT=[['Plumbing',['Leak repair','Drain cleaning','Water heater install','Toilet repair','Faucet install','Sump pump']],['Electrical',['Panel upgrade','Lighting install','Outlet / switch repair','EV charger install','Wiring inspection']],['HVAC',['Furnace repair','Furnace install','AC repair','AC install','Duct cleaning','Thermostat install']],['Cleaning',['Home cleaning','Deep cleaning','Move-out cleaning','Office cleaning','Carpet cleaning','Window cleaning']],['Landscaping',['Lawn mowing','Garden maintenance','Tree trimming','Sod install','Interlock / patio']],['Snow removal',['Driveway clearing','Salting','Seasonal snow contract']],['Painting',['Interior painting','Exterior painting','Deck staining','Drywall repair']],['Moving',['Local move','Long-distance move','Packing','Junk removal']],['Security',['Camera install','Alarm system','Smart lock install']],['IT & internet',['Wi-Fi setup','Computer repair','Network install','Printer setup']],['Handyman',['General repairs','Furniture assembly','TV mounting','Door / window repair']],['Roofing',['Roof repair','Roof replacement','Eavestrough cleaning']],['Appliance repair',['Washer / dryer repair','Fridge repair','Dishwasher repair']],['Pest control',['Rodent control','Insect treatment','Wildlife removal']]];
+function svcOpts(v,cur){const all=new Set(SVC_CAT.flatMap(g=>g[1])),vs=v?uniq((v.services||[]).map(x=>x.name).filter(Boolean)):[];let h='<option value="">Choose service…</option>';
+  if(vs.length)h+=`<optgroup label="${esc(v.name)}’s services">${vs.map(n=>`<option>${esc(n)}</option>`).join('')}</optgroup>`;
+  h+=SVC_CAT.map(([g,l])=>`<optgroup label="${esc(g)}">${l.filter(n=>!vs.includes(n)).map(n=>`<option>${esc(n)}</option>`).join('')}</optgroup>`).join('');
+  const ex=uniq(D.vendors.flatMap(x=>(x.services||[]).map(z=>z.name))).filter(n=>n&&!all.has(n)&&!vs.includes(n)).sort();
+  if(ex.length)h+=`<optgroup label="More from your vendors">${ex.map(n=>`<option>${esc(n)}</option>`).join('')}</optgroup>`;
+  if(cur&&cur!=='__other'&&!all.has(cur)&&!vs.includes(cur)&&!ex.includes(cur))h+=`<option>${esc(cur)}</option>`;
+  return h+'<option value="__other">Other – type it…</option>'}
+const svcGroup=s=>(SVC_CAT.find(([,l])=>l.includes(s))||[''])[0];
+const vDoes=(v,s)=>{if(!s||s==='__other')return true;const n=s.toLowerCase(),vs=(v.services||[]).map(x=>(x.name||'').toLowerCase());if(vs.includes(n))return true;const g=svcGroup(s),cat=String(v.category||'').toLowerCase();
+  if(g&&cat&&(cat.includes(g.toLowerCase().split(/[ &]/)[0])||g.toLowerCase().includes(cat.split(/[ &]/)[0])))return true;const k=icKey(g+' '+s);return k!=='tool'&&icKey(v.category,vs.join(' '))===k};
+function areaVendors(area,svc,skip){const inA=sorted(D.vendors).filter(v=>v.status!=='Inactive'&&vAreas(v).includes(area)),m=inA.filter(v=>vDoes(v,svc)),ok=v=>!(skip||[]).includes(v.id);return{list:(m.length?m:inA).filter(ok),matched:!!m.length}}
+function nextVendor(area,svc,skip){if(!area)return null;const l=areaVendors(area,svc,skip).list.slice().sort((a,b)=>((a.rr||{})[area]||0)-((b.rr||{})[area]||0));return l[0]||null}
+async function markTurn(vid,area){const v=byId('vendors',vid);if(!v||!area)return;await persist('vendors',{...v,rr:{...(v.rr||{}),[area]:Date.now()}})}
+async function passOn(ap,why){const area=ap.area||(byId('customers',ap.customerId)||{}).area||'',tried=uniq([...(ap.tried||[]),ap.vendorId]),nv=nextVendor(area,ap.service,tried);
+  if(!nv){await persist('appointments',{...ap,acc:why,tried,accAt:Date.now(),updated:Date.now()});return null}
+  const y={...ap,vendorId:nv.id,acc:'pending',offerAt:Date.now(),accAt:0,tried:[...tried,nv.id],area,updated:Date.now()};
+  await persist('appointments',y);await markTurn(nv.id,area);const c=byId('customers',ap.customerId);if(c&&c.vendorId===ap.vendorId)await persist('customers',{...c,vendorId:nv.id,updated:Date.now()});
+  await bookingNote(y,ap);return nv}
+const OFFER=10*60e3;
+const accLeft=a=>a.acc==='pending'?Math.max(0,(a.offerAt||0)+OFFER-Date.now()):0;
+const accSt=a=>a.status!=='Scheduled'||!a.acc?'':a.acc==='pending'?(accLeft(a)>0?'wait':'expired'):a.acc;
+const fmtCd=ms=>{const t=Math.ceil(ms/1e3);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+const accPill=a=>{const s=accSt(a);return s==='wait'?`<span class="pill Soon">Waiting for vendor · ${Math.ceil(accLeft(a)/60e3)} min</span>`:s==='accepted'?'<span class="pill Paid">Vendor accepted</span>':s==='rejected'?'<span class="pill Overdue">Vendor declined</span>':s==='expired'?'<span class="pill Overdue">No reply from vendor</span>':''};
+const accShort=a=>{const s=accSt(a);return s==='wait'?'<span class="pill Soon">Waiting</span>':s==='rejected'?'<span class="pill Overdue">Declined</span>':s==='expired'?'<span class="pill Overdue">No reply</span>':''};
 const isSoon=a=>a.status==='Scheduled'&&a.startMs>Date.now()&&a.startMs-Date.now()<=H2;
 const num=v=>{const n=parseFloat(String(v??'').replace(/[^0-9.\-]/g,''));return isNaN(n)?0:n};
 const money=n=>(n<0?'-':'')+'$'+Math.abs(+n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -770,8 +796,8 @@ const vAreas=v=>Array.isArray(v.areas)&&v.areas.length?v.areas:String(v.area||''
 const areaTxt=v=>{const a=vAreas(v);return a.length>=GTA.length?'All GTA':a.length>3?a.slice(0,3).join(', ')+' +'+(a.length-3)+' more':a.join(', ')};
 const F={
  vendors:[['name','Vendor name *','text',null,1],['category','Category','list'],['status','Status','select',['Active','Preferred','Prospect','Inactive']],['priority','Priority','select',['Medium','High','Low']],['area','Areas served','areas',null,1],['contact','Contact person','text'],['rating','Rating','rating'],['email','Email','email'],['phone','Phone','tel'],['website','Website','url'],['renewal','Contract renewal','date'],['commRate','Default commission %','number'],['address','Address','text',null,1],['notes','Notes','textarea',null,1]],
- customers:[['area','1. Area *','gta',null,1],['vendorId','2. Assign to vendor','vendA'],['service','Service','svc'],['name','Customer name *','text',null,1],['phone','Phone','tel'],['address','Address','text',null,1],['bkDate','Job date (optional)','date'],['bkTime','Job time','time'],['notes','Notes','textarea',null,1]],
- appointments:[['customerId','Customer *','cust'],['area','Area','gta'],['vendorId','Vendor','vendA'],['service','Service','svc'],['status','Status','select',['Scheduled','Completed','Cancelled']],['priority','Priority','select',['Medium','High','Low']],['date','Date *','date'],['time','Time *','time'],['duration','Length','select',['30 min','1 hour','1.5 hours','2 hours','3 hours','Half day','Full day']],['location','Location','text'],['price','Job price (customer pays vendor)','number'],['commRate','Commission %','number'],['commission','Your commission ($)','number'],['notes','Notes','textarea',null,1]],
+ customers:[['area','1. Area *','gta',null,1],['service','2. Service','svc'],['vendorId','3. Assign to vendor','vendA'],['name','Customer name *','text',null,1],['phone','Phone','tel'],['address','Address','text',null,1],['bkDate','Job date (optional)','date'],['bkTime','Job time','time'],['notes','Notes','textarea',null,1]],
+ appointments:[['customerId','Customer *','cust'],['area','Area','gta'],['service','Service','svc'],['vendorId','Vendor','vendA'],['status','Status','select',['Scheduled','Completed','Cancelled']],['priority','Priority','select',['Medium','High','Low']],['date','Date *','date'],['time','Time *','time'],['duration','Length','select',['30 min','1 hour','1.5 hours','2 hours','3 hours','Half day','Full day']],['location','Location','text'],['price','Job price (customer pays vendor)','number'],['commRate','Commission %','number'],['commission','Your commission ($)','number'],['notes','Notes','textarea',null,1]],
  payments:[['party','Who owes you *','party',null,1],['title','What it’s for','text'],['amount','Original price *','number'],['due','Due date','date'],['priority','Priority','select',['Medium','High','Low']],['method','Expected payment method','select',['','E-transfer','Cash','Credit card','Debit','Cheque','Bank transfer','Other']],['appointmentId','Linked appointment','appt',null,1],['notes','Notes','textarea',null,1]]
 };
 const label={vendors:'vendor',customers:'customer',appointments:'appointment',payments:'payment'};
@@ -859,7 +885,7 @@ function rowHTML(x){
   const hp=x.priority==='High'?'<span class="pill Overdue">High</span>':'';
   const wrap=(av,h,sub,right)=>`<div class="row${on}" tabindex="0" data-id="${esc(x.id)}">${av}<div><h3>${h}</h3><small>${sub||'&nbsp;'}</small></div><span class="rt">${right}${hp}</span></div>`;
   if(tab==='appointments'){const d=new Date(x.startMs);const st=isSoon(x)?'Soon':x.status;
-    return wrap(`<div class="av dt">${esc(d.toLocaleDateString(undefined,{month:'short'}))}<b>${d.getDate()}</b></div>`,esc(cName(x.customerId)),ico(icKey(x.service,(byId('vendors',x.vendorId)||{}).category),'xs')+[fmtT(x.startMs),x.service,vName(x.vendorId)].filter(Boolean).map(esc).join(' · '),`<span class="pill ${cls(st)}">${esc(st)}</span>`);}
+    return wrap(`<div class="av dt">${esc(d.toLocaleDateString(undefined,{month:'short'}))}<b>${d.getDate()}</b></div>`,esc(cName(x.customerId)),ico(icKey(x.service,(byId('vendors',x.vendorId)||{}).category),'xs')+[fmtT(x.startMs),x.service,vName(x.vendorId)].filter(Boolean).map(esc).join(' · '),(accShort(x)||`<span class="pill ${cls(st)}">${esc(st)}</span>`));}
   if(tab==='payments'){const st=pStat(x),b=pBal(x),P=party(x.party);
     return wrap(`<div class="av${P.type==='Vendor'?' v':''}" style="--h:${hue(pName(x.party))}">${initials(pName(x.party))}</div>`,esc(pName(x.party)),[P.type,x.title,x.due&&st!=='Paid'?'Due '+fmtD(x.due):''].filter(Boolean).map(esc).join(' · '),pRep(x).length?'<span class="pill Soon">Check payment</span>':`<span class="pill ${cls(st)}">${esc(st==='Paid'?'Paid':money(b))}</span>`);}
   const sub=tab==='vendors'?[vUnread(x)?vUnread(x)+' new message'+(vUnread(x)>1?'s':''):'',x.category||'No category',areaTxt(x),x.portalUser?'Portal on':'',(x.services||[]).length+' service'+((x.services||[]).length===1?'':'s')]:[x.area,x.phone,x.vendorId?'→ '+vName(x.vendorId):''];
@@ -881,7 +907,7 @@ const tel=v=>v?`<a href="tel:${esc(String(v).replace(/[^\d+]/g,''))}">${esc(v)}<
 const mail=v=>v?`<a href="mailto:${esc(v)}">${esc(v)}</a>`:'';
 function apptList(list,empty,who){
   list=list.slice().sort((a,b)=>b.startMs-a.startMs);
-  return list.length?list.map(a=>{const st=isSoon(a)?'Soon':a.status;return `<div class="svc lk" data-open="appointments:${esc(a.id)}"><b>${esc(fmtDT(a.startMs))}</b><span class="pill ${cls(st)}">${esc(st)}</span><small class="wi">${ico(icKey(a.service,(byId('vendors',a.vendorId)||{}).category),'xs')}${esc([who==='c'?cName(a.customerId):vName(a.vendorId),a.service].filter(Boolean).join(' · '))}</small></div>`}).join(''):`<p style="color:var(--mut)">${empty}</p>`;
+  return list.length?list.map(a=>{const st=isSoon(a)?'Soon':a.status;return `<div class="svc lk" data-open="appointments:${esc(a.id)}"><b>${esc(fmtDT(a.startMs))}</b>${accShort(a)||`<span class="pill ${cls(st)}">${esc(st)}</span>`}<small class="wi">${ico(icKey(a.service,(byId('vendors',a.vendorId)||{}).category),'xs')}${esc([who==='c'?cName(a.customerId):vName(a.vendorId),a.service].filter(Boolean).join(' · '))}</small></div>`}).join(''):`<p style="color:var(--mut)">${empty}</p>`;
 }
 function payList(list,empty){
   return list.length?list.map(p=>{const st=pStat(p);return `<div class="svc lk" data-open="payments:${esc(p.id)}"><b>${esc(p.title||'Payment')}</b><span class="pill ${cls(st)}">${esc(st==='Paid'?'Paid':money(pBal(p))+' owed')}</span><small>${esc(['Total '+money(pTot(p)),pUp(p)?'incl. '+money(pUp(p))+' upsell':'',p.due?'Due '+fmtD(p.due):''].filter(Boolean).join(' · '))}</small></div>`}).join(''):`<p style="color:var(--mut)">${empty}</p>`;
@@ -912,11 +938,12 @@ function renderDetail(){
   }else if(tab==='appointments'){
     const c=byId('customers',x.customerId)||{},v=byId('vendors',x.vendorId);
     const st=isSoon(x)?'Soon':x.status;
-    d.innerHTML=back+`<h2>${esc(fmtDT(x.startMs))}</h2><div class="meta">${prPill(x)}${x.service?`<span class="pill wi">${ico(icKey(x.service,v&&v.category),'xs')}${esc(x.service)}</span>`:''}<span class="pill ${cls(st)}">${esc(st==='Soon'?'Starts within 2 hours':st)}</span>${x.duration?`<span class="pill">${esc(x.duration)}</span>`:''}</div>
+    d.innerHTML=back+`<h2>${esc(fmtDT(x.startMs))}</h2><div class="meta">${prPill(x)}${x.service?`<span class="pill wi">${ico(icKey(x.service,v&&v.category),'xs')}${esc(x.service)}</span>`:''}<span class="pill ${cls(st)}">${esc(st==='Soon'?'Starts within 2 hours':st)}</span>${accPill(x)}${x.duration?`<span class="pill">${esc(x.duration)}</span>`:''}</div>
     ${grid([['Customer',esc(c.name||'Unknown customer')],['Customer phone',tel(c.phone)],['Customer email',mail(c.email)],['Vendor',esc(v?v.name:'')],['Vendor phone',tel(v?v.phone:'')],['Service',esc(x.service)],['Location',addr(x.location||c.address)],['Job price (customer pays vendor)',num(x.price)?esc(money(num(x.price))):''],['Your commission',num(x.commission)?esc(money(num(x.commission))+(num(x.commRate)?' ('+num(x.commRate)+'%)':'')):'']])}
     <h3>Payments for this appointment</h3>${payList(D.payments.filter(p=>p.appointmentId===x.id),'None recorded.')}
     ${x.notes?`<div class="notes">${esc(x.notes)}</div>`:''}
-    <p class="hint">${x.status==='Scheduled'&&x.startMs>Date.now()?(x.reminded?'Reminder sent.':'You’ll get a reminder about 2 hours before.'):''}</p>${acts((x.status==='Scheduled'?'<button type="button" data-act="done">✓ Mark completed</button>':'')+'<button type="button" data-act="pay">Add payment owed</button>')}`;
+    ${['rejected','expired'].includes(accSt(x))?`<p class="hint"><b>${esc(v?v.name:'The vendor')} ${accSt(x)==='rejected'?'declined this job':'did not reply within 10 minutes'}.</b> ${(x.tried||[]).length>1?'Already tried: '+esc((x.tried||[]).map(vName).join(', '))+'. ':''}No other vendor in ${esc(x.area||'this area')} is left to try. Tap Edit to pick a vendor, or send it again.</p>`:accSt(x)==='wait'?`<p class="hint">${esc(v?v.name:'The vendor')} has ${esc(fmtCd(accLeft(x)))} left to accept or decline.</p>`:''}
+    <p class="hint">${x.status==='Scheduled'&&x.startMs>Date.now()?(x.reminded?'Reminder sent.':'You’ll get a reminder about 2 hours before.'):''}</p>${acts((['rejected','expired'].includes(accSt(x))&&v?'<button type="button" data-act="resend">Send to vendor again</button>':'')+(x.status==='Scheduled'?'<button type="button" data-act="done">✓ Mark completed</button>':'')+'<button type="button" data-act="pay">Add payment owed</button>')}`;
   }else{
     const P=party(x.party),t=pTot(x),pd=pPaid(x),b=pBal(x),st=pStat(x),a=byId('appointments',x.appointmentId),r=P.rec||{};
     const pct=t>0?Math.min(100,Math.round(pd/t*100)):0;
@@ -946,7 +973,7 @@ function fieldHTML([k,l,t,o,full]){
   else if(t==='areas')inp=`<div class="achips">${GTA.map(c=>`<label class="ach"><input type="checkbox" name="${k}_c" value="${esc(c)}"><span>${esc(c)}</span></label>`).join('')}</div><div class="aacts"><button type="button" data-allgta="1">Select all GTA</button><button type="button" data-allgta="0">Clear</button></div>`;
   else if(t==='gta')inp=`<select name="${k}"${req}><option value="">Choose area…</option>${GTA.map(c=>`<option>${esc(c)}</option>`).join('')}</select>`;
   else if(t==='vendA')inp=`<select name="${k}"><option value="">Choose an area first</option></select><span class="hint" id="vaH"></span>`;
-  else if(t==='svc')inp=`<input name="${k}" list="dl-svc" placeholder="Pick or type" autocomplete="off"><datalist id="dl-svc"></datalist>`;
+  else if(t==='svc')inp=`<select name="${k}"><option value="">Choose service…</option></select><input name="svcO" placeholder="Type the service" autocomplete="off" hidden>`;
   else if(t==='number')inp=`<input name="${k}" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00"${req}>`;
   else inp=`<input name="${k}" type="${t}"${req}${t==='url'?' placeholder="https://" inputmode="url"':''}${t==='email'?' autocomplete="off"':''}>`;
   return `<label${c}>${l}${inp}</label>`;
@@ -963,7 +990,7 @@ function updSum(){
   const p={amount:$('#frm').elements.amount.value,upsells:readLines('#ups',LINES.upsells),received:readLines('#rcv',LINES.received)};
   s.textContent=`Total ${money(pTot(p))} · Received ${money(pPaid(p))} · Still owed ${money(Math.max(0,pBal(p)))}`;
 }
-function syncSvc(){const f=$('#frm'),v=byId('vendors',f.elements.vendorId.value);$('#dl-svc').innerHTML=(v?v.services||[]:[]).map(s=>`<option value="${esc(s.name)}">`).join('')}
+function syncSvc(keep){const E=$('#frm').elements;if(!E.service||E.service.tagName!=='SELECT')return;const cur=keep!=null?keep:E.service.value,v=E.vendorId?byId('vendors',E.vendorId.value):null;E.service.innerHTML=svcOpts(v,cur);E.service.value=cur||'';if(E.service.value!==(cur||''))E.service.value='';E.svcO.hidden=E.service.value!=='__other'}
 function openForm(x,preset,extra){
   editId=x?x.id:null;const f=$('#frm');
   f.innerHTML=`<h2>${x?'Edit':'Add'} ${label[tab]}</h2><div class="fg">${F[tab].map(fieldHTML).join('')}</div>`+
@@ -977,16 +1004,17 @@ function openForm(x,preset,extra){
   f.querySelectorAll('[data-allgta]').forEach(b=>b.onclick=()=>f.querySelectorAll('.ach input').forEach(c=>c.checked=b.dataset.allgta==='1'));
   if(tab==='vendors'){(x&&x.services&&x.services.length?x.services:[{}]).forEach(s=>lineRow('#svcs',LINES.services,s));$('#addSvc').onclick=()=>lineRow('#svcs',LINES.services).querySelector('input').focus()}
   if(f.elements.area&&f.elements.vendorId&&F[tab].some(z=>z[2]==='vendA')){const E=f.elements;
-    const fill=keep=>{const a=E.area.value,cur=keep||E.vendorId.value,fit=a?sorted(D.vendors).filter(v=>vAreas(v).includes(a)&&v.status!=='Inactive'):[],rest=sorted(D.vendors).filter(v=>!fit.includes(v));
-      E.vendorId.innerHTML=`<option value="">${a?(fit.length?'Choose vendor…':'No vendor covers '+esc(a)+' yet'):'Choose an area first'}</option>`+(fit.length?`<optgroup label="Vendors in ${esc(a)}">${fit.map(v=>`<option value="${esc(v.id)}">${esc(v.name)}${v.category?' – '+esc(v.category):''}</option>`).join('')}</optgroup>`:'')+(a&&rest.length?`<optgroup label="Other vendors">${rest.map(v=>`<option value="${esc(v.id)}">${esc(v.name)}</option>`).join('')}</optgroup>`:'');
-      E.vendorId.value=[...E.vendorId.options].some(o=>o.value===cur)?cur:'';
-      $('#vaH').textContent=a?(fit.length?fit.length+(fit.length>1?' vendors cover ':' vendor covers ')+a:''):'';syncSvc()};
-    E.area.addEventListener('input',()=>fill());E.vendorId.addEventListener('input',syncSvc);
-    if(E.customerId)E.customerId.addEventListener('input',()=>{const c=byId('customers',E.customerId.value);if(c){if(c.area){E.area.value=c.area}fill(c.vendorId||'');if(c.address&&!E.location.value)E.location.value=c.address;if(c.service&&!E.service.value)E.service.value=c.service}});
+    const fill=keep=>{const a=E.area.value,sv=E.service.value,cur=keep||E.vendorId.value,AV=a?areaVendors(a,sv):{list:[],matched:false},fit=AV.list,rest=sorted(D.vendors).filter(v=>!fit.includes(v)),nv=a?nextVendor(a,sv):null;
+      E.vendorId.innerHTML=`<option value="">${a?(fit.length?'Choose vendor yourself…':'No vendor covers '+esc(a)+' yet'):'Choose an area first'}</option>`+(nv?`<option value="__auto">⟳ Auto – next in line: ${esc(nv.name)}</option>`:'')+(fit.length?`<optgroup label="${AV.matched&&sv&&sv!=='__other'?esc(sv)+' vendors in '+esc(a):'Vendors in '+esc(a)}">${fit.map(v=>`<option value="${esc(v.id)}">${esc(v.name)}${v.category?' – '+esc(v.category):''}</option>`).join('')}</optgroup>`:'')+(a&&rest.length?`<optgroup label="Other vendors">${rest.map(v=>`<option value="${esc(v.id)}">${esc(v.name)}</option>`).join('')}</optgroup>`:'');
+      E.vendorId.value=cur&&[...E.vendorId.options].some(o=>o.value===cur)?cur:(nv&&!editId?'__auto':'');
+      $('#vaH').textContent=a?(fit.length?(sv&&sv!=='__other'&&!AV.matched?'No '+sv+' vendor in '+a+' – showing all vendors there. ':'')+(fit.length>1?fit.length+' vendors take turns here':'1 vendor covers '+a):''):'';syncSvc()};
+    E.area.addEventListener('input',()=>fill());E.service.addEventListener('input',()=>{E.svcO.hidden=E.service.value!=='__other';if(E.service.value==='__other')E.svcO.focus();fill()});E.vendorId.addEventListener('input',()=>syncSvc());
+    if(E.customerId)E.customerId.addEventListener('input',()=>{const c=byId('customers',E.customerId.value);if(c){if(c.area){E.area.value=c.area}if(c.service&&!E.service.value)syncSvc(c.service);fill(c.vendorId||'');if(c.address&&!E.location.value)E.location.value=c.address}});
+    syncSvc(src.service||'');
     if(!src.area&&src.customerId){const c=byId('customers',src.customerId);if(c&&c.area)E.area.value=c.area}
     if(!src.area&&src.vendorId){const v=byId('vendors',src.vendorId);if(v&&vAreas(v).length===1)E.area.value=vAreas(v)[0]}
     fill(src.vendorId||'');}
-  if(tab==='appointments'){syncSvc();
+  if(tab==='appointments'){
     const E=f.elements,calc=()=>{const p=num(E.price.value),r=num(E.commRate.value);if(p&&r)E.commission.value=(Math.round(p*r)/100).toFixed(2)};
     E.price.addEventListener('input',calc);E.commRate.addEventListener('input',calc);
     E.commRate.step='0.1';E.commRate.max='100';E.commRate.placeholder='e.g. 15';E.price.placeholder='e.g. 500';
@@ -1010,6 +1038,8 @@ $('#frm').addEventListener('submit',async e=>{
   const x=Object.assign({},old||{},{id:editId||uid(tab[0]),created:old?old.created:Date.now(),updated:Date.now()});
   F[tab].forEach(([k,,t])=>{if(t==='areas'){x.areas=[...f.querySelectorAll(`[name="${k}_c"]:checked`)].map(c=>c.value);x[k]=x.areas.join(', ');return}const v=f.elements[k].value.trim();x[k]=t==='rating'?+v:t==='number'?num(v):v});
   if(tab==='vendors')x.services=readLines('#svcs',LINES.services).filter(s=>s.name);
+  if(f.elements.svcO&&x.service==='__other')x.service=f.elements.svcO.value.trim();
+  if(x.vendorId==='__auto'){const nv=nextVendor(x.area,x.service);x.vendorId=nv?nv.id:'';x.auto=true}
   if(tab==='payments'){if(!x.party){toast('Choose who owes you');return}x.upsells=readLines('#ups',LINES.upsells);x.received=readLines('#rcv',LINES.received)}
   if(tab==='appointments'){
     if(!x.customerId){toast('Choose a customer');return}
@@ -1017,10 +1047,12 @@ $('#frm').addEventListener('submit',async e=>{
     if(isNaN(x.startMs)){toast('Check the date and time');return}
     x.tz=Intl.DateTimeFormat().resolvedOptions().timeZone;
     x.reminded=old&&old.startMs===x.startMs?!!old.reminded:false;
+    if(!x.vendorId){x.acc='';x.offerAt=0}else if(x.status==='Scheduled'&&(!old||old.vendorId!==x.vendorId)){x.acc='pending';x.offerAt=Date.now();x.accAt=0;x.tried=uniq([...(old&&old.tried||[]),x.vendorId]);if(!x.area)x.area=(byId('customers',x.customerId)||{}).area||''}
   }else if(tab!=='payments'&&!x.name)return;
   if(tab==='customers'){var bk=x.vendorId&&x.bkDate&&x.bkTime?{d:x.bkDate,t:x.bkTime}:null;delete x.bkDate;delete x.bkTime}
   try{await persist(tab,x);if(tab==='appointments')bookingNote(x,old);let m=[];
-    if(tab==='customers'&&bk){const v=byId('vendors',x.vendorId)||{},st=new Date(bk.d+'T'+bk.t).getTime();if(!isNaN(st)){const ap={id:uid('a'),customerId:x.id,vendorId:x.vendorId,service:x.service||'',status:'Scheduled',priority:'Medium',date:bk.d,time:bk.t,duration:'1 hour',location:x.address||'',area:x.area||'',notes:'',price:0,commRate:num(v.commRate)||0,commission:0,startMs:st,tz:Intl.DateTimeFormat().resolvedOptions().timeZone,reminded:false,created:Date.now(),updated:Date.now()};await persist('appointments',ap);bookingNote(ap,null);m=['job booked with '+(v.name||'vendor')]}}if(tab==='appointments'&&x.status==='Completed'&&(!old||old.status!=='Completed'))m=await complete(x);sel=x.id;$('#dlg').close();toast(m.length?(tab==='customers'?'Customer added · '+m[0]:'Completed · added '+m.join(' and ')):old?'Saved':'Added');render();if(narrow())document.body.classList.add('det')}catch(err){toast('Could not save. Check your access and try again.')}
+    if(x.vendorId&&(!old||old.vendorId!==x.vendorId)&&(tab==='customers'||tab==='appointments'&&x.acc==='pending'))await markTurn(x.vendorId,x.area||(byId('customers',x.customerId)||{}).area);
+    if(tab==='customers'&&bk){const v=byId('vendors',x.vendorId)||{},st=new Date(bk.d+'T'+bk.t).getTime();if(!isNaN(st)){const ap={id:uid('a'),customerId:x.id,vendorId:x.vendorId,service:x.service||'',status:'Scheduled',priority:'Medium',date:bk.d,time:bk.t,duration:'1 hour',location:x.address||'',area:x.area||'',notes:'',price:0,commRate:num(v.commRate)||0,commission:0,startMs:st,tz:Intl.DateTimeFormat().resolvedOptions().timeZone,reminded:false,acc:'pending',offerAt:Date.now(),tried:[x.vendorId],created:Date.now(),updated:Date.now()};await persist('appointments',ap);bookingNote(ap,null);m=['job offered to '+(v.name||'vendor')]}}if(tab==='appointments'&&x.status==='Completed'&&(!old||old.status!=='Completed'))m=await complete(x);sel=x.id;$('#dlg').close();toast(!m.length&&tab==='customers'&&x.auto&&x.vendorId&&!old?'Customer added · assigned to '+vName(x.vendorId):m.length?(tab==='customers'?'Customer added · '+m[0]:'Completed · added '+m.join(' and ')):old?'Saved':'Added');render();if(narrow())document.body.classList.add('det')}catch(err){toast('Could not save. Check your access and try again.')}
 });
 
 /* completing a job adds what's owed to Payments */
@@ -1081,6 +1113,7 @@ $('#detail').addEventListener('click',async e=>{
   if(a==='back'){document.body.classList.remove('det');return}
   const x=byId(tab,sel);if(!x)return;
   if(a==='edit')openForm(x);
+  if(a==='resend'){try{const y={...x,acc:'pending',offerAt:Date.now(),accAt:0,updated:Date.now()};await persist('appointments',y);const c=byId('customers',y.customerId)||{};await tell(y.vendorId,'Job offer',`${fmtDT(y.startMs)} · ${y.service||'Job'} for ${c.name||'a customer'}${y.location?' at '+y.location:''} · Please accept or decline in your Jobs tab within 10 minutes.`);render();toast('Sent again · 10 minutes to reply')}catch(err){toast('Could not send')}}
   if(a==='done'){try{const y={...x,status:'Completed',updated:Date.now()};await persist('appointments',y);const m=await complete(y);render();toast(m.length?'Completed · added '+m.join(' and ')+' to Payments':'Marked completed')}catch(err){toast('Could not update')}}
   if(a==='rcv'||a==='upsell')openForm(x,null,a);
   if(a==='book'){const p=tab==='customers'?{customerId:x.id,location:x.address}:{vendorId:x.id};history.replaceState(null,'','#appointments');go('appointments',null);openForm(null,p)}
@@ -1236,7 +1269,7 @@ async function bookingNote(x,old){
   if(!useDb)return;
   const c=byId('customers',x.customerId)||{},when=fmtDT(x.startMs),where=x.location||c.address||'';
   const tell=async(vid,title,t)=>{try{await addAdminMsg(vid,{kind:'booking',title,t,apptId:x.id});const vv=byId('vendors',vid);if(vv&&vv.phone)setTimeout(()=>toast(title+' sent to '+vv.name+'’s chat.',()=>{location.href=smsHref(vv.phone,notifyText(vv,{kind:'booking',title,t}))},'Text them'),900)}catch(e){}};
-  if(x.vendorId&&(!old||old.vendorId!==x.vendorId)&&x.status==='Scheduled')await tell(x.vendorId,'New booking',`${when}${x.duration?' ('+x.duration+')':''} · ${x.service||'Job'} for ${c.name||'a customer'}${where?' at '+where:''}${c.phone?' · '+c.phone:''}${x.notes?' · Notes: '+x.notes:''}`);
+  if(x.vendorId&&(!old||old.vendorId!==x.vendorId)&&x.status==='Scheduled')await tell(x.vendorId,'New booking',`${when}${x.duration?' ('+x.duration+')':''} · ${x.service||'Job'} for ${c.name||'a customer'}${where?' at '+where:''}${c.phone?' · '+c.phone:''}${x.notes?' · Notes: '+x.notes:''}${x.acc==='pending'?' · Please accept or decline in your Jobs tab within 10 minutes.':''}`);
   else if(x.vendorId&&old&&old.vendorId===x.vendorId){
     if(x.status==='Cancelled'&&old.status!=='Cancelled')await tell(x.vendorId,'Booking cancelled',`${when} · ${x.service||'Job'} for ${c.name||'a customer'} has been cancelled.`);
     else if(old.startMs!==x.startMs&&x.status==='Scheduled')await tell(x.vendorId,'Booking moved',`${x.service||'Job'} for ${c.name||'a customer'} is now ${when}${where?' at '+where:''}.`);
@@ -1248,7 +1281,7 @@ async function bookingNote(x,old){
 function portalDoc(v){
   return {vendorId:v.id,
     vendor:{name:v.name||'',category:v.category||'',contact:v.contact||'',phone:v.phone||'',email:v.email||'',area:areaTxt(v),website:v.website||'',address:v.address||'',services:v.services||[]},
-    appointments:D.appointments.filter(a=>a.vendorId===v.id&&a.status!=='Cancelled').map(a=>{const c=byId('customers',a.customerId)||{};return{id:a.id,date:a.date,time:a.time,startMs:a.startMs,duration:a.duration||'',service:a.service||'',status:a.status,priority:a.priority||'Medium',location:a.location||c.address||'',notes:a.notes||'',price:num(a.price),commRate:num(a.commRate),commission:num(a.commission),customer:{name:c.name||'Customer',phone:c.phone||''}}}),
+    appointments:D.appointments.filter(a=>a.vendorId===v.id&&a.status!=='Cancelled'&&a.acc!=='rejected').map(a=>{const c=byId('customers',a.customerId)||{};return{id:a.id,date:a.date,time:a.time,startMs:a.startMs,duration:a.duration||'',service:a.service||'',status:a.status,acc:a.acc||'',offerAt:a.offerAt||0,priority:a.priority||'Medium',location:a.location||c.address||'',notes:a.notes||'',price:num(a.price),commRate:num(a.commRate),commission:num(a.commission),customer:{name:c.name||'Customer',phone:c.phone||''}}}),
     payments:D.payments.filter(p=>p.party==='v:'+v.id).map(p=>({id:p.id,title:p.title||'',total:pTot(p),paid:pPaid(p),pending:pRep(p).reduce((s,r)=>s+num(r.amount),0),lastRep:((p.reports||[]).slice(-1)[0]||{}).status||'',balance:Math.max(0,pBal(p)),due:p.due||'',status:pStat(p),method:p.method||''})),
     chat:((CHATS[v.id]||{}).msgs||[]).slice(-200),chatReadAt:(CHATS[v.id]||{}).readAt||0};
 }
@@ -1261,6 +1294,11 @@ function syncPortals(now){clearTimeout(syncT);syncT=setTimeout(async()=>{
   for(const u of Object.keys(PORTAL)){if(!linkedTo(u)){try{await db.doc('portal/'+u).delete()}catch(e){}delete PORTAL[u]}}
 },now?50:1500)}
 
+let sweepBusy=false;
+async function accSweep(){if(role!=='admin'||sweepBusy)return;sweepBusy=true;
+  try{for(const a of D.appointments.slice()){if(a.status==='Scheduled'&&a.acc==='pending'&&Date.now()>(a.offerAt||0)+OFFER+60e3&&!INBOX.some(i=>(i.actions||[]).some(z=>z.apptId===a.id))){
+    const nv=await passOn(a,'expired'),t=vName(a.vendorId)+' did not reply in 10 minutes · '+cName(a.customerId)+(nv?' → offered to '+nv.name:' – no other vendor left, assign one yourself');toast(t);localAlert('No reply from vendor',t)}}}catch(e){}
+  sweepBusy=false;if(tab==='appointments')render()}
 /* apply what vendors sent from their portal */
 let inboxBusy=false;
 async function processInbox(){
@@ -1276,6 +1314,9 @@ async function processInbox(){
     for(const a of i.actions){
       if(a.type==='complete'){const ap=byId('appointments',a.apptId);
         if(ap&&ap.vendorId===v.id&&ap.status==='Scheduled'){const y={...ap,status:'Completed',completedBy:'vendor',updated:Date.now()};await persist('appointments',y);await complete(y);done.push(v.name+' marked '+(ap.service||'a job')+' done')}}
+      if(a.type==='accept'||a.type==='reject'){const ap=byId('appointments',a.apptId);
+        if(ap&&ap.vendorId===v.id&&ap.status==='Scheduled'&&['pending','expired'].includes(ap.acc)&&(a.at||Date.now())<=(ap.offerAt||0)+OFFER+60e3){const ok=a.type==='accept',t=v.name+(ok?' accepted ':' declined ')+(ap.service||'a job')+' for '+cName(ap.customerId);
+          let t2=t;if(ok)await persist('appointments',{...ap,acc:'accepted',accAt:Date.now(),updated:Date.now()});else{const nv=await passOn(ap,'rejected');t2+=nv?' → offered to '+nv.name:' – no other vendor left to try'}done.push(t2);localAlert(ok?'Job accepted':'Job declined',t2)}}
       if(a.type==='paid'){const p=byId('payments',a.paymentId);
         if(p&&p.party==='v:'+v.id&&num(a.amount)>0&&!(p.reports||[]).some(r=>r.id===a.rid)){const rep={id:a.rid||uid('r'),amount:Math.min(num(a.amount),1e7),method:String(a.method||'').slice(0,40),ref:String(a.ref||'').slice(0,60),note:String(a.note||'').slice(0,200),at:a.at||Date.now(),status:'pending'};
           await persist('payments',{...p,reports:[...(p.reports||[]),rep],updated:Date.now()});done.push(v.name+' says they paid '+money(rep.amount));localAlert('Payment reported',v.name+' says they paid '+money(rep.amount))}}
@@ -1297,6 +1338,8 @@ function startAdmin(){
   buildTools();go(h0==='insights'?'insights':tab);
   $('#sync').textContent=window.claude?'Saved in this browser only.':'Saved on this device only (standalone mode).';
   setInterval(()=>{renderStats();if(tab==='appointments')renderList()},60e3);
+  setInterval(accSweep,20e3);
+  setInterval(()=>{if(tab==='appointments'&&D.appointments.some(a=>accSt(a)==='wait')){renderList();if(sel)renderDetail()}},30e3);
   (async()=>{
     try{
       if(!window.claude||!claude.use)return;
@@ -1335,6 +1378,7 @@ function renderVChat(){const th=$('#mcT');if(!th)return;th.innerHTML=threadHTML(
   if(vcLoaded&&vUnreadV()){VC={...VC,readAt:Date.now()};db.doc('vchat/'+myId).set(VC).catch(()=>{})}}
 function vgo(t){vtab=['jobs','owed','chat','profile'].includes(t)?t:'jobs';document.querySelectorAll('#vnav .tab').forEach(a=>a.classList.toggle('on',a.dataset.v===vtab));vrender()}
 const pending=id=>(VI.actions||[]).some(a=>a.type==='complete'&&a.apptId===id);
+const accSent=id=>((VI.actions||[]).find(a=>(a.type==='accept'||a.type==='reject')&&a.apptId===id)||{}).type;
 async function vSend(act){const ref=db.doc('inbox/'+myId);let d={};try{const s=await ref.get();if(s.exists)d={...s.data()}}catch(e){}d.actions=[...(d.actions||[]),{...act,at:Date.now()}];await ref.set(d)}
 function vrender(){
   const b=$('#vbody'),st=$('#vstats');
@@ -1357,10 +1401,10 @@ function vrender(){
   $('#vnJ').textContent=up.length;$('#vnP').textContent=py.filter(p=>p.balance>0).length;$('#vnM').textContent=vtab==='chat'?0:vUnreadV();zb();
   st.innerHTML=[[up.length,'Upcoming jobs','hi'],[up.filter(a=>a.date===today()).length,'Today'],[dn.length,'Completed'],[money(owe),'You owe'],[money(paid),'Paid so far']].map(([n,l,c])=>`<div class="stat ${c||''}"><b>${esc(n)}</b><span>${l}</span></div>`).join('');
   if(vtab==='jobs'){
-    const list=(vseg==='up'?up.sort((a,b)=>a.startMs-b.startMs):dn.sort((a,b)=>b.startMs-a.startMs));
+    const list=(vseg==='up'?up.sort((a,b)=>(accSt(b)==='wait')-(accSt(a)==='wait')||a.startMs-b.startMs):dn.sort((a,b)=>b.startMs-a.startMs));
     b.innerHTML=`<div class="seg"><button type="button" data-seg="up" class="${vseg==='up'?'on':''}">Upcoming (${up.length})</button><button type="button" data-seg="dn" class="${vseg==='dn'?'on':''}">Completed (${dn.length})</button></div><div class="vcards">`+
      (list.length?list.map(a=>{const pd=pending(a.id),soon=a.status==='Scheduled'&&a.startMs>now&&a.startMs-now<=H2;
-      return `<div class="job${a.priority==='High'?' hp':''}"><div class="when"><b>${esc(fmtDT(a.startMs))}</b><span class="pill ${soon?'Soon':cls(a.status)}">${soon?'Within 2 hours':esc(a.status)}</span></div><div class="jh">${ico(icKey(a.service,v.category),'md')}<div><h3>${esc(a.customer.name)}</h3><p>${esc([a.service,a.duration].filter(Boolean).join(' · '))}</p></div></div>${a.location?`<p>${esc(a.location)}</p><div class="dirs"><a class="db" href="${esc(gmap(a.location))}" target="_blank" rel="noopener">Directions · Google Maps</a><a class="db" href="${esc(amap(a.location))}" target="_blank" rel="noopener">Apple Maps</a></div>`:''}${a.customer.phone?`<p>${tel(a.customer.phone)}</p>`:''}${a.notes?`<p>${esc(a.notes)}</p>`:''}${a.commission?`<p>${a.price?'Job price: '+esc(money(a.price))+' · ':''}Commission to office: ${esc(money(a.commission))}${a.commRate?' ('+esc(a.commRate)+'%)':''}</p>`:''}${a.status==='Scheduled'?`<div class="acts">${pd?'<span class="pill Paid">Marked done – waiting for the office</span>':`<button class="pri" type="button" data-vdone="${esc(a.id)}">✓ Mark job done</button>`}</div>`:''}</div>`}).join(''):`<p class="empty">${vseg==='up'?'No upcoming jobs.':'No completed jobs yet.'}</p>`)+'</div>';
+      return `<div class="job${a.priority==='High'?' hp':''}"><div class="when"><b>${esc(fmtDT(a.startMs))}</b><span class="pill ${soon?'Soon':cls(a.status)}">${soon?'Within 2 hours':esc(a.status)}</span></div><div class="jh">${ico(icKey(a.service,v.category),'md')}<div><h3>${esc(a.customer.name)}</h3><p>${esc([a.service,a.duration].filter(Boolean).join(' · '))}</p></div></div>${a.location?`<p>${esc(a.location)}</p><div class="dirs"><a class="db" href="${esc(gmap(a.location))}" target="_blank" rel="noopener">Directions · Google Maps</a><a class="db" href="${esc(amap(a.location))}" target="_blank" rel="noopener">Apple Maps</a></div>`:''}${a.customer.phone?`<p>${tel(a.customer.phone)}</p>`:''}${a.notes?`<p>${esc(a.notes)}</p>`:''}${a.commission?`<p>${a.price?'Job price: '+esc(money(a.price))+' · ':''}Commission to office: ${esc(money(a.commission))}${a.commRate?' ('+esc(a.commRate)+'%)':''}</p>`:''}${a.status!=='Scheduled'?'':accSt(a)==='wait'?(accSent(a.id)?`<div class="acts"><span class="pill Paid">${accSent(a.id)==='accept'?'Accepted':'Declined'} – sending to the office…</span></div>`:`<div class="offer"><p><b>New job offer.</b> Accept or decline within <b data-cd="${(a.offerAt||0)+OFFER}">${esc(fmtCd(accLeft(a)))}</b></p><div class="acts"><button class="pri" type="button" data-vacc="accept" data-id="${esc(a.id)}">✓ Accept job</button><button type="button" class="del" data-vacc="reject" data-id="${esc(a.id)}">✕ Decline</button></div></div>`):accSt(a)==='expired'?(accSent(a.id)?`<div class="acts"><span class="pill Paid">${accSent(a.id)==='accept'?'Accepted':'Declined'} – sending to the office…</span></div>`:'<p class="hint">The 10 minutes to reply have passed. The office will contact you about this job.</p>'):`<div class="acts">${accSt(a)==='accepted'?'<span class="pill Paid">You accepted</span>':''}${pd?'<span class="pill Paid">Marked done – waiting for the office</span>':`<button class="pri" type="button" data-vdone="${esc(a.id)}">✓ Mark job done</button>`}</div>`}</div>`}).join(''):`<p class="empty">${vseg==='up'?'No upcoming jobs.':'No completed jobs yet.'}</p>`)+'</div>';
   }else if(vtab==='chat'){
     if($('#mcT')){renderVChat();return}
     b.innerHTML=`<div class="vbox chatv"><h2>Messages</h2><p>Chat with the office. New bookings, changes and cancellations show up here automatically.</p>${chatBoxHTML('mc','Write a message…')}</div>`;
@@ -1387,6 +1431,7 @@ $('#vbody').addEventListener('click',async e=>{
     f.onsubmit=async ev=>{ev.preventDefault();const bt=f.querySelector('[type=submit]');bt.disabled=true;
       try{await vSend({type:'paid',paymentId:vp.dataset.vpay,rid:uid('r'),amount:num(f.elements.a.value),method:f.elements.m.value,ref:f.elements.r.value.trim()});toast('Sent – the office will confirm your payment')}catch(err){bt.disabled=false;toast('Could not send')}};return}
   if(e.target.closest('[data-pcancel]')){vrender();return}
+  const ac=e.target.closest('[data-vacc]');if(ac){ac.parentNode.querySelectorAll('button').forEach(b=>b.disabled=true);try{await vSend({type:ac.dataset.vacc,apptId:ac.dataset.id});toast(ac.dataset.vacc==='accept'?'Job accepted – thanks!':'Job declined');vrender()}catch(err){ac.parentNode.querySelectorAll('button').forEach(b=>b.disabled=false);toast('Could not send')}return}
   const d=e.target.closest('[data-vdone]');if(d){d.disabled=true;try{await vSend({type:'complete',apptId:d.dataset.vdone});toast('Marked done – thanks!')}catch(err){d.disabled=false;toast('Could not send')}}
 });
 async function startVendor(){
@@ -1402,6 +1447,7 @@ async function startVendor(){
   db.doc('vchat/'+myId).onSnapshot(s=>{VC=s.exists?{...s.data()}:{};vcLoaded=true;if(vtab==='chat')renderVChat();else if(VP)vrender()},()=>{});
   db.doc('inbox/'+myId).onSnapshot(s=>{VI=s.exists?{...s.data()}:{};if(!VP||vtab!=='profile')vrender()},()=>{});
   setInterval(()=>{if(VP&&vtab==='jobs')vrender()},60e3);
+  setInterval(()=>{document.querySelectorAll('[data-cd]').forEach(el=>{const l=+el.dataset.cd-Date.now();el.textContent=fmtCd(Math.max(0,l));if(l<=0&&!el.dataset.x){el.dataset.x=1;vrender()}})},1e3);
 }
 
 /* ---------- install as a desktop app (Claude desktop app only) ---------- */
