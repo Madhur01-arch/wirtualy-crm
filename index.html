@@ -522,6 +522,15 @@ body.login .content{background:linear-gradient(180deg,#000 0%,#000 42%,var(--pag
 .nb.wa{background:#25d366;border-color:#25d366;color:#fff}
 .alB{width:100%;margin-top:10px;border-radius:99px}
 
+.payf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:6px}
+.payf[hidden]{display:none}
+.payf label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.payf .full{grid-column:1/-1}
+@media(max-width:400px){.payf{grid-template-columns:minmax(0,1fr)}}
+.okline{background:var(--tint-n);border-radius:10px;padding:8px 12px;color:var(--ink)!important}
+.errline{background:var(--tint-r);border-radius:10px;padding:8px 12px;color:var(--red)!important}
+.svc.rep .acts button{flex:1}
+
 </style>
 <dialog id="dlg"><form id="frm" method="dialog"></form></dialog>
 <div class="toast" id="toast" role="status"></div>
@@ -569,6 +578,7 @@ const stars=r=>{r=+r||0;return r?'★'.repeat(r)+'☆'.repeat(5-r):''};
 const isSoon=a=>a.status==='Scheduled'&&a.startMs>Date.now()&&a.startMs-Date.now()<=H2;
 const num=v=>{const n=parseFloat(String(v??'').replace(/[^0-9.\-]/g,''));return isNaN(n)?0:n};
 const money=n=>(n<0?'-':'')+'$'+Math.abs(+n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+const pRep=p=>(p.reports||[]).filter(r=>r.status==='pending');
 const pUp=p=>(p.upsells||[]).reduce((s,u)=>s+num(u.amount),0);
 const pTot=p=>num(p.amount)+pUp(p);
 const pPaid=p=>(p.received||[]).reduce((s,r)=>s+num(r.amount),0);
@@ -675,7 +685,7 @@ function rowHTML(x){
   if(tab==='appointments'){const d=new Date(x.startMs);const st=isSoon(x)?'Soon':x.status;
     return wrap(`<div class="av dt">${esc(d.toLocaleDateString(undefined,{month:'short'}))}<b>${d.getDate()}</b></div>`,esc(cName(x.customerId)),ico(icKey(x.service,(byId('vendors',x.vendorId)||{}).category),'xs')+[fmtT(x.startMs),x.service,vName(x.vendorId)].filter(Boolean).map(esc).join(' · '),`<span class="pill ${cls(st)}">${esc(st)}</span>`);}
   if(tab==='payments'){const st=pStat(x),b=pBal(x),P=party(x.party);
-    return wrap(`<div class="av${P.type==='Vendor'?' v':''}" style="--h:${hue(pName(x.party))}">${initials(pName(x.party))}</div>`,esc(pName(x.party)),[P.type,x.title,x.due&&st!=='Paid'?'Due '+fmtD(x.due):''].filter(Boolean).map(esc).join(' · '),`<span class="pill ${cls(st)}">${esc(st==='Paid'?'Paid':money(b))}</span>`);}
+    return wrap(`<div class="av${P.type==='Vendor'?' v':''}" style="--h:${hue(pName(x.party))}">${initials(pName(x.party))}</div>`,esc(pName(x.party)),[P.type,x.title,x.due&&st!=='Paid'?'Due '+fmtD(x.due):''].filter(Boolean).map(esc).join(' · '),pRep(x).length?'<span class="pill Soon">Check payment</span>':`<span class="pill ${cls(st)}">${esc(st==='Paid'?'Paid':money(b))}</span>`);}
   const sub=tab==='vendors'?[vUnread(x)?vUnread(x)+' new message'+(vUnread(x)>1?'s':''):'',x.category||'No category',x.area,x.portalUser?'Portal on':'',(x.services||[]).length+' service'+((x.services||[]).length===1?'':'s')]:[x.area,x.phone,x.source];
   return wrap(tab==='vendors'?ico(icKey(x.category,(x.services||[]).map(v=>v.name).join(' ')),'av'):`<div class="av" style="--h:${hue(x.name)}">${initials(x.name)}</div>`,esc(x.name),sub.filter(Boolean).map(esc).join(' · '),`<span class="pill ${cls(x.status)}">${esc(x.status||'Active')}</span>`);
 }
@@ -735,6 +745,7 @@ function renderDetail(){
     <div class="bar" role="img" aria-label="${pct}% received"><i style="width:${pct}%"></i></div>
     ${grid([['Original price',esc(money(num(x.amount)))],['Upsells',pUp(x)?esc(money(pUp(x))):''],['Due',esc(fmtD(x.due))],['Expected method',esc(x.method)],['Phone',tel(r.phone)],['Email',mail(r.email)],['Appointment',a?`<a href="#appointments" data-open="appointments:${esc(a.id)}">${esc(fmtDT(a.startMs))}</a>`:'']])}
     <h3>Upsells</h3>${(x.upsells||[]).length?x.upsells.map(u=>`<div class="svc"><b>${esc(u.desc||'Upsell')}</b><span>+${esc(money(num(u.amount)))}</span>${u.date?`<small>${esc(fmtD(u.date))}</small>`:''}</div>`).join(''):'<p style="color:var(--mut)">No upsells.</p>'}
+    ${(x.reports||[]).length?`<h3>Reported by vendor</h3>${x.reports.slice().reverse().map(r=>`<div class="svc rep"><b>${esc(money(num(r.amount)))}${r.method?' · '+esc(r.method):''}</b><span class="pill ${r.status==='pending'?'Soon':r.status==='confirmed'?'Paid':'Overdue'}">${r.status==='pending'?'To check':r.status==='confirmed'?'Confirmed':'Not received'}</span><small>${esc(fmtMsgT(r.at))}${r.ref?' · Ref: '+esc(r.ref):''}${r.note?' · '+esc(r.note):''}</small>${r.status==='pending'?`<div class="acts" style="grid-column:1/-1;margin-top:6px"><button class="pri" type="button" data-rok="${esc(r.id)}">Confirm received</button><button type="button" class="del" data-rno="${esc(r.id)}">Not received</button></div>`:''}</div>`).join('')}`:''}
     <h3>Payments received</h3>${(x.received||[]).length?x.received.slice().sort((m,n)=>(n.date||'').localeCompare(m.date||'')).map(u=>`<div class="svc"><b>${esc(u.method||'Payment')}</b><span>${esc(money(num(u.amount)))}</span>${u.date?`<small>${esc(fmtD(u.date))}</small>`:''}</div>`).join(''):'<p style="color:var(--mut)">Nothing received yet.</p>'}
     ${x.notes?`<div class="notes">${esc(x.notes)}</div>`:''}
     ${acts((b>0?'<button type="button" data-act="rcv">Record payment</button>':'')+'<button type="button" data-act="upsell">Add upsell</button>')}`;
@@ -856,6 +867,14 @@ document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('det')&&!$('#dlg').open)document.body.classList.remove('det')});
 
 $('#detail').addEventListener('click',async e=>{
+  const ok=e.target.closest('[data-rok]'),no=e.target.closest('[data-rno]');
+  if((ok||no)&&tab==='payments'){const x=byId('payments',sel);if(!x)return;const rid=(ok||no).dataset[ok?'rok':'rno'];const r=(x.reports||[]).find(q=>q.id===rid);if(!r)return;
+    const y={...x,reports:x.reports.map(q=>q.id===rid?{...q,status:ok?'confirmed':'rejected',doneAt:Date.now()}:q),updated:Date.now()};
+    if(ok)y.received=[...(x.received||[]),{method:(r.method||'Payment')+(r.ref?' · ref '+r.ref:''),amount:num(r.amount),date:ymd(new Date(r.at))}];
+    try{await persist('payments',y);const vid=String(x.party).startsWith('v:')?x.party.slice(2):null;
+      if(vid&&useDb)await addAdminMsg(vid,{kind:'booking',title:ok?'Payment received':'Payment not received yet',t:ok?`Thanks! ${money(num(r.amount))} for “${x.title||'payment'}” is confirmed.`:`We haven’t received ${money(num(r.amount))} for “${x.title||'payment'}” yet. Please check and send it again.`});
+      render();toast(ok?'Payment confirmed':'Marked not received – vendor told in chat')}catch(err){toast('Could not update')}
+    return}
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
   if(a==='back'){document.body.classList.remove('det');return}
   const x=byId(tab,sel);if(!x)return;
@@ -1006,6 +1025,8 @@ function renderChat(){
 function renderMsgBanner(){
   const un=D.vendors.filter(v=>vUnread(v)>0&&!(tab==='vendors'&&sel===v.id));
   const n=un.reduce((s,v)=>s+vUnread(v),0);
+  const pr=D.payments.filter(p=>pRep(p).length);
+  if(!n&&pr.length){$('#req').hidden=false;$('#reqT').textContent=pr.length===1?`${pName(pr[0].party)} says they paid ${money(pRep(pr[0]).reduce((s,r)=>s+num(r.amount),0))} – please confirm`:`${pr.length} vendor payments to confirm`;$('#reqB').textContent='Review';$('#reqB').onclick=()=>{history.replaceState(null,'','#payments');fv.paymentspstat='All';go('payments',pr[0].id);fillFilters();renderList();if(narrow())document.body.classList.add('det')};return}
   $('#req').hidden=!n;$('#reqT').textContent=n?`${n} new message${n>1?'s':''} from ${un.length>1?un.length+' vendors':un[0].name}`:'';
   $('#reqB').textContent='Open';$('#reqB').onclick=()=>{const v=un[0];if(!v)return;history.replaceState(null,'','#vendors');go('vendors',v.id);if(narrow()){document.body.classList.add('det');$('#detail').scrollTop=9e9}else{const b=$('#chatBox');b&&b.scrollIntoView({block:'center'})}};
 }
@@ -1026,7 +1047,7 @@ function portalDoc(v){
   return {vendorId:v.id,
     vendor:{name:v.name||'',category:v.category||'',contact:v.contact||'',phone:v.phone||'',email:v.email||'',area:v.area||'',website:v.website||'',address:v.address||'',services:v.services||[]},
     appointments:D.appointments.filter(a=>a.vendorId===v.id&&a.status!=='Cancelled').map(a=>{const c=byId('customers',a.customerId)||{};return{id:a.id,date:a.date,time:a.time,startMs:a.startMs,duration:a.duration||'',service:a.service||'',status:a.status,priority:a.priority||'Medium',location:a.location||c.address||'',notes:a.notes||'',price:num(a.price),commRate:num(a.commRate),commission:num(a.commission),customer:{name:c.name||'Customer',phone:c.phone||''}}}),
-    payments:D.payments.filter(p=>p.party==='v:'+v.id).map(p=>({id:p.id,title:p.title||'',total:pTot(p),paid:pPaid(p),balance:Math.max(0,pBal(p)),due:p.due||'',status:pStat(p),method:p.method||''})),
+    payments:D.payments.filter(p=>p.party==='v:'+v.id).map(p=>({id:p.id,title:p.title||'',total:pTot(p),paid:pPaid(p),pending:pRep(p).reduce((s,r)=>s+num(r.amount),0),lastRep:((p.reports||[]).slice(-1)[0]||{}).status||'',balance:Math.max(0,pBal(p)),due:p.due||'',status:pStat(p),method:p.method||''})),
     chat:((CHATS[v.id]||{}).msgs||[]).slice(-200),chatReadAt:(CHATS[v.id]||{}).readAt||0};
 }
 let syncT=null;
@@ -1053,6 +1074,9 @@ async function processInbox(){
     for(const a of i.actions){
       if(a.type==='complete'){const ap=byId('appointments',a.apptId);
         if(ap&&ap.vendorId===v.id&&ap.status==='Scheduled'){const y={...ap,status:'Completed',completedBy:'vendor',updated:Date.now()};await persist('appointments',y);await complete(y);done.push(v.name+' marked '+(ap.service||'a job')+' done')}}
+      if(a.type==='paid'){const p=byId('payments',a.paymentId);
+        if(p&&p.party==='v:'+v.id&&num(a.amount)>0&&!(p.reports||[]).some(r=>r.id===a.rid)){const rep={id:a.rid||uid('r'),amount:Math.min(num(a.amount),1e7),method:String(a.method||'').slice(0,40),ref:String(a.ref||'').slice(0,60),note:String(a.note||'').slice(0,200),at:a.at||Date.now(),status:'pending'};
+          await persist('payments',{...p,reports:[...(p.reports||[]),rep],updated:Date.now()});done.push(v.name+' says they paid '+money(rep.amount));localAlert('Payment reported',v.name+' says they paid '+money(rep.amount))}}
       if(a.type==='profile'&&a.data){const c={...v};['contact','phone','email','area','website','address'].forEach(k=>{if(typeof a.data[k]==='string')c[k]=a.data[k].slice(0,300)});
         if(Array.isArray(a.data.services))c.services=a.data.services.slice(0,40).map(s=>({name:String(s.name||'').slice(0,120),rate:String(s.rate||'').slice(0,60),desc:String(s.desc||'').slice(0,300)})).filter(s=>s.name);
         c.updated=Date.now();await persist('vendors',c);Object.assign(v,c);done.push(v.name+' updated their profile')}
@@ -1086,7 +1110,7 @@ function startAdmin(){
           D[c]=snap.docs.map(d=>({...d.data(),id:d.id}));
           if(c===tab&&sel&&!byId(tab,sel))sel=null;
           if(!$('#dlg').open)render();else renderStats();
-          renderReq();syncPortals();
+          renderReq();renderMsgBanner();syncPortals();
         },err=>{clearTimeout(timer);$('#sync').textContent='Could not reach shared storage; changes stay in this browser.';render()});
       });
       useDb=true;
@@ -1141,7 +1165,11 @@ function vrender(){
     bindChatInput('mc',vSendMsg);renderVChat();
     const ab=alertBtnHTML();if(ab)$('#mcF').insertAdjacentHTML('afterend',ab);
   }else if(vtab==='owed'){
-    b.innerHTML='<div class="vcards">'+(py.length?py.slice().sort((a,b)=>b.balance-a.balance||(a.due||'9').localeCompare(b.due||'9')).map(p=>`<div class="job"><div class="when"><b>${esc(p.title||'Payment')}</b><span class="pill ${cls(p.status)}">${esc(p.status==='Paid'?'Paid':money(p.balance)+' owed')}</span></div><p>Total ${esc(money(p.total))} · Paid ${esc(money(p.paid))}${p.due?' · Due '+esc(fmtD(p.due)):''}${p.method?' · '+esc(p.method):''}</p></div>`).join(''):'<p class="empty">Nothing owed right now.</p>')+'</div>';
+    const sent=id=>(VI.actions||[]).filter(a=>a.type==='paid'&&a.paymentId===id).reduce((s,a)=>s+num(a.amount),0);
+    b.innerHTML='<div class="vcards">'+(py.length?py.slice().sort((a,b)=>b.balance-a.balance||(a.due||'9').localeCompare(b.due||'9')).map(p=>{const wait=(p.pending||0)+sent(p.id);
+      return `<div class="job"><div class="when"><b>${esc(p.title||'Payment')}</b><span class="pill ${wait?'Soon':cls(p.status)}">${wait?'Waiting for office':esc(p.status==='Paid'?'Paid':money(p.balance)+' owed')}</span></div><p>Total ${esc(money(p.total))} · Paid ${esc(money(p.paid))}${p.due?' · Due '+esc(fmtD(p.due)):''}</p>
+      ${wait?`<p class="okline">You reported paying ${esc(money(wait))}. The office will confirm it soon.</p>`:p.lastRep==='rejected'?'<p class="errline">The office hasn’t received your last payment. Please check and report it again.</p>':''}
+      ${p.balance>0&&!wait?`<div class="acts"><button class="pri" type="button" data-vpay="${esc(p.id)}">I’ve paid</button></div><form class="payf" data-pf="${esc(p.id)}" hidden><label>Amount<input name="a" type="number" step="0.01" min="0.01" inputmode="decimal" value="${esc(p.balance.toFixed(2))}" required></label><label>How did you pay?<select name="m"><option>E-transfer</option><option>Cash</option><option>Cheque</option><option>Bank transfer</option><option>Credit card</option><option>Other</option></select></label><label class="full">Reference / confirmation no. (optional)<input name="r" maxlength="60" placeholder="e.g. e-transfer ref"></label><div class="full acts" style="margin-top:0"><button class="pri" type="submit">Send to office</button><button type="button" data-pcancel>Cancel</button></div></form>`:''}</div>`}).join(''):'<p class="empty">Nothing owed right now.</p>')+'</div>';
   }else{
     const fl=[['contact','Contact person','text'],['phone','Phone','tel'],['email','Email','email'],['area','Service area','text'],['website','Website','url'],['address','Address','text',1]];
     b.innerHTML=`<div class="vbox" style="max-width:760px"><h2>My profile</h2><p>Changes are sent to the office and show up here once applied.</p><form id="pfF"><div class="vform">${fl.map(([k,l,t,f])=>`<label${f?' class="full"':''}>${l}<input name="${k}" type="${t}" value="${esc(v[k])}"></label>`).join('')}</div><h3 style="margin:20px 0 8px">Services you provide</h3><div id="svcs"></div><button type="button" id="addSvc">+ Add service</button><div class="ftr"><button class="pri" type="submit">Send changes</button></div></form>${(VI.actions||[]).some(a=>a.type==='profile')?'<p class="hint">Your last changes are waiting to be applied.</p>':''}</div>`;
@@ -1153,6 +1181,10 @@ function vrender(){
 }
 $('#vbody').addEventListener('click',async e=>{
   const sg=e.target.closest('[data-seg]');if(sg){vseg=sg.dataset.seg;vrender();return}
+  const vp=e.target.closest('[data-vpay]');if(vp){const f=$(`[data-pf="${CSS.escape(vp.dataset.vpay)}"]`);vp.parentElement.hidden=true;f.hidden=false;f.querySelector('input').focus();
+    f.onsubmit=async ev=>{ev.preventDefault();const bt=f.querySelector('[type=submit]');bt.disabled=true;
+      try{await vSend({type:'paid',paymentId:vp.dataset.vpay,rid:uid('r'),amount:num(f.elements.a.value),method:f.elements.m.value,ref:f.elements.r.value.trim()});toast('Sent – the office will confirm your payment')}catch(err){bt.disabled=false;toast('Could not send')}};return}
+  if(e.target.closest('[data-pcancel]')){vrender();return}
   const d=e.target.closest('[data-vdone]');if(d){d.disabled=true;try{await vSend({type:'complete',apptId:d.dataset.vdone});toast('Marked done – thanks!')}catch(err){d.disabled=false;toast('Could not send')}}
 });
 async function startVendor(){
