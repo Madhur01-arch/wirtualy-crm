@@ -4,7 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wirtualy CRM</title>
-<meta name="claude:search" content="Wirtualy CRM: a small CRM with an admin portal and a vendor portal. The admin side has four tabs: vendors with their service areas and services, customers with contact details, appointments that book a customer with a vendor, and payments owed by customers and vendors with upsells and amounts received. You add, search, filter and sort records by priority, amount or date, and see balances owed at a glance. Teal and mint layout with rounded cards and yellow buttons that works on phones, like a supplier database with bookings and invoices; vendors sign in to see their own jobs, mark them done and see what they owe.">
+<meta name="claude:search" content="Wirtualy CRM: a small CRM with an admin portal and a vendor portal. The admin side has four tabs: vendors with their service areas and services, customers with contact details, appointments that book a customer with a vendor, and payments owed by customers and vendors with upsells and amounts received. You add, search, filter and sort records by priority, amount or date, and see balances owed at a glance. Teal and mint layout with rounded cards and yellow buttons that works on phones, like a supplier database with bookings and invoices; vendors sign in to see their own jobs, mark them done, see what they owe and chat with the office; new bookings post to the vendor's chat automatically.">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#12a39a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wirtualy">
+<meta name="application-name" content="Wirtualy">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -74,7 +82,7 @@ nav::-webkit-scrollbar{display:none}
     <a class="tab" href="#appointments" data-t="appointments"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Appointments</span><b id="nA">0</b></a>
     <a class="tab" href="#payments" data-t="payments"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/></svg><span>Payments</span><b id="nP">0</b></a>
   </nav>
-  <div class="sfoot"><span id="whoA">Admin</span><button type="button" class="instB" hidden>Install on computer</button><button type="button" id="cpVl">Copy vendor portal link</button></div>
+  <div class="sfoot"><span id="whoA">Admin</span><button type="button" class="instB" hidden>Install on computer</button><button type="button" id="cpAl">Copy admin link</button><button type="button" id="cpVl">Copy vendor portal link</button></div>
 </aside>
 <div class="content">
 <div id="req" hidden><div class="wrap"><span id="reqT"></span><button type="button" id="reqB">Review</button></div></div>
@@ -182,6 +190,7 @@ nav::-webkit-scrollbar{display:none}
   <nav id="vnav" aria-label="Sections">
     <a class="tab" href="#jobs" data-v="jobs"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Jobs</span><b id="vnJ">0</b></a>
     <a class="tab" href="#owed" data-v="owed"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/></svg><span>Payments</span><b id="vnP">0</b></a>
+    <a class="tab" href="#chat" data-v="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5z"/></svg><span>Messages</span><b id="vnM">0</b></a>
     <a class="tab" href="#profile" data-v="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Profile</span><b></b></a>
   </nav>
   <div class="sfoot"><button type="button" class="instB" hidden>Install on computer</button></div>
@@ -413,6 +422,24 @@ small.wi{gap:0}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ico{background:hsl(var(--h) 35% 22%);color:hsl(var(--h) 75% 80%)}}
 :root[data-theme=dark] .ico{background:hsl(var(--h) 35% 22%);color:hsl(var(--h) 75% 80%)}
 
+.chat{margin-bottom:6px}
+.cthread{background:var(--soft);border-radius:16px;padding:12px;max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain}
+.chatv .cthread{max-height:none;min-height:240px;height:calc(100vh - 420px);height:calc(100dvh - 420px)}
+.cm{max-width:82%;padding:8px 12px;border-radius:16px;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.cm p{margin:0;white-space:pre-wrap;color:inherit}
+.cm small{display:block;font-size:11.5px;opacity:.7;margin-top:2px}
+.cm.me{align-self:flex-end;background:var(--tl);color:#fff;border-bottom-right-radius:6px}
+.cm.them{align-self:flex-start;background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:6px}
+.cm.sys{align-self:center;max-width:94%;display:flex;gap:10px;align-items:flex-start;background:var(--tint-y);color:var(--tint-yi);border-radius:14px}
+.cm.sys b{font-size:14px}
+.cm.sys p{font-size:14px}
+.cm.sys .ico{margin-top:2px}
+.cempty{color:var(--mut);text-align:center;font-size:14px;margin:auto 0;padding:20px 0}
+.cform{display:flex;gap:8px;margin-top:10px;align-items:flex-end}
+.cform textarea{resize:none;min-height:46px;max-height:140px;border-radius:22px;padding:11px 16px;line-height:1.4}
+.cform button{min-height:46px;flex:none}
+.btnl{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:99px;text-decoration:none;font-weight:700}
+
 </style>
 <dialog id="dlg"><form id="frm" method="dialog"></form></dialog>
 <div class="toast" id="toast" role="status"></div>
@@ -567,7 +594,7 @@ function rowHTML(x){
     return wrap(`<div class="av dt">${esc(d.toLocaleDateString(undefined,{month:'short'}))}<b>${d.getDate()}</b></div>`,esc(cName(x.customerId)),ico(icKey(x.service,(byId('vendors',x.vendorId)||{}).category),'xs')+[fmtT(x.startMs),x.service,vName(x.vendorId)].filter(Boolean).map(esc).join(' · '),`<span class="pill ${cls(st)}">${esc(st)}</span>`);}
   if(tab==='payments'){const st=pStat(x),b=pBal(x),P=party(x.party);
     return wrap(`<div class="av${P.type==='Vendor'?' v':''}" style="--h:${hue(pName(x.party))}">${initials(pName(x.party))}</div>`,esc(pName(x.party)),[P.type,x.title,x.due&&st!=='Paid'?'Due '+fmtD(x.due):''].filter(Boolean).map(esc).join(' · '),`<span class="pill ${cls(st)}">${esc(st==='Paid'?'Paid':money(b))}</span>`);}
-  const sub=tab==='vendors'?[x.category||'No category',x.area,x.portalUser?'Portal on':'',(x.services||[]).length+' service'+((x.services||[]).length===1?'':'s')]:[x.area,x.phone,x.source];
+  const sub=tab==='vendors'?[vUnread(x)?vUnread(x)+' new message'+(vUnread(x)>1?'s':''):'',x.category||'No category',x.area,x.portalUser?'Portal on':'',(x.services||[]).length+' service'+((x.services||[]).length===1?'':'s')]:[x.area,x.phone,x.source];
   return wrap(tab==='vendors'?ico(icKey(x.category,(x.services||[]).map(v=>v.name).join(' ')),'av'):`<div class="av" style="--h:${hue(x.name)}">${initials(x.name)}</div>`,esc(x.name),sub.filter(Boolean).map(esc).join(' · '),`<span class="pill ${cls(x.status)}">${esc(x.status||'Active')}</span>`);
 }
 function renderList(){
@@ -600,6 +627,7 @@ function renderDetail(){
     <h3>Services (${s.length})</h3>${s.length?s.map(v=>`<div class="svc"><b class="wi">${ico(icKey(v.name,x.category),'sm')}${esc(v.name)}</b><span>${esc(v.rate)}</span>${v.desc?`<small>${esc(v.desc)}</small>`:''}</div>`).join(''):'<p style="color:var(--mut)">No services added yet.</p>'}
     <h3>Payments owed by this vendor</h3>${payList(D.payments.filter(p=>p.party==='v:'+x.id),'None recorded.')}
     <h3>Appointments</h3>${apptList(D.appointments.filter(a=>a.vendorId===x.id),'No appointments with this vendor yet.','c')}
+    <h3>Messages</h3><div class="chat" id="chatBox"></div>
     <div class="acc" id="accBox"></div>
     ${x.notes?`<div class="notes">${esc(x.notes)}</div>`:''}${acts('<button type="button" data-act="book">Book appointment</button><button type="button" data-act="pay">Add payment owed</button>')}`;
   }else if(tab==='customers'){
@@ -698,7 +726,7 @@ $('#frm').addEventListener('submit',async e=>{
     x.tz=Intl.DateTimeFormat().resolvedOptions().timeZone;
     x.reminded=old&&old.startMs===x.startMs?!!old.reminded:false;
   }else if(tab!=='payments'&&!x.name)return;
-  try{await persist(tab,x);let m=[];if(tab==='appointments'&&x.status==='Completed'&&(!old||old.status!=='Completed'))m=await complete(x);sel=x.id;$('#dlg').close();toast(m.length?'Completed · added '+m.join(' and '):old?'Saved':'Added');render();if(narrow())document.body.classList.add('det')}catch(err){toast('Could not save. Check your access and try again.')}
+  try{await persist(tab,x);if(tab==='appointments')bookingNote(x,old);let m=[];if(tab==='appointments'&&x.status==='Completed'&&(!old||old.status!=='Completed'))m=await complete(x);sel=x.id;$('#dlg').close();toast(m.length?'Completed · added '+m.join(' and '):old?'Saved':'Added');render();if(narrow())document.body.classList.add('det')}catch(err){toast('Could not save. Check your access and try again.')}
 });
 
 /* completing a job adds what's owed to Payments */
@@ -805,15 +833,16 @@ function renderAccess(){
   if(inv)h+=`<div class="code"><span>Code to send by ${inv.via==='email'?'email to '+esc(v.email):'text to '+esc(v.phone)}</span><b>${esc(inv.code)}</b><small>Expires ${esc(fmtD(ymd(new Date(inv.at+CODE_TTL))))} · ${inv.via==='email'?`<a href="mailto:${esc(v.email)}?subject=${encodeURIComponent('Your Wirtualy CRM sign-in code')}&body=${msg}">Open email</a>`:`<a href="sms:${esc(String(v.phone).replace(/[^\d+]/g,''))}&body=${msg}">Open Messages</a>`}</small></div>`;
   h+='<div class="acts">'+(v.phone?`<button type="button" data-inv="phone">${inv&&inv.via==='phone'?'New text code':'Verify phone by text'}</button>`:'')+(v.email?`<button type="button" data-inv="email">${inv&&inv.via==='email'?'New email code':'Verify email'}</button>`:'')+(inv?'<button type="button" class="pri" id="cpInv">Copy invite message</button>':'')+(v.portalUser?'<button type="button" id="unlink" class="del">Turn off access</button>':'')+'</div>';
   if(!v.phone&&!v.email)h+='<p class="hint">Add a phone number or email to this vendor first (Edit).</p>';
-  box.innerHTML=h;
+  box.innerHTML=h;renderChat();
   if(v.portalUser)loadProfiles([v.portalUser]).then(()=>{const n=$('#accN');if(n)n.textContent=pname(v.portalUser)});
 }
-function renderReq(){$('#req').hidden=true}
+function renderReq(){renderMsgBanner()}
 document.addEventListener('click',async e=>{
   const iv=e.target.closest('[data-inv]');
   if(iv){const v=byId('vendors',sel);if(!v)return;const via=iv.dataset.inv,c={...v,invite:{code:newCode(),via,at:Date.now()},updated:Date.now()};
     try{await persist('vendors',c);render();const ok=await copyText(invMsg(c));toast(ok?`Code ${c.invite.code} created and message copied. Send it by ${via==='email'?'email':'text'}.`:`Code ${c.invite.code} created. Send it to the vendor.`)}catch(err){toast('Could not create a code')}}
   if(e.target.id==='cpInv'){const v=byId('vendors',sel);if(v&&v.invite)toast(await copyText(invMsg(v))?'Invite message copied':'Copy not allowed here')}
+  if(e.target.id==='cpAl')toast(await copyText(VLINK.replace('#vendor','#admin'))?'Admin link copied':'Copy not allowed here');
   if(e.target.id==='cpVl')toast(await copyText(VLINK)?'Vendor portal link copied':'Copy not allowed here');
   if(e.target.id==='unlink'){const v=byId('vendors',sel);if(!v)return;const u=v.portalUser,c={...v};delete c.portalUser;
     try{await persist('vendors',c);await db.doc('portal/'+u).delete().catch(()=>{});render();toast('Portal access turned off')}catch(err){toast('Could not change access')}}
@@ -830,12 +859,59 @@ async function checkCode(i){
   toast(v.name+' verified their '+(via==='email'?'email':'phone')+' and signed in');syncPortals(true);
 }
 
+/* ---------- vendor chat ---------- */
+const CHATS={},VCH={};let chatsLoaded=false;
+const fmtMsgT=ms=>{const d=new Date(ms),t=new Date();return d.toDateString()===t.toDateString()?d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):d.toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})};
+function threadHTML(list,mine,empty){
+  if(!list.length)return `<p class="cempty">${empty}</p>`;
+  return list.map(m=>m.kind==='booking'?`<div class="cm sys"><span class="ico xs" style="--h:172" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><div><b>${esc(m.title||'Booking')}</b><p>${esc(m.t)}</p><small>${esc(fmtMsgT(m.at))}</small></div></div>`
+    :`<div class="cm ${m.from===mine?'me':'them'}"><p>${esc(m.t)}</p><small>${esc(fmtMsgT(m.at))}</small></div>`).join('');
+}
+const chatBoxHTML=(id,ph)=>`<div class="cthread" id="${id}T"></div><form class="cform" id="${id}F"><textarea id="${id}In" rows="1" placeholder="${ph}" aria-label="Message" enterkeyhint="send"></textarea><button class="pri" type="submit" aria-label="Send">Send</button></form>`;
+function bindChatInput(id,send){
+  const f=$('#'+id+'F'),ta=$('#'+id+'In');if(!f)return;
+  ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!narrow()){e.preventDefault();f.requestSubmit()}});
+  ta.addEventListener('input',()=>{ta.style.height='auto';ta.style.height=Math.min(140,ta.scrollHeight)+'px'});
+  f.onsubmit=async e=>{e.preventDefault();const t=ta.value.trim();if(!t)return;ta.value='';ta.style.height='';try{await send(t.slice(0,2000))}catch(err){ta.value=t;toast('Message not sent')}};
+}
+const vThread=v=>[...((CHATS[v.id]||{}).msgs||[]).map(m=>({...m,from:m.from||'a'})),...(v.portalUser?((VCH[v.portalUser]||{}).msgs||[]).map(m=>({...m,from:'v'})):[])].sort((a,b)=>a.at-b.at);
+const vUnread=v=>v.portalUser?((VCH[v.portalUser]||{}).msgs||[]).filter(m=>m.at>((CHATS[v.id]||{}).readAt||0)).length:0;
+async function addAdminMsg(vid,m){if(!chatsLoaded)throw new Error('loading');const c=CHATS[vid]||{msgs:[]};const d={...c,msgs:[...(c.msgs||[]),{...m,at:Date.now()}].slice(-200),readAt:Date.now()};CHATS[vid]=d;await db.doc('chats/'+vid).set(d);syncPortals(true)}
+function renderChat(){
+  const box=$('#chatBox');if(!box)return;const v=byId('vendors',sel);if(!v)return;
+  if(!useDb){box.innerHTML='<p class="cempty">Chat works when the CRM is opened from claude.ai.</p>';return}
+  if(!$('#vcT')||box.dataset.v!==v.id){box.dataset.v=v.id;box.innerHTML=chatBoxHTML('vc','Write a message…')+(v.portalUser?'':'<p class="hint">This vendor hasn’t signed in to the portal yet. Messages will be waiting when they do.</p>');
+    bindChatInput('vc',t=>addAdminMsg(v.id,{t,from:'a'}))}
+  const th=$('#vcT'),atEnd=th.scrollHeight-th.scrollTop-th.clientHeight<40;
+  th.innerHTML=threadHTML(vThread(v),'a','No messages yet. Say hello, or book a job and a booking note appears here automatically.');
+  if(atEnd||!th.dataset.s){th.scrollTop=th.scrollHeight;th.dataset.s=1}
+  if(chatsLoaded&&vUnread(v)){const c=CHATS[v.id]||{msgs:[]};CHATS[v.id]={...c,readAt:Date.now()};db.doc('chats/'+v.id).set(CHATS[v.id]).catch(()=>{});setTimeout(renderMsgBanner,0)}
+}
+function renderMsgBanner(){
+  const un=D.vendors.filter(v=>vUnread(v)>0&&!(tab==='vendors'&&sel===v.id));
+  const n=un.reduce((s,v)=>s+vUnread(v),0);
+  $('#req').hidden=!n;$('#reqT').textContent=n?`${n} new message${n>1?'s':''} from ${un.length>1?un.length+' vendors':un[0].name}`:'';
+  $('#reqB').textContent='Open';$('#reqB').onclick=()=>{const v=un[0];if(!v)return;history.replaceState(null,'','#vendors');go('vendors',v.id);if(narrow()){document.body.classList.add('det');$('#detail').scrollTop=9e9}else{const b=$('#chatBox');b&&b.scrollIntoView({block:'center'})}};
+}
+async function bookingNote(x,old){
+  if(!useDb)return;
+  const c=byId('customers',x.customerId)||{},when=fmtDT(x.startMs),where=x.location||c.address||'';
+  const tell=async(vid,title,t)=>{try{await addAdminMsg(vid,{kind:'booking',title,t,apptId:x.id})}catch(e){}};
+  if(x.vendorId&&(!old||old.vendorId!==x.vendorId)&&x.status==='Scheduled')await tell(x.vendorId,'New booking',`${when}${x.duration?' ('+x.duration+')':''} · ${x.service||'Job'} for ${c.name||'a customer'}${where?' at '+where:''}${c.phone?' · '+c.phone:''}${x.notes?' · Notes: '+x.notes:''}`);
+  else if(x.vendorId&&old&&old.vendorId===x.vendorId){
+    if(x.status==='Cancelled'&&old.status!=='Cancelled')await tell(x.vendorId,'Booking cancelled',`${when} · ${x.service||'Job'} for ${c.name||'a customer'} has been cancelled.`);
+    else if(old.startMs!==x.startMs&&x.status==='Scheduled')await tell(x.vendorId,'Booking moved',`${x.service||'Job'} for ${c.name||'a customer'} is now ${when}${where?' at '+where:''}.`);
+  }
+  if(old&&old.vendorId&&old.vendorId!==x.vendorId)await tell(old.vendorId,'Booking reassigned',`${fmtDT(old.startMs)} · ${old.service||'Job'} for ${c.name||'a customer'} has been given to another vendor.`);
+}
+
 /* what each linked vendor may see */
 function portalDoc(v){
   return {vendorId:v.id,
     vendor:{name:v.name||'',category:v.category||'',contact:v.contact||'',phone:v.phone||'',email:v.email||'',area:v.area||'',website:v.website||'',address:v.address||'',services:v.services||[]},
     appointments:D.appointments.filter(a=>a.vendorId===v.id&&a.status!=='Cancelled').map(a=>{const c=byId('customers',a.customerId)||{};return{id:a.id,date:a.date,time:a.time,startMs:a.startMs,duration:a.duration||'',service:a.service||'',status:a.status,priority:a.priority||'Medium',location:a.location||c.address||'',notes:a.notes||'',commission:num(a.commission),customer:{name:c.name||'Customer',phone:c.phone||''}}}),
-    payments:D.payments.filter(p=>p.party==='v:'+v.id).map(p=>({id:p.id,title:p.title||'',total:pTot(p),paid:pPaid(p),balance:Math.max(0,pBal(p)),due:p.due||'',status:pStat(p),method:p.method||''}))};
+    payments:D.payments.filter(p=>p.party==='v:'+v.id).map(p=>({id:p.id,title:p.title||'',total:pTot(p),paid:pPaid(p),balance:Math.max(0,pBal(p)),due:p.due||'',status:pStat(p),method:p.method||''})),
+    chat:((CHATS[v.id]||{}).msgs||[]).slice(-200)};
 }
 let syncT=null;
 function syncPortals(now){clearTimeout(syncT);syncT=setTimeout(async()=>{
@@ -894,6 +970,8 @@ function startAdmin(){
       });
       useDb=true;
       db.collection('inbox').onSnapshot(snap=>{INBOX.length=0;snap.docs.forEach(d=>{const x=d.data();INBOX.push({...x,raw:x,id:d.id})});renderReq();renderAccess();if(got===(1<<keys.length)-1)processInbox()},()=>{});
+      db.collection('chats').onSnapshot(snap=>{snap.docs.forEach(d=>{CHATS[d.id]=d.data()});chatsLoaded=true;renderChat();renderMsgBanner();syncPortals()},()=>{});
+      db.collection('vchat').onSnapshot(snap=>{snap.docs.forEach(d=>{const prev=(VCH[d.id]||{}).msgs||[];VCH[d.id]=d.data();const nw=(VCH[d.id].msgs||[]).length>prev.length&&prev.length;const v=linkedTo(d.id);if(nw&&v&&!(tab==='vendors'&&sel===v.id))toast('New message from '+v.name)});renderChat();renderMsgBanner();if(tab==='vendors')renderList()},()=>{});
       db.collection('attempts').onSnapshot(snap=>{snap.docs.forEach(d=>{TRIES[d.id]=d.data()})},()=>{});
       try{user&&user.me().then(m=>{const w=$('#whoA');if(w)w.textContent='Signed in as '+(m.name||'admin')}).catch(()=>{})}catch(e){}
       db.collection('portal').onSnapshot(snap=>{snap.docs.forEach(d=>{const x={...d.data()};delete x.updated;if(!(d.id in PORTAL))PORTAL[d.id]=JSON.stringify(x)});syncPortals()},()=>{});
@@ -902,8 +980,13 @@ function startAdmin(){
 }
 
 /* ---------- vendor portal ---------- */
-let VP=null,VI={},vtab='jobs',vseg='up';
-function vgo(t){vtab=['jobs','owed','profile'].includes(t)?t:'jobs';document.querySelectorAll('#vnav .tab').forEach(a=>a.classList.toggle('on',a.dataset.v===vtab));vrender()}
+let VP=null,VI={},VC={},vcLoaded=false,vtab='jobs',vseg='up';
+const vUnreadV=()=>((VP&&VP.chat)||[]).filter(m=>m.at>(VC.readAt||0)).length;
+const vThreadV=()=>[...((VP&&VP.chat)||[]).map(m=>({...m,from:m.from||'a'})),...(VC.msgs||[]).map(m=>({...m,from:'v'}))].sort((a,b)=>a.at-b.at);
+async function vSendMsg(t){if(!vcLoaded)throw new Error('loading');const d={...VC,msgs:[...(VC.msgs||[]),{t,at:Date.now()}].slice(-200),readAt:Date.now()};VC=d;await db.doc('vchat/'+myId).set(d);renderVChat()}
+function renderVChat(){const th=$('#mcT');if(!th)return;th.innerHTML=threadHTML(vThreadV(),'v','No messages yet. New bookings from the office appear here automatically.');th.scrollTop=th.scrollHeight;
+  if(vcLoaded&&vUnreadV()){VC={...VC,readAt:Date.now()};db.doc('vchat/'+myId).set(VC).catch(()=>{})}}
+function vgo(t){vtab=['jobs','owed','chat','profile'].includes(t)?t:'jobs';document.querySelectorAll('#vnav .tab').forEach(a=>a.classList.toggle('on',a.dataset.v===vtab));vrender()}
 const pending=id=>(VI.actions||[]).some(a=>a.type==='complete'&&a.apptId===id);
 async function vSend(act){const ref=db.doc('inbox/'+myId);let d={};try{const s=await ref.get();if(s.exists)d={...s.data()}}catch(e){}d.actions=[...(d.actions||[]),{...act,at:Date.now()}];await ref.set(d)}
 function vrender(){
@@ -921,13 +1004,17 @@ function vrender(){
   $('#vTitle').textContent=v.name||'Vendor portal';$('#vSub').textContent='Your jobs and payments.';
   const up=ap.filter(a=>a.status==='Scheduled'&&a.startMs>=now-3600e3),dn=ap.filter(a=>a.status==='Completed');
   const owe=py.reduce((s,p)=>s+p.balance,0),paid=py.reduce((s,p)=>s+p.paid,0);
-  $('#vnJ').textContent=up.length;$('#vnP').textContent=py.filter(p=>p.balance>0).length;zb();
+  $('#vnJ').textContent=up.length;$('#vnP').textContent=py.filter(p=>p.balance>0).length;$('#vnM').textContent=vtab==='chat'?0:vUnreadV();zb();
   st.innerHTML=[[up.length,'Upcoming jobs','hi'],[up.filter(a=>a.date===today()).length,'Today'],[dn.length,'Completed'],[money(owe),'You owe'],[money(paid),'Paid so far']].map(([n,l,c])=>`<div class="stat ${c||''}"><b>${esc(n)}</b><span>${l}</span></div>`).join('');
   if(vtab==='jobs'){
     const list=(vseg==='up'?up.sort((a,b)=>a.startMs-b.startMs):dn.sort((a,b)=>b.startMs-a.startMs));
     b.innerHTML=`<div class="seg"><button type="button" data-seg="up" class="${vseg==='up'?'on':''}">Upcoming (${up.length})</button><button type="button" data-seg="dn" class="${vseg==='dn'?'on':''}">Completed (${dn.length})</button></div><div class="vcards">`+
      (list.length?list.map(a=>{const pd=pending(a.id),soon=a.status==='Scheduled'&&a.startMs>now&&a.startMs-now<=H2;
       return `<div class="job${a.priority==='High'?' hp':''}"><div class="when"><b>${esc(fmtDT(a.startMs))}</b><span class="pill ${soon?'Soon':cls(a.status)}">${soon?'Within 2 hours':esc(a.status)}</span></div><div class="jh">${ico(icKey(a.service,v.category),'md')}<div><h3>${esc(a.customer.name)}</h3><p>${esc([a.service,a.duration].filter(Boolean).join(' · '))}</p></div></div>${a.location?`<p>${esc(a.location)}</p>`:''}${a.customer.phone?`<p>${tel(a.customer.phone)}</p>`:''}${a.notes?`<p>${esc(a.notes)}</p>`:''}${a.commission?`<p>Commission for this job: ${esc(money(a.commission))}</p>`:''}${a.status==='Scheduled'?`<div class="acts">${pd?'<span class="pill Paid">Marked done – waiting for the office</span>':`<button class="pri" type="button" data-vdone="${esc(a.id)}">✓ Mark job done</button>`}</div>`:''}</div>`}).join(''):`<p class="empty">${vseg==='up'?'No upcoming jobs.':'No completed jobs yet.'}</p>`)+'</div>';
+  }else if(vtab==='chat'){
+    if($('#mcT')){renderVChat();return}
+    b.innerHTML=`<div class="vbox chatv"><h2>Messages</h2><p>Chat with the office. New bookings, changes and cancellations show up here automatically.</p>${chatBoxHTML('mc','Write a message…')}</div>`;
+    bindChatInput('mc',vSendMsg);renderVChat();
   }else if(vtab==='owed'){
     b.innerHTML='<div class="vcards">'+(py.length?py.slice().sort((a,b)=>b.balance-a.balance||(a.due||'9').localeCompare(b.due||'9')).map(p=>`<div class="job"><div class="when"><b>${esc(p.title||'Payment')}</b><span class="pill ${cls(p.status)}">${esc(p.status==='Paid'?'Paid':money(p.balance)+' owed')}</span></div><p>Total ${esc(money(p.total))} · Paid ${esc(money(p.paid))}${p.due?' · Due '+esc(fmtD(p.due)):''}${p.method?' · '+esc(p.method):''}</p></div>`).join(''):'<p class="empty">Nothing owed right now.</p>')+'</div>';
   }else{
@@ -947,10 +1034,12 @@ async function startVendor(){
   role='vendor';$('#boot').hidden=true;$('#vapp').hidden=false;
   addEventListener('hashchange',()=>vgo(location.hash.slice(1)));
   try{myId=await user.id()}catch(e){}
+  if(location.hash==='#admin'){document.body.classList.add('login');$('#vnav').hidden=true;$('#vbody').innerHTML='<div class="loginbox"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ffd54a"/><path d="M7 10l4 12 5-9 5 9 4-12" fill="none" stroke="#101418" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><h2>Admin sign in</h2><p>This Claude account is not an admin of Wirtualy CRM. Sign in to claude.ai with the owner’s account to open the admin portal.</p><a class="pri btnl" href="#vendor">I’m a vendor – go to vendor sign in</a></div>';addEventListener('hashchange',()=>location.reload(),{once:true});return}
   vgo(location.hash.slice(1));
   db=await claude.use('db');
   if(!db||!myId){vrender();return}
   db.doc('portal/'+myId).onSnapshot(s=>{VP=s.exists?s.data():null;vrender()},()=>{VP=null;vrender()});
+  db.doc('vchat/'+myId).onSnapshot(s=>{VC=s.exists?{...s.data()}:{};vcLoaded=true;if(vtab==='chat')renderVChat();else if(VP)vrender()},()=>{});
   db.doc('inbox/'+myId).onSnapshot(s=>{VI=s.exists?{...s.data()}:{};if(!VP||vtab!=='profile')vrender()},()=>{});
   setInterval(()=>{if(VP&&vtab==='jobs')vrender()},60e3);
 }
@@ -962,6 +1051,9 @@ async function setupInstall(){try{
   if(st==='available')bs.forEach(b=>{b.hidden=false;b.textContent='Install on computer';b.onclick=async()=>{try{await d.install.request();toast('Installing Wirtualy CRM…')}catch(e){toast('Install was cancelled')}}});
   else if(st==='installed'&&d.install.open)bs.forEach(b=>{b.hidden=false;b.textContent='Open desktop app';b.onclick=()=>{try{d.install.open()}catch(e){}}});
 }catch(e){}}
+
+/* offline app support when hosted on its own site (not inside Claude) */
+if(!window.claude&&location.protocol==='https:'&&'serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 
 /* ---------- boot: who is looking? ---------- */
 (async()=>{
