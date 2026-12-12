@@ -512,6 +512,10 @@ body.login .content{background:linear-gradient(180deg,#000 0%,#000 42%,var(--pag
 .loginbox .soB{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
 @media(max-width:600px){header.topbar .wrap{align-items:flex-start}}
 
+.svc .pill{align-self:start}
+.cm .tk{letter-spacing:-3px;margin-left:4px;opacity:.75;font-weight:700}
+.cm .tk.seen{opacity:1;color:#4fc3f7}
+
 </style>
 <dialog id="dlg"><form id="frm" method="dialog"></form></dialog>
 <div class="toast" id="toast" role="status"></div>
@@ -576,9 +580,9 @@ function uid(p){return p+Date.now().toString(36)+Math.random().toString(36).slic
 
 /* field config: [key,label,type,options,full] — a * in the label makes it required */
 const F={
- vendors:[['name','Vendor name *','text',null,1],['category','Category','list'],['status','Status','select',['Active','Preferred','Prospect','Inactive']],['priority','Priority','select',['Medium','High','Low']],['area','Service area','list'],['contact','Contact person','text'],['rating','Rating','rating'],['email','Email','email'],['phone','Phone','tel'],['website','Website','url'],['renewal','Contract renewal','date'],['address','Address','text',null,1],['notes','Notes','textarea',null,1]],
+ vendors:[['name','Vendor name *','text',null,1],['category','Category','list'],['status','Status','select',['Active','Preferred','Prospect','Inactive']],['priority','Priority','select',['Medium','High','Low']],['area','Service area','list'],['contact','Contact person','text'],['rating','Rating','rating'],['email','Email','email'],['phone','Phone','tel'],['website','Website','url'],['renewal','Contract renewal','date'],['commRate','Default commission %','number'],['address','Address','text',null,1],['notes','Notes','textarea',null,1]],
  customers:[['name','Customer name *','text',null,1],['status','Status','select',['Active','Lead','Past']],['priority','Priority','select',['Medium','High','Low']],['phone','Phone','tel'],['email','Email','email'],['area','Area','list'],['source','How they found you','text'],['address','Address','text',null,1],['notes','Notes','textarea',null,1]],
- appointments:[['customerId','Customer *','cust'],['vendorId','Vendor','vend'],['service','Service','svc'],['status','Status','select',['Scheduled','Completed','Cancelled']],['priority','Priority','select',['Medium','High','Low']],['date','Date *','date'],['time','Time *','time'],['duration','Length','select',['30 min','1 hour','1.5 hours','2 hours','3 hours','Half day','Full day']],['location','Location','text'],['price','Customer pays you','number'],['commission','Vendor owes you (commission)','number'],['notes','Notes','textarea',null,1]],
+ appointments:[['customerId','Customer *','cust'],['vendorId','Vendor','vend'],['service','Service','svc'],['status','Status','select',['Scheduled','Completed','Cancelled']],['priority','Priority','select',['Medium','High','Low']],['date','Date *','date'],['time','Time *','time'],['duration','Length','select',['30 min','1 hour','1.5 hours','2 hours','3 hours','Half day','Full day']],['location','Location','text'],['price','Job price (customer pays vendor)','number'],['commRate','Commission %','number'],['commission','Your commission ($)','number'],['notes','Notes','textarea',null,1]],
  payments:[['party','Who owes you *','party',null,1],['title','What it’s for','text'],['amount','Original price *','number'],['due','Due date','date'],['priority','Priority','select',['Medium','High','Low']],['method','Expected payment method','select',['','E-transfer','Cash','Credit card','Debit','Cheque','Bank transfer','Other']],['appointmentId','Linked appointment','appt',null,1],['notes','Notes','textarea',null,1]]
 };
 const label={vendors:'vendor',customers:'customer',appointments:'appointment',payments:'payment'};
@@ -648,7 +652,7 @@ function renderStats(){
   if(tab==='vendors'){const svc=D.vendors.reduce((n,v)=>n+(v.services||[]).length,0);
     s=[[D.vendors.length,'Vendors','hi'],[D.vendors.filter(v=>v.status==='Preferred').length,'Preferred'],[svc,'Services listed'],[uniq(D.vendors.map(v=>v.area)).length,'Areas covered'],[money(sum(open.filter(p=>String(p.party).startsWith('v:')))),'Vendors owe you']];}
   else if(tab==='customers'){s=[[D.customers.length,'Customers','hi'],[D.customers.filter(c=>c.status==='Active').length,'Active'],[D.customers.filter(c=>c.status==='Lead').length,'Leads'],[money(sum(open.filter(p=>String(p.party).startsWith('c:')))),'Customers owe you']];}
-  else if(tab==='appointments'){s=[[up.filter(a=>a.date===t).length,'Today','hi'],[up.filter(a=>a.startMs<=Date.now()+7*864e5).length,'Next 7 days'],[up.length,'Upcoming'],[D.appointments.filter(a=>a.status==='Completed').length,'Completed']];}
+  else if(tab==='appointments'){const dn=D.appointments.filter(a=>a.status==='Completed'),mo=t.slice(0,7),dm=dn.filter(a=>(a.date||'').startsWith(mo));s=[[up.filter(a=>a.date===t).length,'Today','hi'],[up.filter(a=>a.startMs<=Date.now()+7*864e5).length,'Next 7 days'],[money(up.reduce((x,a)=>x+num(a.commission),0)),'Commission booked'],[money(dm.reduce((x,a)=>x+num(a.commission),0)),'Commission earned this month'],[money(dm.reduce((x,a)=>x+num(a.price),0)),'Job value this month'],[dn.length,'Completed']];}
   else{const mo=t.slice(0,7);
     const coll=D.payments.reduce((a,p)=>a+pPaid(p),0);
     s=[[money(sum(open)),'Total owed to you','hi'],[money(coll),'Total collected','hi'],[money(sum(open.filter(p=>String(p.party).startsWith('c:')))),'From customers'],[money(sum(open.filter(p=>String(p.party).startsWith('v:')))),'From vendors'],[money(sum(open.filter(p=>pStat(p)==='Overdue'))),'Overdue'],[money(D.payments.reduce((a,p)=>a+pUp(p),0)),'Upsells sold'],[money(D.payments.reduce((a,p)=>a+(p.received||[]).filter(r=>(r.date||'').startsWith(mo)).reduce((b,r)=>b+num(r.amount),0),0)),'Received this month']];}
@@ -695,7 +699,7 @@ function renderDetail(){
     const web=x.website?(/^https?:\/\//i.test(x.website)?x.website:'https://'+x.website):'';
     const s=x.services||[],ow=owed('v:'+x.id);
     d.innerHTML=back+`<h2>${esc(x.name)}</h2><div class="meta">${prPill(x)}<span class="pill ${cls(x.status)}">${esc(x.status||'Active')}</span>${x.category?`<span class="pill">${esc(x.category)}</span>`:''}${ow>0?`<span class="pill Owes">Owes you ${esc(money(ow))}</span>`:''}${paidBy('v:'+x.id)>0?`<span class="pill Paid">Paid you ${esc(money(paidBy('v:'+x.id)))}</span>`:''}${x.rating?`<span class="stars" aria-label="${+x.rating} of 5">${stars(x.rating)}</span>`:''}</div>
-    ${grid([['Service area',esc(x.area)],['Contact',esc(x.contact)],['Email',mail(x.email)],['Phone',tel(x.phone)],['Website',/^https:\/\//i.test(web)?`<a href="${esc(web)}" target="_blank" rel="noopener">${esc(x.website)}</a>`:esc(x.website)],['Address',esc(x.address)],['Contract renewal',esc(fmtD(x.renewal))]])}
+    ${grid([['Service area',esc(x.area)],['Contact',esc(x.contact)],['Email',mail(x.email)],['Phone',tel(x.phone)],['Website',/^https:\/\//i.test(web)?`<a href="${esc(web)}" target="_blank" rel="noopener">${esc(x.website)}</a>`:esc(x.website)],['Address',esc(x.address)],['Contract renewal',esc(fmtD(x.renewal))],['Default commission',num(x.commRate)?esc(num(x.commRate)+'%'):'']])}
     <h3>Services (${s.length})</h3>${s.length?s.map(v=>`<div class="svc"><b class="wi">${ico(icKey(v.name,x.category),'sm')}${esc(v.name)}</b><span>${esc(v.rate)}</span>${v.desc?`<small>${esc(v.desc)}</small>`:''}</div>`).join(''):'<p style="color:var(--mut)">No services added yet.</p>'}
     <h3>Payments owed by this vendor</h3>${payList(D.payments.filter(p=>p.party==='v:'+x.id),'None recorded.')}
     <h3>Appointments</h3>${apptList(D.appointments.filter(a=>a.vendorId===x.id),'No appointments with this vendor yet.','c')}
@@ -713,7 +717,7 @@ function renderDetail(){
     const c=byId('customers',x.customerId)||{},v=byId('vendors',x.vendorId);
     const st=isSoon(x)?'Soon':x.status;
     d.innerHTML=back+`<h2>${esc(fmtDT(x.startMs))}</h2><div class="meta">${prPill(x)}${x.service?`<span class="pill wi">${ico(icKey(x.service,v&&v.category),'xs')}${esc(x.service)}</span>`:''}<span class="pill ${cls(st)}">${esc(st==='Soon'?'Starts within 2 hours':st)}</span>${x.duration?`<span class="pill">${esc(x.duration)}</span>`:''}</div>
-    ${grid([['Customer',esc(c.name||'Unknown customer')],['Customer phone',tel(c.phone)],['Customer email',mail(c.email)],['Vendor',esc(v?v.name:'')],['Vendor phone',tel(v?v.phone:'')],['Service',esc(x.service)],['Location',esc(x.location||c.address)],['Customer pays you',num(x.price)?esc(money(num(x.price))):''],['Vendor owes you',num(x.commission)?esc(money(num(x.commission))):'']])}
+    ${grid([['Customer',esc(c.name||'Unknown customer')],['Customer phone',tel(c.phone)],['Customer email',mail(c.email)],['Vendor',esc(v?v.name:'')],['Vendor phone',tel(v?v.phone:'')],['Service',esc(x.service)],['Location',esc(x.location||c.address)],['Job price (customer pays vendor)',num(x.price)?esc(money(num(x.price))):''],['Your commission',num(x.commission)?esc(money(num(x.commission))+(num(x.commRate)?' ('+num(x.commRate)+'%)':'')):'']])}
     <h3>Payments for this appointment</h3>${payList(D.payments.filter(p=>p.appointmentId===x.id),'None recorded.')}
     ${x.notes?`<div class="notes">${esc(x.notes)}</div>`:''}
     <p class="hint">${x.status==='Scheduled'&&x.startMs>Date.now()?(x.reminded?'Reminder sent.':'You’ll get a reminder about 2 hours before.'):''}</p>${acts((x.status==='Scheduled'?'<button type="button" data-act="done">✓ Mark completed</button>':'')+'<button type="button" data-act="pay">Add payment owed</button>')}`;
@@ -764,14 +768,19 @@ function openForm(x,preset,extra){
   editId=x?x.id:null;const f=$('#frm');
   f.innerHTML=`<h2>${x?'Edit':'Add'} ${label[tab]}</h2><div class="fg">${F[tab].map(fieldHTML).join('')}</div>`+
    (tab==='vendors'?`<h3>Services provided</h3><div id="svcs"></div><button type="button" id="addSvc">+ Add service</button>`:'')+
-   (tab==='appointments'?'<p class="hint">You’ll get a reminder about 2 hours before. When you mark it completed, these amounts are added to Payments automatically. If the vendor uses the vendor portal, they see the date, customer contact, location and notes (not the customer price).</p>':'')+
+   (tab==='appointments'?'<p class="hint">You’ll get a reminder about 2 hours before. Enter the job price and commission %, and your commission is worked out for you. When the job is marked completed, your commission is added to Payments as owed by the vendor. The vendor sees the job price and your commission in their portal.</p>':'')+
    (tab==='payments'?`<h3>Upsells</h3><p class="hint">Anything extra sold on top of the original price.</p><div id="ups"></div><button type="button" id="addUp">+ Add upsell</button><h3>Payments received</h3><p class="hint">Record each amount as it comes in; the balance updates itself.</p><div id="rcv"></div><button type="button" id="addRcv">+ Record a payment</button><p class="sum" id="pSum"></p>`:'')+
    `<div class="ftr"><button type="button" id="cancel">Cancel</button><button class="pri" type="submit">Save ${label[tab]}</button></div>`;
   const src=x||preset||{};
   if(tab==='appointments'&&!x){const n=new Date(Date.now()+3600e3);f.elements.date.value=ymd(n);f.elements.time.value=pad(n.getHours())+':00';f.elements.duration.value='1 hour'}
   F[tab].forEach(([k])=>{if(src[k]!=null&&src[k]!=='')f.elements[k].value=src[k]});
   if(tab==='vendors'){(x&&x.services&&x.services.length?x.services:[{}]).forEach(s=>lineRow('#svcs',LINES.services,s));$('#addSvc').onclick=()=>lineRow('#svcs',LINES.services).querySelector('input').focus()}
-  if(tab==='appointments'){f.elements.vendorId.addEventListener('input',syncSvc);syncSvc()}
+  if(tab==='appointments'){f.elements.vendorId.addEventListener('input',syncSvc);syncSvc();
+    const E=f.elements,calc=()=>{const p=num(E.price.value),r=num(E.commRate.value);if(p&&r)E.commission.value=(Math.round(p*r)/100).toFixed(2)};
+    E.price.addEventListener('input',calc);E.commRate.addEventListener('input',calc);
+    E.commRate.step='0.1';E.commRate.max='100';E.commRate.placeholder='e.g. 15';E.price.placeholder='e.g. 500';
+    E.vendorId.addEventListener('input',()=>{const v=byId('vendors',E.vendorId.value);if(v&&num(v.commRate)&&!E.commRate.value){E.commRate.value=num(v.commRate);calc()}});
+    if(!x){const v=byId('vendors',E.vendorId.value);if(v&&num(v.commRate)&&!E.commRate.value){E.commRate.value=num(v.commRate)}}}
   let focus=null;
   if(tab==='payments'){
     (src.upsells||[]).forEach(u=>lineRow('#ups',LINES.upsells,u));(src.received||[]).forEach(u=>lineRow('#rcv',LINES.received,u));
@@ -805,8 +814,7 @@ $('#frm').addEventListener('submit',async e=>{
 async function complete(a){
   const made=[],now=Date.now(),due=ymd(new Date(now+14*864e5)),cn=cName(a.customerId);
   const base={due,priority:a.priority||'Medium',method:'',appointmentId:a.id,upsells:[],received:[],created:now,updated:now,notes:'Added automatically when the appointment was completed.'};
-  if(a.vendorId&&num(a.commission)>0&&!byId('payments','pv'+a.id)){await persist('payments',{...base,id:'pv'+a.id,party:'v:'+a.vendorId,title:'Commission – '+(a.service||'job')+' for '+cn,amount:num(a.commission)});made.push(money(num(a.commission))+' from '+vName(a.vendorId))}
-  if(num(a.price)>0&&!D.payments.some(p=>p.appointmentId===a.id&&String(p.party).startsWith('c:'))){await persist('payments',{...base,id:'pc'+a.id,party:'c:'+a.customerId,title:a.service||'Job',amount:num(a.price)});made.push(money(num(a.price))+' from '+cn)}
+  if(a.vendorId&&num(a.commission)>0&&!byId('payments','pv'+a.id)){await persist('payments',{...base,id:'pv'+a.id,party:'v:'+a.vendorId,title:'Commission – '+(a.service||'job')+' for '+cn+(num(a.price)?' ('+money(num(a.price))+' job'+(num(a.commRate)?' × '+num(a.commRate)+'%':'')+')':''),amount:num(a.commission)});made.push(money(num(a.commission))+' from '+vName(a.vendorId))}
   return made;
 }
 
@@ -873,7 +881,7 @@ const csvCell=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""
 const COLS={
  vendors:[['Name',x=>x.name],['Category',x=>x.category],['Status',x=>x.status],['Priority',x=>x.priority||'Medium'],['Service area',x=>x.area],['Contact',x=>x.contact],['Phone',x=>x.phone],['Email',x=>x.email],['Website',x=>x.website],['Address',x=>x.address],['Rating',x=>x.rating||''],['Services',x=>(x.services||[]).map(s=>s.name+(s.rate?' ('+s.rate+')':'')).join('; ')],['Owes you',x=>owed('v:'+x.id).toFixed(2)],['Paid you',x=>paidBy('v:'+x.id).toFixed(2)]],
  customers:[['Name',x=>x.name],['Status',x=>x.status],['Priority',x=>x.priority||'Medium'],['Phone',x=>x.phone],['Email',x=>x.email],['Area',x=>x.area],['How they found you',x=>x.source],['Address',x=>x.address],['Owes you',x=>owed('c:'+x.id).toFixed(2)],['Paid you',x=>paidBy('c:'+x.id).toFixed(2)]],
- appointments:[['Date',x=>x.date],['Time',x=>x.time],['Customer',x=>cName(x.customerId)],['Vendor',x=>vName(x.vendorId)],['Service',x=>x.service],['Status',x=>x.status],['Priority',x=>x.priority||'Medium'],['Length',x=>x.duration],['Location',x=>x.location],['Customer pays',x=>num(x.price)||''],['Vendor owes',x=>num(x.commission)||'']],
+ appointments:[['Date',x=>x.date],['Time',x=>x.time],['Customer',x=>cName(x.customerId)],['Vendor',x=>vName(x.vendorId)],['Service',x=>x.service],['Status',x=>x.status],['Priority',x=>x.priority||'Medium'],['Length',x=>x.duration],['Location',x=>x.location],['Job price',x=>num(x.price)||''],['Commission %',x=>num(x.commRate)||''],['Your commission',x=>num(x.commission)||'']],
  payments:[['From',x=>pName(x.party)],['Type',x=>party(x.party).type],['For',x=>x.title],['Original price',x=>num(x.amount).toFixed(2)],['Upsells',x=>pUp(x).toFixed(2)],['Total',x=>pTot(x).toFixed(2)],['Received',x=>pPaid(x).toFixed(2)],['Balance',x=>Math.max(0,pBal(x)).toFixed(2)],['Due',x=>x.due],['Status',x=>pStat(x)],['Priority',x=>x.priority||'Medium'],['Method',x=>x.method]]
 };
 $('#expB').addEventListener('click',async()=>{
@@ -944,10 +952,10 @@ async function checkCode(i){
 /* ---------- vendor chat ---------- */
 const CHATS={},VCH={};let chatsLoaded=false;
 const fmtMsgT=ms=>{const d=new Date(ms),t=new Date();return d.toDateString()===t.toDateString()?d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):d.toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})};
-function threadHTML(list,mine,empty){
+function threadHTML(list,mine,empty,seenAt){
   if(!list.length)return `<p class="cempty">${empty}</p>`;
   return list.map(m=>m.kind==='booking'?`<div class="cm sys"><span class="ico xs" style="--h:172" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><div><b>${esc(m.title||'Booking')}</b><p>${esc(m.t)}</p><small>${esc(fmtMsgT(m.at))}</small></div></div>`
-    :`<div class="cm ${m.from===mine?'me':'them'}"><p>${esc(m.t)}</p><small>${esc(fmtMsgT(m.at))}</small></div>`).join('');
+    :`<div class="cm ${m.from===mine?'me':'them'}"><p>${esc(m.t)}</p><small>${esc(fmtMsgT(m.at))}${m.from===mine?(seenAt&&seenAt>=m.at?' <span class="tk seen" aria-label="Seen">✓✓</span>':' <span class="tk" aria-label="Sent">✓</span>'):''}</small></div>`).join('');
 }
 const chatBoxHTML=(id,ph)=>`<div class="cthread" id="${id}T"></div><form class="cform" id="${id}F"><textarea id="${id}In" rows="1" placeholder="${ph}" aria-label="Message" enterkeyhint="send"></textarea><button class="pri" type="submit" aria-label="Send">Send</button></form>`;
 function bindChatInput(id,send){
@@ -965,7 +973,7 @@ function renderChat(){
   if(!$('#vcT')||box.dataset.v!==v.id){box.dataset.v=v.id;box.innerHTML=chatBoxHTML('vc','Write a message…')+(v.portalUser?'':'<p class="hint">This vendor hasn’t signed in to the portal yet. Messages will be waiting when they do.</p>');
     bindChatInput('vc',t=>addAdminMsg(v.id,{t,from:'a'}))}
   const th=$('#vcT'),atEnd=th.scrollHeight-th.scrollTop-th.clientHeight<40;
-  th.innerHTML=threadHTML(vThread(v),'a','No messages yet. Say hello, or book a job and a booking note appears here automatically.');
+  th.innerHTML=threadHTML(vThread(v),'a','No messages yet. Say hello, or book a job and a booking note appears here automatically.',v.portalUser?(VCH[v.portalUser]||{}).readAt:0);
   if(atEnd||!th.dataset.s){th.scrollTop=th.scrollHeight;th.dataset.s=1}
   if(chatsLoaded&&vUnread(v)){const c=CHATS[v.id]||{msgs:[]};CHATS[v.id]={...c,readAt:Date.now()};db.doc('chats/'+v.id).set(CHATS[v.id]).catch(()=>{});setTimeout(renderMsgBanner,0)}
 }
@@ -991,9 +999,9 @@ async function bookingNote(x,old){
 function portalDoc(v){
   return {vendorId:v.id,
     vendor:{name:v.name||'',category:v.category||'',contact:v.contact||'',phone:v.phone||'',email:v.email||'',area:v.area||'',website:v.website||'',address:v.address||'',services:v.services||[]},
-    appointments:D.appointments.filter(a=>a.vendorId===v.id&&a.status!=='Cancelled').map(a=>{const c=byId('customers',a.customerId)||{};return{id:a.id,date:a.date,time:a.time,startMs:a.startMs,duration:a.duration||'',service:a.service||'',status:a.status,priority:a.priority||'Medium',location:a.location||c.address||'',notes:a.notes||'',commission:num(a.commission),customer:{name:c.name||'Customer',phone:c.phone||''}}}),
+    appointments:D.appointments.filter(a=>a.vendorId===v.id&&a.status!=='Cancelled').map(a=>{const c=byId('customers',a.customerId)||{};return{id:a.id,date:a.date,time:a.time,startMs:a.startMs,duration:a.duration||'',service:a.service||'',status:a.status,priority:a.priority||'Medium',location:a.location||c.address||'',notes:a.notes||'',price:num(a.price),commRate:num(a.commRate),commission:num(a.commission),customer:{name:c.name||'Customer',phone:c.phone||''}}}),
     payments:D.payments.filter(p=>p.party==='v:'+v.id).map(p=>({id:p.id,title:p.title||'',total:pTot(p),paid:pPaid(p),balance:Math.max(0,pBal(p)),due:p.due||'',status:pStat(p),method:p.method||''})),
-    chat:((CHATS[v.id]||{}).msgs||[]).slice(-200)};
+    chat:((CHATS[v.id]||{}).msgs||[]).slice(-200),chatReadAt:(CHATS[v.id]||{}).readAt||0};
 }
 let syncT=null;
 function syncPortals(now){clearTimeout(syncT);syncT=setTimeout(async()=>{
@@ -1071,7 +1079,7 @@ let VP=null,VI={},VC={},vcLoaded=false,vtab='jobs',vseg='up';
 const vUnreadV=()=>((VP&&VP.chat)||[]).filter(m=>m.at>(VC.readAt||0)).length;
 const vThreadV=()=>[...((VP&&VP.chat)||[]).map(m=>({...m,from:m.from||'a'})),...(VC.msgs||[]).map(m=>({...m,from:'v'}))].sort((a,b)=>a.at-b.at);
 async function vSendMsg(t){if(!vcLoaded)throw new Error('loading');const d={...VC,msgs:[...(VC.msgs||[]),{t,at:Date.now()}].slice(-200),readAt:Date.now()};VC=d;await db.doc('vchat/'+myId).set(d);renderVChat()}
-function renderVChat(){const th=$('#mcT');if(!th)return;th.innerHTML=threadHTML(vThreadV(),'v','No messages yet. New bookings from the office appear here automatically.');th.scrollTop=th.scrollHeight;
+function renderVChat(){const th=$('#mcT');if(!th)return;th.innerHTML=threadHTML(vThreadV(),'v','No messages yet. New bookings from the office appear here automatically.',VP&&VP.chatReadAt);th.scrollTop=th.scrollHeight;
   if(vcLoaded&&vUnreadV()){VC={...VC,readAt:Date.now()};db.doc('vchat/'+myId).set(VC).catch(()=>{})}}
 function vgo(t){vtab=['jobs','owed','chat','profile'].includes(t)?t:'jobs';document.querySelectorAll('#vnav .tab').forEach(a=>a.classList.toggle('on',a.dataset.v===vtab));vrender()}
 const pending=id=>(VI.actions||[]).some(a=>a.type==='complete'&&a.apptId===id);
@@ -1100,7 +1108,7 @@ function vrender(){
     const list=(vseg==='up'?up.sort((a,b)=>a.startMs-b.startMs):dn.sort((a,b)=>b.startMs-a.startMs));
     b.innerHTML=`<div class="seg"><button type="button" data-seg="up" class="${vseg==='up'?'on':''}">Upcoming (${up.length})</button><button type="button" data-seg="dn" class="${vseg==='dn'?'on':''}">Completed (${dn.length})</button></div><div class="vcards">`+
      (list.length?list.map(a=>{const pd=pending(a.id),soon=a.status==='Scheduled'&&a.startMs>now&&a.startMs-now<=H2;
-      return `<div class="job${a.priority==='High'?' hp':''}"><div class="when"><b>${esc(fmtDT(a.startMs))}</b><span class="pill ${soon?'Soon':cls(a.status)}">${soon?'Within 2 hours':esc(a.status)}</span></div><div class="jh">${ico(icKey(a.service,v.category),'md')}<div><h3>${esc(a.customer.name)}</h3><p>${esc([a.service,a.duration].filter(Boolean).join(' · '))}</p></div></div>${a.location?`<p>${esc(a.location)}</p>`:''}${a.customer.phone?`<p>${tel(a.customer.phone)}</p>`:''}${a.notes?`<p>${esc(a.notes)}</p>`:''}${a.commission?`<p>Commission for this job: ${esc(money(a.commission))}</p>`:''}${a.status==='Scheduled'?`<div class="acts">${pd?'<span class="pill Paid">Marked done – waiting for the office</span>':`<button class="pri" type="button" data-vdone="${esc(a.id)}">✓ Mark job done</button>`}</div>`:''}</div>`}).join(''):`<p class="empty">${vseg==='up'?'No upcoming jobs.':'No completed jobs yet.'}</p>`)+'</div>';
+      return `<div class="job${a.priority==='High'?' hp':''}"><div class="when"><b>${esc(fmtDT(a.startMs))}</b><span class="pill ${soon?'Soon':cls(a.status)}">${soon?'Within 2 hours':esc(a.status)}</span></div><div class="jh">${ico(icKey(a.service,v.category),'md')}<div><h3>${esc(a.customer.name)}</h3><p>${esc([a.service,a.duration].filter(Boolean).join(' · '))}</p></div></div>${a.location?`<p>${esc(a.location)}</p>`:''}${a.customer.phone?`<p>${tel(a.customer.phone)}</p>`:''}${a.notes?`<p>${esc(a.notes)}</p>`:''}${a.commission?`<p>${a.price?'Job price: '+esc(money(a.price))+' · ':''}Commission to office: ${esc(money(a.commission))}${a.commRate?' ('+esc(a.commRate)+'%)':''}</p>`:''}${a.status==='Scheduled'?`<div class="acts">${pd?'<span class="pill Paid">Marked done – waiting for the office</span>':`<button class="pri" type="button" data-vdone="${esc(a.id)}">✓ Mark job done</button>`}</div>`:''}</div>`}).join(''):`<p class="empty">${vseg==='up'?'No upcoming jobs.':'No completed jobs yet.'}</p>`)+'</div>';
   }else if(vtab==='chat'){
     if($('#mcT')){renderVChat();return}
     b.innerHTML=`<div class="vbox chatv"><h2>Messages</h2><p>Chat with the office. New bookings, changes and cancellations show up here automatically.</p>${chatBoxHTML('mc','Write a message…')}</div>`;
@@ -1128,7 +1136,7 @@ async function startVendor(){
   vgo(location.hash.slice(1));
   db=await claude.use('db');
   if(!db||!myId){vrender();return}
-  db.doc('portal/'+myId).onSnapshot(s=>{VP=s.exists?s.data():null;vrender()},()=>{VP=null;vrender()});
+  db.doc('portal/'+myId).onSnapshot(s=>{VP=s.exists?s.data():null;if(vtab==='chat'&&$('#mcT'))renderVChat();else vrender()},()=>{VP=null;vrender()});
   if(FBM){try{user.me().then(async m=>{const r=db.doc('inbox/'+myId),s=await r.get(),d=s.exists?{...s.data()}:{};if(!d.ev||(!d.request&&!d.linkedOnce)){d.ev=true;d.actions=d.actions||[];d.request={email:m.email,at:Date.now()};await r.set(d)}}).catch(()=>{})}catch(e){}}
   db.doc('vchat/'+myId).onSnapshot(s=>{VC=s.exists?{...s.data()}:{};vcLoaded=true;if(vtab==='chat')renderVChat();else if(VP)vrender()},()=>{});
   db.doc('inbox/'+myId).onSnapshot(s=>{VI=s.exists?{...s.data()}:{};if(!VP||vtab!=='profile')vrender()},()=>{});
