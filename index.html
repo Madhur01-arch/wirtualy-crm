@@ -90,7 +90,7 @@ nav::-webkit-scrollbar{display:none}
 </aside>
 <div class="content">
 <div id="req" hidden><div class="wrap"><span id="reqT"></span><button type="button" id="reqB">Review</button></div></div>
-<header class="topbar"><div class="wrap"><div><h1 id="pgT">Admin portal</h1><p id="pgS"></p></div><div class="tbr"><button type="button" class="rfB" aria-label="Refresh" title="Refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button><button class="pri" id="addBtn" type="button">+ Add vendor</button></div></div></header>
+<header class="topbar"><div class="wrap"><svg class="tlogo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#fff"/><path d="M7 10l4 12 5-9 5 9 4-12" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="ttl"><h1 id="pgT">Admin portal</h1><p id="pgS"></p></div><span class="rchip">Admin</span><div class="tbr"><button type="button" class="rfB" aria-label="Refresh" title="Refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button><button class="pri" id="addBtn" type="button">+ Add vendor</button></div></div></header>
 <div id="soon" hidden><div class="wrap" id="soonIn"></div></div>
 <div class="wrap"><div class="stats" id="stats"></div></div>
 
@@ -200,7 +200,7 @@ nav::-webkit-scrollbar{display:none}
   <div class="sfoot"><button type="button" class="instB" hidden>Install on computer</button><button type="button" class="soB" hidden>Sign out</button></div>
 </aside>
 <div class="content">
-<header class="topbar"><div class="wrap"><div><h1 id="vTitle">Vendor portal</h1><p id="vSub">Your jobs and payments.</p></div><div class="tbr"><button type="button" class="rfB" aria-label="Refresh" title="Refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button></div></div></header>
+<header class="topbar"><div class="wrap"><svg class="tlogo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#fff"/><path d="M7 10l4 12 5-9 5 9 4-12" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="ttl"><h1 id="vTitle">Vendor portal</h1><p id="vSub">Your jobs and payments.</p></div><span class="rchip">Vendor</span><div class="tbr"><button type="button" class="rfB" aria-label="Refresh" title="Refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button></div></div></header>
 <div class="wrap"><div class="stats" id="vstats"></div><div id="vbody"><p class="empty">Loading your portal…</p></div></div>
 </div></div>
 
@@ -541,6 +541,64 @@ header.topbar p .sec{color:#fff;font-weight:700}
  .side{padding:8px 14px}
 }
 
+/* ===== phone layout ===== */
+.tlogo,.rchip{display:none}
+.srow2{display:contents}
+.fpanel{display:contents}
+#fltB{display:none}
+.empty{display:grid;justify-items:center;gap:12px}
+.empty p{margin:0}
+@media(max-width:600px){
+ body{font-size:15px}
+ .side .brand{display:none}
+ .side{padding:0;min-height:0}
+ header.topbar{position:sticky;top:0;z-index:12;border-radius:0;box-shadow:0 1px 0 #ffffff14}
+ header.topbar .wrap{display:flex;align-items:center;gap:10px;padding-block:10px;min-height:56px}
+ .tlogo{display:block;width:30px;height:30px;flex:none}
+ .ttl{flex:1;min-width:0;display:flex;flex-direction:column-reverse}
+ #aapp header.topbar h1{font-size:12px;font-weight:600;opacity:.65;letter-spacing:0;line-height:1.2}
+ #aapp header.topbar p{margin:0;font-size:19px;line-height:1.2}
+ #aapp header.topbar p .sec{font-weight:700}
+ #vapp header.topbar h1{font-size:18px;line-height:1.2}
+ #vapp header.topbar p{font-size:12px;opacity:.65;margin:0;display:block}
+ #vapp .ttl{flex-direction:column}
+ .rchip{display:inline-block;font-size:11px;font-weight:700;background:#fff;color:#000;border-radius:6px;padding:2px 7px;flex:none}
+ .rfB{width:38px;height:38px;min-height:38px}
+ .rfB svg{width:18px;height:18px}
+ .tbr{gap:8px}
+ .stats{gap:8px;padding:12px 14px;scroll-snap-type:x mandatory;scroll-padding-inline:14px}
+ .stat{min-width:0;padding:9px 12px;border-radius:14px;scroll-snap-align:start;box-shadow:none;border:1px solid var(--line)}
+ .stat b{font-size:17px}
+ .stat span{font-size:11.5px}
+ .stat.hi{box-shadow:inset 0 3px 0 var(--ink)}
+ .tools{display:block;padding-bottom:10px}
+ .srow2{display:flex;gap:8px}
+ .srow2 input{flex:1;min-height:44px;border-radius:99px;padding-inline:16px}
+ #fltB{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:0 14px;min-height:44px;flex:none;position:relative}
+ #fltB svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+ #fltB b{background:var(--ink);color:var(--bg);font-size:11px;border-radius:99px;min-width:18px;height:18px;display:grid;place-items:center;padding:0 5px}
+ #fltB[aria-expanded=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+ #fltB[aria-expanded=true] b{background:var(--bg);color:var(--ink)}
+ .fpanel{display:none}
+ .tools.open .fpanel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
+ .fpanel select{min-height:42px;font-size:15px;border-radius:12px}
+ .list{border-radius:16px}
+ .row{padding:11px 12px;gap:10px}
+ .row h3{font-size:15.5px}
+ .empty{padding:36px 18px;font-size:15px}
+ .empty button{border-radius:99px;min-width:180px}
+ #addBtn,header.topbar #addBtn{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));width:58px;height:58px;min-height:58px;padding:0;border-radius:50%;font-size:0;display:grid;place-items:center;z-index:15}
+ #addBtn::before{content:'+';font-size:32px;font-weight:400;line-height:1;margin-top:-3px}
+ .side nav{padding:2px 4px calc(2px + env(safe-area-inset-bottom))}
+ .side .tab{min-height:52px;font-size:11px}
+ .side .tab svg{width:21px;height:21px}
+ .exp{margin-top:8px}
+ .exp button{min-height:36px;font-size:13px;border-radius:99px}
+ #sync{font-size:12px}
+ .main{padding-bottom:120px}
+ .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
+}
+
 </style>
 <dialog id="dlg"><form id="frm" method="dialog"></form></dialog>
 <div class="toast" id="toast" role="status"></div>
@@ -639,11 +697,14 @@ const SORT={
  payments:[['Priority',(a,b)=>({Overdue:0}[pStat(a)]??1)-({Overdue:0}[pStat(b)]??1)||pr(a)-pr(b)||dueK(a).localeCompare(dueK(b))],['Highest amount owed',(a,b)=>pBal(b)-pBal(a)],['Due soonest',(a,b)=>dueK(a).localeCompare(dueK(b))||pBal(b)-pBal(a)],['Biggest total',(a,b)=>pTot(b)-pTot(a)],['Newest',(a,b)=>(b.created||0)-(a.created||0)]]
 };
 
+function fltCount(){const n=FIL[tab].filter(([k])=>fv[tab+k]).length+(+(fv[tab+'sort']||0)?1:0),b=$('#fltN');if(b){b.hidden=!n;b.textContent=n}}
 function buildTools(){
-  $('#tools').innerHTML=`<input id="q" type="search" placeholder="Search ${tab}…" aria-label="Search" enterkeyhint="search">`+FIL[tab].map(([k,all])=>`<select data-f="${k}" aria-label="${esc(all)}"></select>`).join('')+`<select id="srt" aria-label="Sort">${SORT[tab].map(([l],i)=>`<option value="${i}"${+(fv[tab+'sort']||0)===i?' selected':''}>Sort: ${esc(l)}</option>`).join('')}</select>`;
+  $('#tools').innerHTML=`<div class="srow2"><input id="q" type="search" placeholder="Search ${tab}…" aria-label="Search" enterkeyhint="search"><button type="button" id="fltB" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>Filters</span><b id="fltN" hidden></b></button></div><div class="fpanel">`+FIL[tab].map(([k,all])=>`<select data-f="${k}" aria-label="${esc(all)}"></select>`).join('')+`<select id="srt" aria-label="Sort">${SORT[tab].map(([l],i)=>`<option value="${i}"${+(fv[tab+'sort']||0)===i?' selected':''}>Sort: ${esc(l)}</option>`).join('')}</select></div>`;
+  $('#fltB').onclick=()=>{const t=$('#tools');t.classList.toggle('open');$('#fltB').setAttribute('aria-expanded',t.classList.contains('open'))};
   $('#srt').addEventListener('input',e=>{fv[tab+'sort']=e.target.value;renderList()});
   $('#q').addEventListener('input',renderList);
-  $('#tools').querySelectorAll('select').forEach(s=>s.addEventListener('input',()=>{fv[tab+s.dataset.f]=s.value;renderList()}));
+  fltCount();
+  $('#tools').querySelectorAll('select').forEach(s=>s.addEventListener('input',()=>{if(s.dataset.f)fv[tab+s.dataset.f]=s.value;renderList();fltCount()}));
 }
 function fillFilters(){
   FIL[tab].forEach(([k,all,opts])=>{const s=$(`#tools [data-f="${k}"]`);if(!s)return;const cur=fv[tab+k]||'';s.innerHTML=`<option value="">${esc(all)}</option>`+opts().map(o=>`<option${o===cur?' selected':''}>${esc(o)}</option>`).join('')});
@@ -701,10 +762,11 @@ function rowHTML(x){
 }
 function renderList(){
   const r=filtered();
-  $('#list').innerHTML=r.length?r.map(rowHTML).join(''):`<div class="empty">${D[tab].length?(tab==='payments'&&!fv.paymentspstat?'Nothing owed right now. Choose “All” to see paid ones.':'Nothing matches your filters. <button type="button" id="clrF" style="margin-top:10px">Clear filters</button>'):`No ${tab} yet. Add one with “+ Add ${label[tab]}”.`}</div>`;
+  $('#list').innerHTML=r.length?r.map(rowHTML).join(''):`<div class="empty">${D[tab].length?(tab==='payments'&&!fv.paymentspstat?'<p>Nothing owed right now.</p><button type="button" data-showall="paymentspstat">Show paid payments</button>':tab==='appointments'&&!fv.appointmentswhen&&!($('#q')||{}).value?'<p>No upcoming appointments.</p><button type="button" data-showall="appointmentswhen">Show all appointments</button>':'<p>Nothing matches your search or filters.</p><button type="button" id="clrF">Clear filters</button>'):`<p>No ${tab} yet.</p><button type="button" class="pri" data-addnew>+ Add ${label[tab]}</button>`}</div>`;
 }
 function render(){renderStats();fillFilters();renderList();renderDetail();renderAccess()}
-document.addEventListener('click',e=>{if(e.target.id==='clrF'){FIL[tab].forEach(([k])=>delete fv[tab+k]);if($('#q'))$('#q').value='';fillFilters();renderList()}});
+document.addEventListener('click',e=>{const sa=e.target.closest('[data-showall]');if(sa){fv[sa.dataset.showall]='All';fillFilters();renderList();fltCount();return}if(e.target.closest('[data-addnew]')){openForm();return}
+  if(e.target.id==='clrF'){FIL[tab].forEach(([k])=>delete fv[tab+k]);if($('#q'))$('#q').value='';fillFilters();renderList()}});
 
 function grid(f){f=f.filter(x=>x[1]);return f.length?`<div class="grid">${f.map(([l,x])=>`<div><label>${l}</label>${x}</div>`).join('')}</div>`:''}
 const tel=v=>v?`<a href="tel:${esc(String(v).replace(/[^\d+]/g,''))}">${esc(v)}</a>`:'';
@@ -860,7 +922,7 @@ function go(t,id){
   if(t!==tab){tab=t;sel=null;buildTools();document.body.classList.remove('det')}
   if(id!==undefined)sel=id;
   document.querySelectorAll('.tab').forEach(a=>{a.classList.toggle('on',a.dataset.t===tab);if(a.dataset.t===tab)a.scrollIntoView({block:'nearest',inline:'nearest'})});
-  $('#addBtn').textContent='+ Add '+label[tab];
+  $('#addBtn').textContent='+ Add '+label[tab];$('#addBtn').setAttribute('aria-label','Add '+label[tab]);
   const PT={vendors:['Vendors','Suppliers, the areas they cover and the services they offer.'],customers:['Customers','Everyone you do work for, and what they owe.'],appointments:['Appointments','Jobs booked between your customers and vendors.'],payments:['Payments','Money owed to you by customers and vendors.']};
   $('#pgT').textContent='Admin portal';$('#pgS').innerHTML='<b class="sec">'+esc(PT[tab][0])+'</b><span class="dsc"> · '+esc(PT[tab][1])+'</span>';document.title=PT[tab][0]+' · Wirtualy CRM';
   render();
