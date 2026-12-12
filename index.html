@@ -4,15 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wirtualy CRM</title>
-<meta name="claude:search" content="Wirtualy CRM: a small CRM with an admin portal and a vendor portal. The admin side has four tabs: vendors with their service areas and services, customers with contact details, appointments that book a customer with a vendor, and payments owed by customers and vendors with upsells and amounts received. You add, search, filter and sort records by priority, amount or date, and see balances owed at a glance. Teal and mint layout with rounded cards and yellow buttons that works on phones, like a supplier database with bookings and invoices; vendors sign in to see their own jobs, mark them done, see what they owe and chat with the office; new bookings post to the vendor's chat automatically.">
+<meta name="claude:search" content="Wirtualy CRM: a small CRM with an admin portal and a vendor portal. The admin side has four tabs: vendors with their service areas and services, customers with contact details, appointments that book a customer with a vendor, and payments owed by customers and vendors with upsells and amounts received. You add, search, filter and sort records by priority, amount or date, and see balances owed at a glance. Black and white layout with rounded cards that works on phones, like a supplier database with bookings and invoices; vendors sign in to see their own jobs, mark them done, see what they owe and chat with the office; new bookings post to the vendor's chat automatically.">
 <link rel="icon" type="image/png" href="icons/favicon-64.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#12a39a">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Wirtualy">
 <meta name="application-name" content="Wirtualy">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -82,11 +86,11 @@ nav::-webkit-scrollbar{display:none}
     <a class="tab" href="#appointments" data-t="appointments"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Appointments</span><b id="nA">0</b></a>
     <a class="tab" href="#payments" data-t="payments"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/></svg><span>Payments</span><b id="nP">0</b></a>
   </nav>
-  <div class="sfoot"><span id="whoA">Admin</span><button type="button" class="instB" hidden>Install on computer</button><button type="button" id="cpAl">Copy admin link</button><button type="button" id="cpVl">Copy vendor portal link</button></div>
+  <div class="sfoot"><span id="whoA">Admin</span><button type="button" class="instB" hidden>Install on computer</button><button type="button" class="soB" hidden>Sign out</button><button type="button" id="cpAl">Copy admin link</button><button type="button" id="cpVl">Copy vendor portal link</button></div>
 </aside>
 <div class="content">
 <div id="req" hidden><div class="wrap"><span id="reqT"></span><button type="button" id="reqB">Review</button></div></div>
-<header class="topbar"><div class="wrap"><div><h1 id="pgT">Vendors</h1><p id="pgS"></p></div><button class="pri" id="addBtn" type="button">+ Add vendor</button></div></header>
+<header class="topbar"><div class="wrap"><div><h1 id="pgT">Vendors</h1><p id="pgS"></p></div><div class="tbr"><button type="button" class="rfB" aria-label="Refresh" title="Refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button><button class="pri" id="addBtn" type="button">+ Add vendor</button></div></div></header>
 <div id="soon" hidden><div class="wrap" id="soonIn"></div></div>
 <div class="wrap"><div class="stats" id="stats"></div></div>
 
@@ -193,10 +197,10 @@ nav::-webkit-scrollbar{display:none}
     <a class="tab" href="#chat" data-v="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5z"/></svg><span>Messages</span><b id="vnM">0</b></a>
     <a class="tab" href="#profile" data-v="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Profile</span><b></b></a>
   </nav>
-  <div class="sfoot"><button type="button" class="instB" hidden>Install on computer</button></div>
+  <div class="sfoot"><button type="button" class="instB" hidden>Install on computer</button><button type="button" class="soB" hidden>Sign out</button></div>
 </aside>
 <div class="content">
-<header class="topbar"><div class="wrap"><div><h1 id="vTitle">Vendor portal</h1><p id="vSub">Your jobs and payments.</p></div></div></header>
+<header class="topbar"><div class="wrap"><div><h1 id="vTitle">Vendor portal</h1><p id="vSub">Your jobs and payments.</p></div><div class="tbr"><button type="button" class="rfB" aria-label="Refresh" title="Refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button></div></div></header>
 <div class="wrap"><div class="stats" id="vstats"></div><div id="vbody"><p class="empty">Loading your portal…</p></div></div>
 </div></div>
 
@@ -439,6 +443,74 @@ small.wi{gap:0}
 .cform textarea{resize:none;min-height:46px;max-height:140px;border-radius:22px;padding:11px 16px;line-height:1.4}
 .cform button{min-height:46px;flex:none}
 .btnl{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:99px;text-decoration:none;font-weight:700}
+
+/* black & white theme */
+:root{--tl:#111;--tl2:#000;--tl-ink:#111;--page:#f4f4f4;--bg:#fff;--soft:#f2f2f2;--line:#e2e2e2;--mut:#6b6b6b;--ink:#111;--tint-n:#efefef;--tint-y:#efefef;--tint-yi:#111;--tint-g:#e9f5ee;--tint-r:#fbeceb;--y:#111;--side:#000;--sl:#333}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--tl:#fff;--tl2:#fff;--tl-ink:#f2f2f2;--page:#000;--bg:#121212;--soft:#1c1c1c;--line:#2c2c2c;--mut:#a3a3a3;--ink:#f2f2f2;--tint-n:#222;--tint-y:#262626;--tint-yi:#f2f2f2;--tint-g:#13261a;--tint-r:#2e1514}}
+:root[data-theme=dark]{--tl:#fff;--tl2:#fff;--tl-ink:#f2f2f2;--page:#000;--bg:#121212;--soft:#1c1c1c;--line:#2c2c2c;--mut:#a3a3a3;--ink:#f2f2f2;--tint-n:#222;--tint-y:#262626;--tint-yi:#f2f2f2;--tint-g:#13261a;--tint-r:#2e1514}
+.side{background:#000;color:#ddd}
+.side .tab{color:#cfcfcf}
+@media(hover:hover){.side .tab:hover{background:#ffffff1a;color:#fff}}
+.side .tab.on{background:#fff;color:#000;box-shadow:none}
+.side .tab.on b{background:#000;color:#fff}
+.side .tab b{background:#ffffff26;color:#fff}
+.brand em{background:#fff;color:#000}
+.sfoot{color:#bdbdbd}.sfoot button{background:#ffffff1f;color:#fff}
+.sfoot .instB{background:#fff;color:#000}
+header.topbar{background:#000;box-shadow:none}
+header.topbar p{color:#ffffffc7}
+.pri,#addBtn{background:#000;color:#fff;border-color:#000;box-shadow:0 4px 12px #0000002e}
+header.topbar #addBtn{background:#fff;color:#000;border-color:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pri,:root:not([data-theme=light]) #addBtn{background:#fff;color:#000;border-color:#fff}}
+:root[data-theme=dark] .pri,:root[data-theme=dark] #addBtn{background:#fff;color:#000;border-color:#fff}
+.acts button:not(.pri):not(.del),.exp button,.seg button{color:var(--ink);border-color:#cfcfcf}
+.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input:focus,select:focus,textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px #00000022}
+.stat{box-shadow:0 1px 6px #0000000f}
+.stat.hi{box-shadow:0 1px 6px #0000000f,inset 0 4px 0 var(--ink)}
+.stat span{color:var(--mut)}
+.list,.card,.vbox,.job,.loginbox{box-shadow:0 1px 8px #00000012}
+.row.on{box-shadow:inset 4px 0 0 var(--ink)}
+.av,.av.v,.av.dt,.ico,.ico.av{background:var(--soft)!important;color:var(--ink)!important}
+.pill{background:var(--tint-n);color:var(--ink)}
+.pill.Preferred,.pill.Soon,.pill.Owes{background:var(--ink);color:var(--bg)}
+.card h2,.vbox h2,.loginbox h2,.job h3,.card h3,dialog h2,dialog h3{color:var(--ink)}
+.fig div:first-child{background:var(--ink);color:var(--bg)}
+.bar i{background:var(--ink)}
+.code{border-color:#bdbdbd}.code b{color:var(--ink)}
+#soon{background:var(--ink);color:var(--bg)}
+#req{background:#000;color:#fff}
+#req button{background:#fff;color:#000}
+.toast{background:#000;color:#fff}
+.toast button{background:#fff;color:#000}
+.cm.me{background:var(--ink);color:var(--bg)}
+.cm.sys{background:var(--tint-n);color:var(--ink);border:1px solid var(--line)}
+.wait{background:var(--tint-n);color:var(--ink)!important}
+body.login .content{background:linear-gradient(180deg,#000 0%,#000 42%,var(--page) 42.1%)}
+.brand .logo rect{fill:#fff}.brand .logo path{stroke:#000}
+.loginbox .logo rect{fill:#000}.loginbox .logo path{stroke:#fff}
+@media(max-width:900px){
+ .side{background:#000}
+ .side nav{box-shadow:0 -4px 18px #00000017}
+ .side .tab{color:#8a8a8a}
+ .side .tab.on{background:none;color:var(--ink)}
+ .side .tab.on svg{stroke:var(--ink)}
+ .side .tab b{background:var(--ink);color:var(--bg)}
+ #addBtn,header.topbar #addBtn{background:#000;color:#fff;border-color:#000;box-shadow:0 8px 22px #0000004d}
+ body.login .content{background:linear-gradient(180deg,#000 0%,#000 34%,var(--page) 34.1%)}
+}
+@media(max-width:900px) and (prefers-color-scheme:dark){:root:not([data-theme=light]) #addBtn{background:#fff;color:#000;border-color:#fff}}
+
+.tbr{display:flex;gap:10px;align-items:center}
+.rfB{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center;background:#ffffff1f;border:1px solid #ffffff40;color:#fff;flex:none}
+.rfB svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rfB.spin svg{animation:rfs .6s linear infinite}@keyframes rfs{to{transform:rotate(360deg)}}
+#fbA{position:fixed;inset:0;z-index:40;overflow-y:auto;background:linear-gradient(180deg,#000 0%,#000 40%,var(--page) 40.1%);padding:6vh 16px 40px}
+#fbA .loginbox{margin:0 auto}
+#fbA .fbl{margin:8px 0 0}#fbA .fbl a{color:var(--ink);font-weight:600}
+.soB{background:#ffffff1f;color:#fff;border:0}
+.loginbox .soB{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+@media(max-width:600px){header.topbar .wrap{align-items:flex-start}}
 
 </style>
 <dialog id="dlg"><form id="frm" method="dialog"></form></dialog>
@@ -809,7 +881,7 @@ $('#expB').addEventListener('click',async()=>{
   const csv=[cols.map(c=>c[0]),...rows.map(x=>cols.map(c=>c[1](x)))].map(r=>r.map(csvCell).join(',')).join('\r\n');
   const name=`wirtualy-crm-${tab}-${today()}.csv`;
   if(downloads){try{await downloads.save({filename:name,data:new Blob(['﻿'+csv],{type:'text/csv'})});toast('Exported '+rows.length+' rows');return}catch(e){}}
-  if(!window.claude){try{const u=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));const l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Exported '+rows.length+' rows');return}catch(e){}}
+  if(!window.claude||FBM){try{const u=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));const l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Exported '+rows.length+' rows');return}catch(e){}}
   toast(await copyText(csv)?'CSV copied – paste it into Google Sheets or Excel':'Export not allowed here');
 });
 
@@ -818,7 +890,7 @@ const INBOX=[],PORTAL={},TRIES={};let profs={};
 async function loadProfiles(ids){if(!user||!ids.length)return;try{profs={...profs,...await user.profiles(ids)}}catch(e){}}
 const pname=id=>(profs[id]&&profs[id].name)||'Someone';
 const linkedTo=uid=>D.vendors.find(v=>v.portalUser===uid);
-const VLINK='https://claude.ai/artifact/82DyeVW2NUooxUjCFwmEVg#vendor';
+const VLINK=(window.FB_CONFIG?location.origin+location.pathname:'https://claude.ai/artifact/82DyeVW2NUooxUjCFwmEVg')+'#vendor';
 const CODE_TTL=7*864e5;
 const newCode=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return String(a[0]%1e6).padStart(6,'0')};
 const verBadges=v=>(v.phoneVerified?'<span class="pill Paid">✓ Phone verified</span>':'')+(v.emailVerified?'<span class="pill Paid">✓ Email verified</span>':'');
@@ -826,6 +898,16 @@ const liveInv=v=>v.invite&&Date.now()-v.invite.at<CODE_TTL?v.invite:null;
 function invMsg(v){const i=v.invite;return `Hi${v.contact?' '+v.contact.split(' ')[0]:''}, your Wirtualy CRM vendor portal sign-in code is ${i.code}. Open ${VLINK} , sign in to Claude and enter the code. It expires in 7 days.`}
 function renderAccess(){
   const box=$('#accBox');if(!box)return;const v=byId('vendors',sel);if(!v)return;
+  if(FBM){
+    let h=`<b>Vendor login: ${v.portalUser?'on':'off'}</b>`;
+    if(v.portalUser)h+=`<span>${esc(v.portalEmail||'')}</span> signs in at the vendor portal with email and password.<div class="meta" style="margin:8px 0 0">${v.emailVerified?'<span class="pill Paid">✓ Email verified</span>':'<span class="pill">Email not verified yet</span>'}</div><div class="acts"><button type="button" id="fbReset">Send password reset email</button><button type="button" id="cpVl">Copy vendor login link</button><button type="button" id="unlink" class="del">Turn off access</button></div>`;
+    else h+=`${v.portalEmail?`Waiting for <span>${esc(v.portalEmail)}</span> to sign in. They’ll be connected automatically when they do.`:'Create a login so this vendor can sign in with their email and a password they choose. Firebase emails them a link to set the password.'}<form id="fbCL" class="cform" style="margin-top:10px"><input name="e" type="email" required placeholder="Vendor email" value="${esc(v.portalEmail||v.email||'')}" aria-label="Vendor email"><button class="pri" type="submit">Create login</button></form>`;
+    box.innerHTML=h;renderChat();
+    const f=$('#fbCL');if(f)f.onsubmit=async e=>{e.preventDefault();const em=f.elements.e.value.trim();const b=f.querySelector('button');b.disabled=true;
+      try{const r=await fbCreateLogin(v,em);toast(r==='created'?'Login created. '+em+' got an email to set their password.':em+' already has an account. They’ll be connected when they sign in.');render()}catch(err){toast(fbErr(err))}b.disabled=false};
+    const rb=$('#fbReset');if(rb)rb.onclick=async()=>{try{await fbAuth.sendPasswordResetEmail(v.portalEmail);toast('Reset email sent to '+v.portalEmail)}catch(err){toast(fbErr(err))}};
+    return;
+  }
   if(!useDb||!user){box.innerHTML='<b>Vendor portal</b>Available once the page is opened from claude.ai.';return}
   const inv=liveInv(v),msg=inv?encodeURIComponent(invMsg(v)):'';
   let h=`<b>Vendor portal: ${v.portalUser?'on':'off'}</b>`+(v.portalUser?'<span id="accN"></span> signs in to see this vendor’s jobs and payments.':'Send the vendor a sign-in code by text or email. Entering it proves they received it, marks that phone or email as verified and unlocks their portal.');
@@ -928,6 +1010,11 @@ async function processInbox(){
   if(inboxBusy||!useDb)return;inboxBusy=true;
   try{for(const i of INBOX){
     if(i.code){await checkCode(i);continue}
+    if(FBM){
+      if(i.request&&i.request.email&&!linkedTo(i.id)){const v=D.vendors.find(x=>!x.portalUser&&(x.portalEmail||'').toLowerCase()===String(i.request.email).toLowerCase());
+        if(v){await persist('vendors',{...v,portalUser:i.id,emailVerified:Date.now(),updated:Date.now()});await fs.doc('users/'+i.id).set({role:'vendor',vendorId:v.id,email:i.request.email});await db.doc('inbox/'+i.id).set({...i.raw,request:null});toast(v.name+' signed in and is now connected');syncPortals(true);continue}}
+      const lv=linkedTo(i.id);if(lv&&i.ev&&!lv.emailVerified){await persist('vendors',{...lv,emailVerified:Date.now(),updated:Date.now()})}
+    }
     const v=linkedTo(i.id);if(!v||!(i.actions||[]).length)continue;const done=[];
     for(const a of i.actions){
       if(a.type==='complete'){const ap=byId('appointments',a.apptId);
@@ -992,6 +1079,9 @@ async function vSend(act){const ref=db.doc('inbox/'+myId);let d={};try{const s=a
 function vrender(){
   const b=$('#vbody'),st=$('#vstats');
   if(!myId){st.innerHTML='';b.innerHTML='<div class="vbox"><h2>Please sign in</h2><p>Open this page while signed in to claude.ai to use the vendor portal.</p></div>';return}
+  if(!VP&&FBM){st.innerHTML='';$('#vnav').hidden=true;document.body.classList.add('login');
+    b.innerHTML=`<div class="loginbox"><h2>Almost there</h2><p>You’re signed in, but your login isn’t connected to a vendor yet. The office has been notified – this page updates by itself once you’re connected.</p><button type="button" class="soB">Sign out</button></div>`;
+    b.querySelector('.soB').onclick=()=>fbAuth.signOut();return}
   if(!VP){st.innerHTML='';$('#vnav').hidden=true;document.body.classList.add('login');
     b.innerHTML=`<div class="loginbox"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ffd54a"/><path d="M7 10l4 12 5-9 5 9 4-12" fill="none" stroke="#101418" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><h2>Vendor sign in</h2><p>Enter the 6-digit code sent to your phone or email. It verifies your contact details and opens your portal.</p>${VI.codeError?`<p class="err" role="alert">${esc(VI.codeError)}</p>`:''}${VI.code?'<p class="wait">Checking your code… this page updates by itself.</p>':''}<form id="cdF"><input name="c" class="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" aria-label="6-digit code" required${VI.code?' disabled':''}><button class="pri" type="submit"${VI.code?' disabled':''}>Verify and sign in</button></form><p class="hint">Signed in to Claude as <span id="meN">you</span>. No code? Ask the office to send one.</p></div>`;
     const f=$('#cdF');f.onsubmit=async e=>{e.preventDefault();const c=f.elements.c.value.replace(/\D/g,'');if(c.length!==6){toast('Enter all 6 digits');return}
@@ -1034,11 +1124,12 @@ async function startVendor(){
   role='vendor';$('#boot').hidden=true;$('#vapp').hidden=false;
   addEventListener('hashchange',()=>vgo(location.hash.slice(1)));
   try{myId=await user.id()}catch(e){}
-  if(location.hash==='#admin'){document.body.classList.add('login');$('#vnav').hidden=true;$('#vbody').innerHTML='<div class="loginbox"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ffd54a"/><path d="M7 10l4 12 5-9 5 9 4-12" fill="none" stroke="#101418" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><h2>Admin sign in</h2><p>This Claude account is not an admin of Wirtualy CRM. Sign in to claude.ai with the owner’s account to open the admin portal.</p><a class="pri btnl" href="#vendor">I’m a vendor – go to vendor sign in</a></div>';addEventListener('hashchange',()=>location.reload(),{once:true});return}
+  if(location.hash==='#admin'){document.body.classList.add('login');$('#vnav').hidden=true;$('#vbody').innerHTML=`<div class="loginbox"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ffd54a"/><path d="M7 10l4 12 5-9 5 9 4-12" fill="none" stroke="#101418" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><h2>Admin sign in</h2><p>${FBM?'This account is not the admin of Wirtualy CRM. Sign out and sign in with the owner’s email.':'This Claude account is not an admin of Wirtualy CRM. Sign in to claude.ai with the owner’s account to open the admin portal.'}</p>${FBM?'<button type="button" class="soB" style="width:100%;margin-bottom:10px">Sign out</button>':''}<a class="pri btnl" href="#vendor">I’m a vendor – go to vendor sign in</a></div>`;document.querySelectorAll('.soB').forEach(b=>{b.hidden=false;b.onclick=()=>fbAuth.signOut()});addEventListener('hashchange',()=>location.reload(),{once:true});return}
   vgo(location.hash.slice(1));
   db=await claude.use('db');
   if(!db||!myId){vrender();return}
   db.doc('portal/'+myId).onSnapshot(s=>{VP=s.exists?s.data():null;vrender()},()=>{VP=null;vrender()});
+  if(FBM){try{user.me().then(async m=>{const r=db.doc('inbox/'+myId),s=await r.get(),d=s.exists?{...s.data()}:{};if(!d.ev||(!d.request&&!d.linkedOnce)){d.ev=true;d.actions=d.actions||[];d.request={email:m.email,at:Date.now()};await r.set(d)}}).catch(()=>{})}catch(e){}}
   db.doc('vchat/'+myId).onSnapshot(s=>{VC=s.exists?{...s.data()}:{};vcLoaded=true;if(vtab==='chat')renderVChat();else if(VP)vrender()},()=>{});
   db.doc('inbox/'+myId).onSnapshot(s=>{VI=s.exists?{...s.data()}:{};if(!VP||vtab!=='profile')vrender()},()=>{});
   setInterval(()=>{if(VP&&vtab==='jobs')vrender()},60e3);
@@ -1052,11 +1143,15 @@ async function setupInstall(){try{
   else if(st==='installed'&&d.install.open)bs.forEach(b=>{b.hidden=false;b.textContent='Open desktop app';b.onclick=()=>{try{d.install.open()}catch(e){}}});
 }catch(e){}}
 
+/* refresh: check for a new version, then reload */
+document.addEventListener('click',async e=>{const b=e.target.closest('.rfB');if(!b)return;b.classList.add('spin');
+  try{if('serviceWorker' in navigator){const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}}catch(err){}
+  setTimeout(()=>location.reload(),250)});
 /* offline app support when hosted on its own site (not inside Claude) */
 if(!window.claude&&location.protocol==='https:'&&'serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 
 /* ---------- boot: who is looking? ---------- */
-(async()=>{
+async function bootApp(){
   if(!window.claude||!claude.use){startAdmin();return}
   try{user=await Promise.race([claude.use('user'),new Promise(r=>setTimeout(()=>r('t'),12000))])}catch(e){user=null}
   if(user==='t'){user=null;startAdmin();return}
@@ -1064,7 +1159,72 @@ if(!window.claude&&location.protocol==='https:'&&'serviceWorker' in navigator){a
   if(user){try{admin=(await user.canEdit())||(await user.isOwner())}catch(e){}}
   if(admin)startAdmin();else startVendor();
   setupInstall();
-})();
+}
+/* ---------- Firebase mode (GitHub version): email + password logins ---------- */
+const FBM=!!(window.FB_CONFIG&&window.firebase);
+let fbAuth=null,fs=null,fbBooted=false;
+const fbErr=e=>({'auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'No account with that email.','auth/invalid-email':'That email address looks wrong.','auth/email-already-in-use':'That email already has an account. Sign in instead.','auth/weak-password':'Use at least 6 characters for the password.','auth/too-many-requests':'Too many tries. Wait a minute and try again.','auth/network-request-failed':'No internet connection.'}[e&&e.code]||((e&&e.message)||'Something went wrong.').replace(/^Firebase:\s*/,''));
+function fbAdapters(){
+  const u=fbAuth.currentUser,isA=(u.email||'').toLowerCase()===String(window.FB_ADMIN||'').toLowerCase();
+  const wrap=s=>({exists:s.exists,id:s.id,data:()=>s.data()});
+  const DB={doc:p=>{const r=fs.doc(p);return{get:async()=>wrap(await r.get()),set:d=>r.set(d),update:d=>r.update(d),delete:()=>r.delete(),onSnapshot:(cb,er)=>r.onSnapshot(s=>cb(wrap(s)),er||(()=>{}))}},
+    collection:c=>({onSnapshot:(cb,er)=>fs.collection(c).onSnapshot(q=>cb({docs:q.docs.map(wrap)}),er||(()=>{}))})};
+  const USER={id:async()=>u.uid,me:async()=>({id:u.uid,name:u.displayName||u.email,email:u.email,isOwner:isA,canEdit:isA,avatarUrl:'',color:''}),isOwner:async()=>isA,canEdit:async()=>isA,can:async()=>null,
+    profiles:async ids=>Object.fromEntries([].concat(ids).map(i=>{const v=D.vendors.find(x=>x.portalUser===i);return[i,{id:i,name:(v&&v.portalEmail)||'',avatarUrl:'',color:'',email:null,isMe:i===u.uid,guest:false,roles:null}]}))};
+  window.claude={use:async n=>n==='db'?DB:n==='user'?USER:null};
+}
+function fbScreen(html){let a=$('#fbA');if(!a){a=document.createElement('div');a.id='fbA';document.body.appendChild(a)}$('#boot').hidden=true;a.hidden=false;a.innerHTML=`<div class="loginbox"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#000"/><path d="M7 10l4 12 5-9 5 9 4-12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>${html}</div>`;return a}
+function fbLogin(mode){
+  const vend=location.hash==='#vendor'||location.hash==='#jobs'||location.hash==='#chat'||location.hash==='#owed'||location.hash==='#profile';
+  mode=mode||'in';
+  const t=mode==='up'?'Create admin account':mode==='reset'?'Reset password':(vend?'Vendor sign in':'Admin sign in');
+  const sub=mode==='up'?'Only the owner’s email gets admin access.':mode==='reset'?'We’ll email you a link to set a new password.':(vend?'Use the email and password from your invitation email.':'Sign in to manage vendors, customers, appointments and payments.');
+  const a=fbScreen(`<h2>${t}</h2><p>${sub}</p><p class="err" id="fbE" role="alert" hidden></p><p class="wait" id="fbOk" hidden></p>
+    <form id="fbF" class="vform" style="grid-template-columns:minmax(0,1fr);text-align:left"><label>Email<input name="e" type="email" autocomplete="email" required></label>${mode==='reset'?'':`<label>Password<input name="p" type="password" autocomplete="${mode==='up'?'new-password':'current-password'}" minlength="6" required></label>`}
+    <button class="pri" type="submit">${mode==='up'?'Create account':mode==='reset'?'Send reset link':'Sign in'}</button></form>
+    <p class="hint fbl">${mode==='in'?`<a href="#" data-m="reset">Forgot password?</a>${vend?'':' · <a href="#" data-m="up">First time? Create admin account</a>'}`:'<a href="#" data-m="in">Back to sign in</a>'}</p>
+    <p class="hint fbl">${vend?'<a href="#admin" data-sw>Admin sign in</a>':'<a href="#vendor" data-sw>Vendor sign in</a>'}</p>`);
+  a.querySelectorAll('[data-m]').forEach(l=>l.onclick=e=>{e.preventDefault();fbLogin(l.dataset.m)});
+  a.querySelectorAll('[data-sw]').forEach(l=>l.onclick=e=>{e.preventDefault();history.replaceState(null,'',l.getAttribute('href'));fbLogin('in')});
+  $('#fbF').onsubmit=async e=>{e.preventDefault();const f=e.target,em=f.elements.e.value.trim(),pw=f.elements.p&&f.elements.p.value,E=$('#fbE'),btn=f.querySelector('button');E.hidden=true;btn.disabled=true;
+    try{if(mode==='reset'){await fbAuth.sendPasswordResetEmail(em);$('#fbOk').hidden=false;$('#fbOk').textContent='Check your inbox for the reset link.'}
+      else if(mode==='up'){await fbAuth.createUserWithEmailAndPassword(em,pw)}
+      else await fbAuth.signInWithEmailAndPassword(em,pw)}
+    catch(err){E.hidden=false;E.textContent=fbErr(err)}btn.disabled=false};
+}
+function fbVerify(u){
+  const a=fbScreen(`<h2>Verify your email</h2><p>We sent a link to <b>${esc(u.email)}</b>. Open it, then come back and tap the button below.</p><p class="wait" id="fbOk" hidden></p><div style="display:grid;gap:10px"><button class="pri" type="button" id="fbDone">I’ve verified – continue</button><button type="button" id="fbRe">Send the link again</button><button type="button" id="fbOut">Sign out</button></div>`);
+  $('#fbDone').onclick=async()=>{await u.reload();if(fbAuth.currentUser.emailVerified){await fbAuth.currentUser.getIdToken(true);fbGo()}else{$('#fbOk').hidden=false;$('#fbOk').textContent='Not verified yet. Open the link in the email first.'}};
+  $('#fbRe').onclick=async()=>{try{await u.sendEmailVerification();$('#fbOk').hidden=false;$('#fbOk').textContent='Sent. Check your inbox (and spam folder).'}catch(e){$('#fbOk').hidden=false;$('#fbOk').textContent=fbErr(e)}};
+  $('#fbOut').onclick=()=>fbAuth.signOut();
+}
+function fbGo(){if(fbBooted)return;fbBooted=true;const a=$('#fbA');if(a)a.hidden=true;fbAdapters();document.querySelectorAll('.soB').forEach(b=>{b.hidden=false;b.onclick=()=>fbAuth.signOut()});bootApp()}
+function fbStart(){
+  firebase.initializeApp(window.FB_CONFIG);fbAuth=firebase.auth();fs=firebase.firestore();
+  try{fs.settings({ignoreUndefinedProperties:true,merge:true})}catch(e){}
+  fbAuth.onAuthStateChanged(u=>{
+    if(!u){if(fbBooted){location.reload();return}fbLogin('in');return}
+    if(!u.emailVerified){if(!u._sentV){u._sentV=1;u.sendEmailVerification().catch(()=>{})}fbVerify(u);return}
+    fbGo();
+  });
+}
+/* admin: create a vendor login (uses a second Firebase instance so the admin stays signed in) */
+async function fbCreateLogin(v,email){
+  const sec=firebase.apps.find(a=>a.name==='sec')||firebase.initializeApp(window.FB_CONFIG,'sec');
+  const pw=Array.from(crypto.getRandomValues(new Uint8Array(18)),b=>'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%56]).join('')+'!9a';
+  try{
+    const cr=await sec.auth().createUserWithEmailAndPassword(email,pw);const uid=cr.user.uid;
+    await sec.auth().sendPasswordResetEmail(email);await sec.auth().signOut();
+    await fs.doc('users/'+uid).set({role:'vendor',vendorId:v.id,email});
+    await persist('vendors',{...v,portalUser:uid,portalEmail:email,updated:Date.now()});syncPortals(true);
+    return 'created';
+  }catch(e){
+    if(e&&e.code==='auth/email-already-in-use'){await persist('vendors',{...v,portalEmail:email,updated:Date.now()});return 'exists'}
+    throw e;
+  }
+}
+
+if(FBM)fbStart();else bootApp();
 }
 </script>
 </body>
