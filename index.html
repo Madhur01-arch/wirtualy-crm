@@ -516,6 +516,12 @@ body.login .content{background:linear-gradient(180deg,#000 0%,#000 42%,var(--pag
 .cm .tk{letter-spacing:-3px;margin-left:4px;opacity:.75;font-weight:700}
 .cm .tk.seen{opacity:1;color:#4fc3f7}
 
+.nfy{display:grid;gap:8px;margin-top:10px;font-size:14px;color:var(--mut)}
+.nfyb{display:flex;gap:8px;flex-wrap:wrap}
+.nb{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;text-decoration:none}
+.nb.wa{background:#25d366;border-color:#25d366;color:#fff}
+.alB{width:100%;margin-top:10px;border-radius:99px}
+
 </style>
 <dialog id="dlg"><form id="frm" method="dialog"></form></dialog>
 <div class="toast" id="toast" role="status"></div>
@@ -574,7 +580,7 @@ const paidBy=key=>D.payments.filter(p=>p.party===key).reduce((s,p)=>s+pPaid(p),0
 const owed=key=>D.payments.filter(p=>p.party===key).reduce((s,p)=>s+Math.max(0,pBal(p)),0);
 const cls=s=>esc(String(s||'').replace(/\s/g,''));
 const narrow=()=>matchMedia('(max-width:900px)').matches;
-function toast(m,undo){const t=$('#toast');t.textContent=m;t.classList.toggle('act',!!undo);if(undo){const b=document.createElement('button');b.type='button';b.textContent='Undo';b.onclick=()=>{t.classList.remove('show','act');undo()};t.appendChild(b)}t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show','act'),undo?6000:2400)}
+function toast(m,undo,lab){const t=$('#toast');t.textContent=m;t.classList.toggle('act',!!undo);if(undo){const b=document.createElement('button');b.type='button';b.textContent=lab||'Undo';b.onclick=()=>{t.classList.remove('show','act');undo()};t.appendChild(b)}t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show','act'),undo?6000:2400)}
 async function copyText(txt){try{await navigator.clipboard.writeText(txt);return true}catch(e){try{const a=document.createElement('textarea');a.value=txt;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,txt.length);const ok=document.execCommand('copy');a.remove();return ok}catch(e2){return false}}}
 function uid(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 
@@ -967,14 +973,34 @@ function bindChatInput(id,send){
 const vThread=v=>[...((CHATS[v.id]||{}).msgs||[]).map(m=>({...m,from:m.from||'a'})),...(v.portalUser?((VCH[v.portalUser]||{}).msgs||[]).map(m=>({...m,from:'v'})):[])].sort((a,b)=>a.at-b.at);
 const vUnread=v=>v.portalUser?((VCH[v.portalUser]||{}).msgs||[]).filter(m=>m.at>((CHATS[v.id]||{}).readAt||0)).length:0;
 async function addAdminMsg(vid,m){if(!chatsLoaded)throw new Error('loading');const c=CHATS[vid]||{msgs:[]};const d={...c,msgs:[...(c.msgs||[]),{...m,at:Date.now()}].slice(-200),readAt:Date.now()};CHATS[vid]=d;await db.doc('chats/'+vid).set(d);syncPortals(true)}
+/* ---------- notify a vendor on their phone (text / WhatsApp) + device alerts ---------- */
+const phDigits=p=>String(p||'').replace(/\D/g,'');
+const intlNum=p=>{const d=phDigits(p);return d.length===10?'1'+d:d};
+const smsHref=(p,t)=>`sms:${intlNum(p)?'+'+intlNum(p):''}?&body=${encodeURIComponent(t)}`;
+const waHref=(p,t)=>`https://wa.me/${intlNum(p)}?text=${encodeURIComponent(t)}`;
+function notifyText(v,m){const who=(v.contact||'').split(' ')[0];const core=m?(m.kind==='booking'?`${m.title}: ${m.t}`:m.t):'You have a new message from the office.';return `${who?'Hi '+who+', ':''}${core}\n– Wirtualy CRM (open your portal: ${VLINK})`}
+function renderNotify(v){
+  const n=$('#vcN');if(!n)return;
+  if(!v.phone){n.innerHTML='<p class="hint">Add a phone number to this vendor to text or WhatsApp them a notification.</p>';return}
+  const last=((CHATS[v.id]||{}).msgs||[]).slice(-1)[0],t=notifyText(v,last);
+  n.innerHTML=`<span>Notify ${esc(v.contact||v.name)} on their phone${last?' about your last message':''}:</span><div class="nfyb"><a class="nb" href="${esc(smsHref(v.phone,t))}">Text message</a><a class="nb wa" href="${esc(waHref(v.phone,t))}" target="_blank" rel="noopener">WhatsApp</a></div>`;
+}
+const canAlert=()=>'Notification' in window&&window.isSecureContext;
+function localAlert(title,body){try{if(!canAlert()||Notification.permission!=='granted'||!document.hidden)return;
+  const o={body,icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'wirtualy-msg',renotify:true};
+  if(navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(r=>{if(r)r.showNotification(title,o);else new Notification(title,o)}).catch(()=>{});else new Notification(title,o)}catch(e){}}
+function alertBtnHTML(){return canAlert()&&Notification.permission==='default'?'<button type="button" class="alB">Turn on message alerts</button>':''}
+document.addEventListener('click',async e=>{const b=e.target.closest('.alB');if(!b)return;try{const p=await Notification.requestPermission();toast(p==='granted'?'Alerts on. You’ll get a pop-up for new messages while the app is open in the background.':'Alerts not allowed. You can turn them on in your phone’s settings.');document.querySelectorAll('.alB').forEach(x=>x.remove())}catch(err){toast('Alerts are not supported here')}});
+
 function renderChat(){
   const box=$('#chatBox');if(!box)return;const v=byId('vendors',sel);if(!v)return;
   if(!useDb){box.innerHTML='<p class="cempty">Chat works when the CRM is opened from claude.ai.</p>';return}
-  if(!$('#vcT')||box.dataset.v!==v.id){box.dataset.v=v.id;box.innerHTML=chatBoxHTML('vc','Write a message…')+(v.portalUser?'':'<p class="hint">This vendor hasn’t signed in to the portal yet. Messages will be waiting when they do.</p>');
+  if(!$('#vcT')||box.dataset.v!==v.id){box.dataset.v=v.id;box.innerHTML=chatBoxHTML('vc','Write a message…')+'<div class="nfy" id="vcN"></div>'+alertBtnHTML()+(v.portalUser?'':'<p class="hint">This vendor hasn’t signed in to the portal yet. Messages will be waiting when they do.</p>');
     bindChatInput('vc',t=>addAdminMsg(v.id,{t,from:'a'}))}
   const th=$('#vcT'),atEnd=th.scrollHeight-th.scrollTop-th.clientHeight<40;
   th.innerHTML=threadHTML(vThread(v),'a','No messages yet. Say hello, or book a job and a booking note appears here automatically.',v.portalUser?(VCH[v.portalUser]||{}).readAt:0);
   if(atEnd||!th.dataset.s){th.scrollTop=th.scrollHeight;th.dataset.s=1}
+  renderNotify(v);
   if(chatsLoaded&&vUnread(v)){const c=CHATS[v.id]||{msgs:[]};CHATS[v.id]={...c,readAt:Date.now()};db.doc('chats/'+v.id).set(CHATS[v.id]).catch(()=>{});setTimeout(renderMsgBanner,0)}
 }
 function renderMsgBanner(){
@@ -986,7 +1012,7 @@ function renderMsgBanner(){
 async function bookingNote(x,old){
   if(!useDb)return;
   const c=byId('customers',x.customerId)||{},when=fmtDT(x.startMs),where=x.location||c.address||'';
-  const tell=async(vid,title,t)=>{try{await addAdminMsg(vid,{kind:'booking',title,t,apptId:x.id})}catch(e){}};
+  const tell=async(vid,title,t)=>{try{await addAdminMsg(vid,{kind:'booking',title,t,apptId:x.id});const vv=byId('vendors',vid);if(vv&&vv.phone)setTimeout(()=>toast(title+' sent to '+vv.name+'’s chat.',()=>{location.href=smsHref(vv.phone,notifyText(vv,{kind:'booking',title,t}))},'Text them'),900)}catch(e){}};
   if(x.vendorId&&(!old||old.vendorId!==x.vendorId)&&x.status==='Scheduled')await tell(x.vendorId,'New booking',`${when}${x.duration?' ('+x.duration+')':''} · ${x.service||'Job'} for ${c.name||'a customer'}${where?' at '+where:''}${c.phone?' · '+c.phone:''}${x.notes?' · Notes: '+x.notes:''}`);
   else if(x.vendorId&&old&&old.vendorId===x.vendorId){
     if(x.status==='Cancelled'&&old.status!=='Cancelled')await tell(x.vendorId,'Booking cancelled',`${when} · ${x.service||'Job'} for ${c.name||'a customer'} has been cancelled.`);
@@ -1066,7 +1092,7 @@ function startAdmin(){
       useDb=true;
       db.collection('inbox').onSnapshot(snap=>{INBOX.length=0;snap.docs.forEach(d=>{const x=d.data();INBOX.push({...x,raw:x,id:d.id})});renderReq();renderAccess();if(got===(1<<keys.length)-1)processInbox()},()=>{});
       db.collection('chats').onSnapshot(snap=>{snap.docs.forEach(d=>{CHATS[d.id]=d.data()});chatsLoaded=true;renderChat();renderMsgBanner();syncPortals()},()=>{});
-      db.collection('vchat').onSnapshot(snap=>{snap.docs.forEach(d=>{const prev=(VCH[d.id]||{}).msgs||[];VCH[d.id]=d.data();const nw=(VCH[d.id].msgs||[]).length>prev.length&&prev.length;const v=linkedTo(d.id);if(nw&&v&&!(tab==='vendors'&&sel===v.id))toast('New message from '+v.name)});renderChat();renderMsgBanner();if(tab==='vendors')renderList()},()=>{});
+      db.collection('vchat').onSnapshot(snap=>{snap.docs.forEach(d=>{const prev=(VCH[d.id]||{}).msgs||[];VCH[d.id]=d.data();const nw=(VCH[d.id].msgs||[]).length>prev.length&&prev.length;const v=linkedTo(d.id);if(nw&&v){localAlert('Message from '+v.name,((VCH[d.id].msgs||[]).slice(-1)[0]||{}).t||'');if(!(tab==='vendors'&&sel===v.id))toast('New message from '+v.name)}});renderChat();renderMsgBanner();if(tab==='vendors')renderList()},()=>{});
       db.collection('attempts').onSnapshot(snap=>{snap.docs.forEach(d=>{TRIES[d.id]=d.data()})},()=>{});
       try{user&&user.me().then(m=>{const w=$('#whoA');if(w)w.textContent='Signed in as '+(m.name||'admin')}).catch(()=>{})}catch(e){}
       db.collection('portal').onSnapshot(snap=>{snap.docs.forEach(d=>{const x={...d.data()};delete x.updated;if(!(d.id in PORTAL))PORTAL[d.id]=JSON.stringify(x)});syncPortals()},()=>{});
@@ -1075,7 +1101,7 @@ function startAdmin(){
 }
 
 /* ---------- vendor portal ---------- */
-let VP=null,VI={},VC={},vcLoaded=false,vtab='jobs',vseg='up';
+let VP=null,VI={},VC={},vcLoaded=false,lastChatN=-1,vtab='jobs',vseg='up';
 const vUnreadV=()=>((VP&&VP.chat)||[]).filter(m=>m.at>(VC.readAt||0)).length;
 const vThreadV=()=>[...((VP&&VP.chat)||[]).map(m=>({...m,from:m.from||'a'})),...(VC.msgs||[]).map(m=>({...m,from:'v'}))].sort((a,b)=>a.at-b.at);
 async function vSendMsg(t){if(!vcLoaded)throw new Error('loading');const d={...VC,msgs:[...(VC.msgs||[]),{t,at:Date.now()}].slice(-200),readAt:Date.now()};VC=d;await db.doc('vchat/'+myId).set(d);renderVChat()}
@@ -1113,6 +1139,7 @@ function vrender(){
     if($('#mcT')){renderVChat();return}
     b.innerHTML=`<div class="vbox chatv"><h2>Messages</h2><p>Chat with the office. New bookings, changes and cancellations show up here automatically.</p>${chatBoxHTML('mc','Write a message…')}</div>`;
     bindChatInput('mc',vSendMsg);renderVChat();
+    const ab=alertBtnHTML();if(ab)$('#mcF').insertAdjacentHTML('afterend',ab);
   }else if(vtab==='owed'){
     b.innerHTML='<div class="vcards">'+(py.length?py.slice().sort((a,b)=>b.balance-a.balance||(a.due||'9').localeCompare(b.due||'9')).map(p=>`<div class="job"><div class="when"><b>${esc(p.title||'Payment')}</b><span class="pill ${cls(p.status)}">${esc(p.status==='Paid'?'Paid':money(p.balance)+' owed')}</span></div><p>Total ${esc(money(p.total))} · Paid ${esc(money(p.paid))}${p.due?' · Due '+esc(fmtD(p.due)):''}${p.method?' · '+esc(p.method):''}</p></div>`).join(''):'<p class="empty">Nothing owed right now.</p>')+'</div>';
   }else{
@@ -1136,7 +1163,7 @@ async function startVendor(){
   vgo(location.hash.slice(1));
   db=await claude.use('db');
   if(!db||!myId){vrender();return}
-  db.doc('portal/'+myId).onSnapshot(s=>{VP=s.exists?s.data():null;if(vtab==='chat'&&$('#mcT'))renderVChat();else vrender()},()=>{VP=null;vrender()});
+  db.doc('portal/'+myId).onSnapshot(s=>{VP=s.exists?s.data():null;{const ch=(VP&&VP.chat)||[],n=ch.length;if(lastChatN>=0&&n>lastChatN){const m=ch[n-1];localAlert(m.kind==='booking'?m.title:'Message from the office',m.t)}lastChatN=n}if(vtab==='chat'&&$('#mcT'))renderVChat();else vrender()},()=>{VP=null;vrender()});
   if(FBM){try{user.me().then(async m=>{const r=db.doc('inbox/'+myId),s=await r.get(),d=s.exists?{...s.data()}:{};if(!d.ev||(!d.request&&!d.linkedOnce)){d.ev=true;d.actions=d.actions||[];d.request={email:m.email,at:Date.now()};await r.set(d)}}).catch(()=>{})}catch(e){}}
   db.doc('vchat/'+myId).onSnapshot(s=>{VC=s.exists?{...s.data()}:{};vcLoaded=true;if(vtab==='chat')renderVChat();else if(VP)vrender()},()=>{});
   db.doc('inbox/'+myId).onSnapshot(s=>{VI=s.exists?{...s.data()}:{};if(!VP||vtab!=='profile')vrender()},()=>{});
