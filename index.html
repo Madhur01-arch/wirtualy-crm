@@ -639,6 +639,59 @@ body.insv #stats,body.insv #tools,body.insv .main,body.insv #addBtn{display:none
 .db::before{content:'';width:14px;height:14px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z'/%3E%3C/svg%3E") center/contain no-repeat}
 .job .dirs{margin-top:0}
 
+.ifil{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.ifil .ins-seg{margin:0;flex:1 1 360px}
+.ifil select{width:auto;flex:0 1 200px;min-height:40px;border-radius:99px;font-size:14px}
+.ifil #insClr{min-height:40px;border-radius:99px;font-size:14px}
+.ihero{background:#000;color:#fff;border-radius:22px;padding:22px 24px;display:flex;flex-wrap:wrap;gap:18px 30px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
+.ihero .ik{margin:0;font-size:14px;opacity:.75}
+.ihero .ibig{margin:2px 0 4px;font-size:clamp(34px,6vw,52px);font-weight:800;line-height:1.05;letter-spacing:-.02em}
+.ihero .isub{margin:0;font-size:14px;opacity:.85}
+.hmini{display:flex;gap:22px}
+.hmini div{display:grid}
+.hmini b{font-size:20px}
+.hmini span{font-size:12px;opacity:.7}
+.ikpi{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(min-width:1180px){.ikpi{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.stat.kp{flex-direction:column;gap:2px}
+.stat.kp span{order:1}.stat.kp b{order:2;font-size:22px}.stat.kp .dl{order:3}
+.dl{font-style:normal;font-size:12px;font-weight:700;color:var(--mut)}
+.dl.up{color:var(--grn)}.dl.down{color:var(--red)}
+.icard.wide{grid-column:1/-1}
+.ch{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.ch h2{margin:0}
+.ch .hint{margin:0}
+.trend{height:220px;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.tcol{grid-template-rows:auto 1fr auto auto;gap:3px}
+.tcol small{font-size:11px;color:var(--mut)}
+.stk{display:flex;height:16px;border-radius:99px;overflow:hidden;background:var(--soft);margin:6px 0 14px}
+.stk i{display:block;height:100%}
+.lgd{display:grid;gap:8px}
+.lgd div{display:flex;align-items:center;gap:8px;font-size:14px}
+.lgd b{margin-left:auto}.lgd em{font-style:normal;color:var(--mut);width:42px;text-align:right;font-size:13px}
+.sw{width:12px;height:12px;border-radius:4px;flex:none;border:1px solid var(--line)}
+[data-svc]{cursor:pointer;border-radius:12px;padding-inline:6px;margin-inline:-6px}
+[data-svc][aria-current]{background:var(--soft)}
+.bt small{font-weight:500;color:var(--mut)}
+.ltab{width:100%;border-collapse:collapse;font-size:14px;min-width:620px}
+.ltab th{text-align:left;font-size:12px;color:var(--mut);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.ltab td{padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.ltab tr[data-vgo]{cursor:pointer}
+@media(hover:hover){.ltab tr[data-vgo]:hover td{background:var(--soft)}}
+.rk{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--soft);font-size:12px;font-weight:700;margin-right:8px}
+.ltab tr:first-child .rk{background:var(--ink);color:var(--bg)}
+.mb{display:inline-block;width:46px;height:6px;border-radius:99px;background:var(--soft);margin-right:6px;vertical-align:middle;overflow:hidden}
+.mb i{display:block;height:100%;background:var(--ink)}
+.owe{color:var(--red)}
+@media(max-width:600px){
+ .ifil{gap:6px}.ifil .ins-seg{flex:1 1 100%}.ifil select{flex:1 1 0;min-width:0}.ifil #insClr{flex:none;padding:0 14px}
+ .ch{flex-wrap:wrap}
+ .ihero{padding:18px;border-radius:18px;gap:14px}.hmini{gap:16px}.hmini b{font-size:17px}
+ .stat.kp b{font-size:18px}
+ .trend{height:180px;gap:6px}
+ .ltab{font-size:13px}
+}
+
 </style>
 <dialog id="dlg"><form id="frm" method="dialog"></form></dialog>
 <div class="toast" id="toast" role="status"></div>
@@ -1338,58 +1391,89 @@ document.addEventListener('click',async e=>{const b=e.target.closest('.rfB');if(
 /* offline app support when hosted on its own site (not inside Claude) */
 if(!window.claude&&location.protocol==='https:'&&'serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 
-/* ---------- Insights: service-wise analytics + vendor allotment ---------- */
-let insP='month';
-function insRange(){const n=new Date(),t=ymd(n);
-  if(insP==='month')return[t.slice(0,7)+'-01',t];
-  if(insP==='30')return[ymd(new Date(Date.now()-29*864e5)),t];
-  if(insP==='year')return[t.slice(0,4)+'-01-01',t];
-  return['0000','9999'];}
+/* ---------- Insights: analytics dashboard ---------- */
+let insP='month',insS='',insV='';
+function insRange(p){const n=new Date(),t=ymd(n),dd=x=>ymd(new Date(x));
+  if(p==='month'){const s=t.slice(0,7)+'-01',pm=new Date(n.getFullYear(),n.getMonth()-1,1),pe=new Date(n.getFullYear(),n.getMonth(),0);return{cur:[s,t],prev:[ymd(pm),ymd(pe)],lab:'last month'}}
+  if(p==='30')return{cur:[dd(Date.now()-29*864e5),t],prev:[dd(Date.now()-59*864e5),dd(Date.now()-30*864e5)],lab:'previous 30 days'};
+  if(p==='year'){const y=n.getFullYear();return{cur:[y+'-01-01',t],prev:[(y-1)+'-01-01',(y-1)+t.slice(4)],lab:'same time last year'}}
+  return{cur:['0000','9999'],prev:null,lab:''};}
 const svcKey=x=>String(x||'Other').trim().replace(/\s+/g,' ').toLowerCase();
 const svcLabel=x=>{const s=String(x||'Other').trim();return s.charAt(0).toUpperCase()+s.slice(1)};
-function barRow(lbl,val,max,txt,ico){const w=max>0?Math.max(2,Math.round(val/max*100)):0;return `<div class="brow">${ico||''}<div class="bl"><div class="bt"><span>${lbl}</span><b>${txt}</b></div><div class="bk"><i style="width:${w}%"></i></div></div></div>`}
+function insData(r){
+  const inR=x=>(x.date||'')>=r[0]&&(x.date||'')<=r[1];
+  const ap=D.appointments.filter(x=>inR(x)&&(!insS||svcKey(x.service)===insS)&&(!insV||x.vendorId===insV));
+  const live=ap.filter(x=>x.status!=='Cancelled'),done=ap.filter(x=>x.status==='Completed'),canc=ap.filter(x=>x.status==='Cancelled'),sched=ap.filter(x=>x.status==='Scheduled');
+  const val=done.reduce((s,x)=>s+num(x.price),0),com=done.reduce((s,x)=>s+num(x.commission),0),booked=sched.reduce((s,x)=>s+num(x.commission),0);
+  const ids=new Set(ap.map(x=>x.id));
+  const coll=D.payments.filter(p=>String(p.party).startsWith('v:')&&ids.has(p.appointmentId)).reduce((s,p)=>s+pPaid(p),0);
+  const rr=done.filter(x=>num(x.price)>0&&num(x.commission)>0),avg=rr.length?rr.reduce((s,x)=>s+num(x.commission)/num(x.price)*100,0)/rr.length:0;
+  return{ap,live,done,canc,sched,val,com,booked,coll,avg,rate:ap.length?done.length/ap.length*100:0};
+}
+function dlt(c,p,isPct){if(p==null)return'';if(!p&&!c)return'<i class="dl">no change</i>';if(!p)return'<i class="dl up">new</i>';const d=isPct?c-p:(c-p)/Math.abs(p)*100;if(Math.abs(d)<0.5)return'<i class="dl">no change</i>';return`<i class="dl ${d>0?'up':'down'}">${d>0?'▲':'▼'} ${Math.abs(d).toFixed(isPct?1:0)}${isPct?' pts':'%'}</i>`}
+function barRow(lbl,val,max,txt,ico,attr){const w=max>0?Math.max(2,Math.round(val/max*100)):0;return `<div class="brow"${attr||''}>${ico||''}<div class="bl"><div class="bt"><span>${lbl}</span><b>${txt}</b></div><div class="bk"><i style="width:${w}%"></i></div></div></div>`}
 function renderInsights(){
   const el=$('#ins');if(!el)return;
-  const [a,b]=insRange();
-  const inP=x=>(x.date||'')>=a&&(x.date||'')<=b;
-  const ap=D.appointments.filter(inP),live=ap.filter(x=>x.status!=='Cancelled'),done=ap.filter(x=>x.status==='Completed');
-  const val=done.reduce((s,x)=>s+num(x.price),0),com=done.reduce((s,x)=>s+num(x.commission),0);
-  const booked=live.filter(x=>x.status==='Scheduled').reduce((s,x)=>s+num(x.commission),0);
-  const apIds=new Set(ap.map(x=>x.id));
-  const coll=D.payments.filter(p=>String(p.party).startsWith('v:')&&(apIds.has(p.appointmentId)||(!p.appointmentId&&(p.due||'')>=a&&(p.due||'')<=b))).reduce((s,p)=>s+pPaid(p),0);
-  const rates=done.filter(x=>num(x.price)>0&&num(x.commission)>0),avg=rates.length?rates.reduce((s,x)=>s+num(x.commission)/num(x.price)*100,0)/rates.length:0;
-  // by service
-  const S={};live.forEach(x=>{const k=svcKey(x.service);const o=S[k]||(S[k]={name:svcLabel(x.service),jobs:0,done:0,val:0,com:0,vend:{},cat:(byId('vendors',x.vendorId)||{}).category});o.jobs++;if(x.status==='Completed'){o.done++;o.val+=num(x.price);o.com+=num(x.commission)}if(x.vendorId)o.vend[x.vendorId]=(o.vend[x.vendorId]||0)+1});
-  const sv=Object.values(S).sort((p,q)=>q.com-p.com||q.jobs-p.jobs);
-  const maxC=Math.max(0,...sv.map(s=>s.com)),maxJ=Math.max(0,...sv.map(s=>s.jobs));
-  // by vendor
-  const V={};ap.forEach(x=>{if(!x.vendorId)return;const o=V[x.vendorId]||(V[x.vendorId]={id:x.vendorId,jobs:0,done:0,canc:0,val:0,com:0});o.jobs++;if(x.status==='Completed'){o.done++;o.val+=num(x.price);o.com+=num(x.commission)}if(x.status==='Cancelled')o.canc++});
-  const vv=Object.values(V).sort((p,q)=>q.jobs-p.jobs||q.com-p.com),maxV=Math.max(0,...vv.map(v=>v.jobs));
-  const idle=D.vendors.filter(v=>!V[v.id]&&v.status!=='Inactive');
-  // trend (last 6 months, completed commission)
+  const R=insRange(insP),C=insData(R.cur),Pv=R.prev?insData(R.prev):null;
+  // services list for the filter (all time)
+  const allS={};D.appointments.forEach(x=>{const k=svcKey(x.service);if(!allS[k])allS[k]=svcLabel(x.service)});
+  // by service (current period, vendor filter respected, service filter ignored for ranking)
+  const inR=x=>(x.date||'')>=R.cur[0]&&(x.date||'')<=R.cur[1];
+  const S={};D.appointments.filter(x=>inR(x)&&x.status!=='Cancelled'&&(!insV||x.vendorId===insV)).forEach(x=>{const k=svcKey(x.service);const o=S[k]||(S[k]={k,name:svcLabel(x.service),jobs:0,val:0,com:0,vend:{},cat:(byId('vendors',x.vendorId)||{}).category});o.jobs++;if(x.status==='Completed'){o.val+=num(x.price);o.com+=num(x.commission)}if(x.vendorId)o.vend[x.vendorId]=(o.vend[x.vendorId]||0)+1});
+  const sv=Object.values(S).sort((p,q)=>q.com-p.com||q.jobs-p.jobs),maxC=Math.max(0,...sv.map(s=>s.com)),totC=sv.reduce((a,s)=>a+s.com,0);
+  // vendors (current, service filter respected)
+  const V={};C.ap.forEach(x=>{if(!x.vendorId)return;const o=V[x.vendorId]||(V[x.vendorId]={id:x.vendorId,jobs:0,done:0,canc:0,val:0,com:0});o.jobs++;if(x.status==='Completed'){o.done++;o.val+=num(x.price);o.com+=num(x.commission)}if(x.status==='Cancelled')o.canc++});
+  const vv=Object.values(V).sort((p,q)=>q.com-p.com||q.jobs-p.jobs);
+  // trend: last 6 months, filters respected
   const ms=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);ms.push(ymd(d).slice(0,7))}
-  const tr=ms.map(m=>({m,v:D.appointments.filter(x=>x.status==='Completed'&&(x.date||'').startsWith(m)).reduce((s,x)=>s+num(x.commission),0)})),maxT=Math.max(0,...tr.map(t=>t.v));
-  const P=[['month','This month'],['30','Last 30 days'],['year','This year'],['all','All time']];
-  el.innerHTML=`<div class="seg ins-seg">${P.map(([k,l])=>`<button type="button" data-ip="${k}" class="${insP===k?'on':''}">${l}</button>`).join('')}</div>
-  <div class="ikpi">${[[live.length,'Jobs allotted'],[done.length,'Completed'],[money(val),'Job value'],[money(com),'Commission earned'],[money(coll),'Commission collected'],[money(booked),'Commission booked (upcoming)'],[avg?avg.toFixed(1)+'%':'–','Average commission']].map(([n,l],i)=>`<div class="stat${i===3?' hi':''}"><b>${esc(n)}</b><span>${l}</span></div>`).join('')}</div>
+  const tr=ms.map(m=>{const a=D.appointments.filter(x=>x.status==='Completed'&&(x.date||'').startsWith(m)&&(!insS||svcKey(x.service)===insS)&&(!insV||x.vendorId===insV));return{m,v:a.reduce((s,x)=>s+num(x.commission),0),n:a.length}}),maxT=Math.max(0,...tr.map(t=>t.v));
+  const top=sv[0],topV=vv[0]&&byId('vendors',vv[0].id);
+  const chg=Pv&&Pv.com?((C.com-Pv.com)/Pv.com*100):null;
+  const PL={month:'this month','30':'in the last 30 days',year:'this year',all:'in total'}[insP];
+  const scope=(insS?allS[insS]+' · ':'')+(insV?((byId('vendors',insV)||{}).name||'')+' · ':'');
+  const P=[['month','This month'],['30','30 days'],['year','This year'],['all','All time']];
+  const st=[['Completed',C.done.length,'#111'],['Scheduled',C.sched.length,'#8a8a8a'],['Cancelled',C.canc.length,'#d9d9d9']],stT=C.ap.length||1;
+  el.innerHTML=`
+  <div class="ifil">
+    <div class="seg ins-seg">${P.map(([k,l])=>`<button type="button" data-ip="${k}" class="${insP===k?'on':''}">${l}</button>`).join('')}</div>
+    <select id="insS" aria-label="Service"><option value="">All services</option>${Object.entries(allS).sort((a,b)=>a[1].localeCompare(b[1])).map(([k,l])=>`<option value="${esc(k)}"${k===insS?' selected':''}>${esc(l)}</option>`).join('')}</select>
+    <select id="insV" aria-label="Vendor"><option value="">All vendors</option>${sorted(D.vendors).map(v=>`<option value="${esc(v.id)}"${v.id===insV?' selected':''}>${esc(v.name)}</option>`).join('')}</select>
+    ${insS||insV?'<button type="button" id="insClr">Clear</button>':''}
+  </div>
+  <section class="ihero">
+    <div><p class="ik">${esc(scope)}Commission earned ${PL}</p><p class="ibig">${esc(money(C.com))}</p>
+      <p class="isub">${chg!=null?`${chg>=0?'Up':'Down'} ${Math.abs(chg).toFixed(0)}% on ${R.lab}`:R.prev?'First commission in this period':'All recorded completed jobs'}${top&&!insS?` · Top service: <b>${esc(top.name)}</b>`:''}${topV&&!insV?` · Top vendor: <b>${esc(topV.name)}</b>`:''}</p></div>
+    <div class="hmini"><div><b>${C.done.length}</b><span>jobs done</span></div><div><b>${esc(money(C.val))}</b><span>job value</span></div><div><b>${esc(money(C.booked))}</b><span>commission booked</span></div></div>
+  </section>
+  <div class="ikpi">${[
+    [C.live.length,'Jobs allotted',dlt(C.live.length,Pv&&Pv.live.length)],
+    [C.rate.toFixed(0)+'%','Completion rate',dlt(C.rate,Pv&&Pv.rate,true)],
+    [money(C.val),'Job value',dlt(C.val,Pv&&Pv.val)],
+    [money(C.com),'Commission earned',dlt(C.com,Pv&&Pv.com)],
+    [money(C.coll),'Commission collected',dlt(C.coll,Pv&&Pv.coll)],
+    [C.avg?C.avg.toFixed(1)+'%':'–','Avg. commission',dlt(C.avg,Pv&&Pv.avg,true)]
+  ].map(([n,l,d])=>`<div class="stat kp"><span>${l}</span><b>${esc(n)}</b>${d}</div>`).join('')}</div>
   <div class="igrid">
-   <section class="icard"><h2>By service</h2><p class="hint">Commission earned on completed jobs, and jobs allotted in this period.</p>
-    ${sv.length?sv.map(s=>barRow(esc(s.name),s.com||0,maxC||1,`${esc(money(s.com))} · ${s.jobs} job${s.jobs>1?'s':''}`,ico(icKey(s.name,s.cat),'sm'))).join(''):'<p class="cempty">No jobs in this period.</p>'}
+   <section class="icard wide"><div class="ch"><h2>Commission trend</h2><span class="hint">Completed jobs, last 6 months</span></div>
+    <div class="trend">${tr.map(t=>`<div class="tcol" title="${esc(money(t.v))} · ${t.n} jobs"><b>${esc(t.v?money(t.v).replace('.00',''):'$0')}</b><div class="tbar"><i style="height:${maxT?Math.max(2,Math.round(t.v/maxT*100)):2}%"></i></div><span>${esc(new Date(t.m+'-01T00:00').toLocaleDateString(undefined,{month:'short'}))}</span><small>${t.n} job${t.n===1?'':'s'}</small></div>`).join('')}</div>
    </section>
-   <section class="icard"><h2>Vendor allotment</h2><p class="hint">How jobs were shared between vendors.</p>
-    ${vv.length?vv.map(o=>{const v=byId('vendors',o.id)||{name:'Removed vendor'},rate=o.jobs?Math.round(o.done/o.jobs*100):0,ow=owed('v:'+o.id);
-      return `<div class="vrow" data-vgo="${esc(o.id)}">${barRow(esc(v.name),o.jobs,maxV||1,`${o.jobs} job${o.jobs>1?'s':''}`,ico(icKey(v.category,(v.services||[]).map(s=>s.name).join(' ')),'sm'))}<div class="vmeta"><span>${o.done} done · ${o.canc} cancelled · ${rate}% completed</span><span>${esc(money(o.val))} job value · ${esc(money(o.com))} commission${ow>0?' · <b>'+esc(money(ow))+' owed</b>':''}</span></div></div>`}).join(''):'<p class="cempty">No jobs allotted in this period.</p>'}
-    ${idle.length?`<p class="hint" style="margin-top:12px">No jobs this period: ${idle.map(v=>esc(v.name)).join(', ')}</p>`:''}
+   <section class="icard"><div class="ch"><h2>Job status</h2><span class="hint">${C.ap.length} job${C.ap.length===1?'':'s'}</span></div>
+    <div class="stk">${st.map(([l,n,c])=>n?`<i style="width:${n/stT*100}%;background:${c}"></i>`:'').join('')||'<i style="width:100%;background:var(--soft)"></i>'}</div>
+    <div class="lgd">${st.map(([l,n,c])=>`<div><span class="sw" style="background:${c}"></span>${l}<b>${n}</b><em>${C.ap.length?Math.round(n/stT*100):0}%</em></div>`).join('')}</div>
    </section>
-   <section class="icard"><h2>Who does which service</h2><p class="hint">Jobs per vendor for each service.</p>
-    ${sv.length?sv.map(s=>`<div class="smx"><div class="smh">${ico(icKey(s.name,s.cat),'xs')}<b>${esc(s.name)}</b><span>${s.jobs} job${s.jobs>1?'s':''}</span></div><div class="chips">${Object.entries(s.vend).sort((p,q)=>q[1]-p[1]).map(([id,n])=>`<span class="pill">${esc((byId('vendors',id)||{}).name||'No vendor')} × ${n}</span>`).join('')||'<span class="pill">No vendor assigned</span>'}</div></div>`).join(''):'<p class="cempty">No jobs in this period.</p>'}
+   <section class="icard"><div class="ch"><h2>By service</h2><span class="hint">Tap to filter</span></div>
+    ${sv.length?sv.map(s=>barRow(esc(s.name),s.com,maxC||1,`${esc(money(s.com))}<small> · ${totC?Math.round(s.com/totC*100):0}% · ${s.jobs} job${s.jobs>1?'s':''}</small>`,ico(icKey(s.name,s.cat),'sm'),` data-svc="${esc(s.k)}" role="button" tabindex="0"${insS===s.k?' aria-current="true"':''}`)).join(''):'<p class="cempty">No jobs in this period.</p>'}
    </section>
-   <section class="icard"><h2>Commission trend</h2><p class="hint">Commission from completed jobs, last 6 months.</p>
-    <div class="trend">${tr.map(t=>`<div class="tcol"><div class="tbar"><i style="height:${maxT?Math.max(3,Math.round(t.v/maxT*100)):3}%"></i></div><b>${esc(t.v?money(t.v).replace('.00',''):'$0')}</b><span>${esc(new Date(t.m+'-01T00:00').toLocaleDateString(undefined,{month:'short'}))}</span></div>`).join('')}</div>
+   <section class="icard wide"><div class="ch"><h2>Vendor leaderboard</h2><span class="hint">${insS?esc(allS[insS])+' jobs only':'All services'}</span></div>
+    ${vv.length?`<div class="scroll"><table class="ltab"><thead><tr><th>Vendor</th><th>Jobs</th><th>Done</th><th>Completion</th><th>Job value</th><th>Commission</th><th>Owes you</th></tr></thead><tbody>${vv.map((o,i)=>{const v=byId('vendors',o.id)||{name:'Removed vendor'},ow=owed('v:'+o.id),rt=o.jobs?Math.round(o.done/o.jobs*100):0;return`<tr data-vgo="${esc(o.id)}"><td><span class="rk">${i+1}</span>${esc(v.name)}</td><td>${o.jobs}</td><td>${o.done}</td><td><span class="mb"><i style="width:${rt}%"></i></span>${rt}%</td><td>${esc(money(o.val))}</td><td><b>${esc(money(o.com))}</b></td><td>${ow>0?'<b class="owe">'+esc(money(ow))+'</b>':'–'}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="cempty">No jobs allotted in this period.</p>'}
    </section>
+   ${insS&&S[insS]?`<section class="icard wide"><div class="ch"><h2>${esc(S[insS].name)}: who got the jobs</h2></div><div class="chips">${Object.entries(S[insS].vend).sort((a,b)=>b[1]-a[1]).map(([id,n])=>`<span class="pill">${esc((byId('vendors',id)||{}).name||'No vendor')} × ${n}</span>`).join('')||'<span class="pill">No vendor assigned</span>'}</div></section>`:''}
   </div>`;
+  const ss=$('#insS'),vs=$('#insV');ss.onchange=()=>{insS=ss.value;renderInsights()};vs.onchange=()=>{insV=vs.value;renderInsights()};
+  const cl=$('#insClr');if(cl)cl.onclick=()=>{insS='';insV='';renderInsights()};
 }
 document.addEventListener('click',e=>{const p=e.target.closest('[data-ip]');if(p){insP=p.dataset.ip;renderInsights();return}
+  const sv=e.target.closest('[data-svc]');if(sv){insS=insS===sv.dataset.svc?'':sv.dataset.svc;renderInsights();$('#ins').scrollIntoView({block:'start'});return}
   const v=e.target.closest('[data-vgo]');if(v){history.replaceState(null,'','#vendors');go('vendors',v.dataset.vgo);if(narrow())document.body.classList.add('det')}});
 
 /* ---------- boot: who is looking? ---------- */
