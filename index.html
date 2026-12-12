@@ -770,8 +770,8 @@ const vAreas=v=>Array.isArray(v.areas)&&v.areas.length?v.areas:String(v.area||''
 const areaTxt=v=>{const a=vAreas(v);return a.length>=GTA.length?'All GTA':a.length>3?a.slice(0,3).join(', ')+' +'+(a.length-3)+' more':a.join(', ')};
 const F={
  vendors:[['name','Vendor name *','text',null,1],['category','Category','list'],['status','Status','select',['Active','Preferred','Prospect','Inactive']],['priority','Priority','select',['Medium','High','Low']],['area','Areas served','areas',null,1],['contact','Contact person','text'],['rating','Rating','rating'],['email','Email','email'],['phone','Phone','tel'],['website','Website','url'],['renewal','Contract renewal','date'],['commRate','Default commission %','number'],['address','Address','text',null,1],['notes','Notes','textarea',null,1]],
- customers:[['name','Customer name *','text',null,1],['status','Status','select',['Active','Lead','Past']],['priority','Priority','select',['Medium','High','Low']],['phone','Phone','tel'],['email','Email','email'],['area','Area','list'],['source','How they found you','text'],['address','Address','text',null,1],['notes','Notes','textarea',null,1]],
- appointments:[['customerId','Customer *','cust'],['vendorId','Vendor','vend'],['service','Service','svc'],['status','Status','select',['Scheduled','Completed','Cancelled']],['priority','Priority','select',['Medium','High','Low']],['date','Date *','date'],['time','Time *','time'],['duration','Length','select',['30 min','1 hour','1.5 hours','2 hours','3 hours','Half day','Full day']],['location','Location','text'],['price','Job price (customer pays vendor)','number'],['commRate','Commission %','number'],['commission','Your commission ($)','number'],['notes','Notes','textarea',null,1]],
+ customers:[['area','1. Area *','gta',null,1],['vendorId','2. Assign to vendor','vendA'],['service','Service','svc'],['name','Customer name *','text',null,1],['phone','Phone','tel'],['address','Address','text',null,1],['bkDate','Job date (optional)','date'],['bkTime','Job time','time'],['notes','Notes','textarea',null,1]],
+ appointments:[['customerId','Customer *','cust'],['area','Area','gta'],['vendorId','Vendor','vendA'],['service','Service','svc'],['status','Status','select',['Scheduled','Completed','Cancelled']],['priority','Priority','select',['Medium','High','Low']],['date','Date *','date'],['time','Time *','time'],['duration','Length','select',['30 min','1 hour','1.5 hours','2 hours','3 hours','Half day','Full day']],['location','Location','text'],['price','Job price (customer pays vendor)','number'],['commRate','Commission %','number'],['commission','Your commission ($)','number'],['notes','Notes','textarea',null,1]],
  payments:[['party','Who owes you *','party',null,1],['title','What it’s for','text'],['amount','Original price *','number'],['due','Due date','date'],['priority','Priority','select',['Medium','High','Low']],['method','Expected payment method','select',['','E-transfer','Cash','Credit card','Debit','Cheque','Bank transfer','Other']],['appointmentId','Linked appointment','appt',null,1],['notes','Notes','textarea',null,1]]
 };
 const label={vendors:'vendor',customers:'customer',appointments:'appointment',payments:'payment'};
@@ -784,7 +784,7 @@ const LINES={
 /* filters: [key, all-label, options, optional test] */
 const FIL={
  vendors:[['category','All categories',()=>uniq(D.vendors.map(v=>v.category))],['area','All areas',()=>GTA.filter(c=>D.vendors.some(v=>vAreas(v).includes(c))),(x,v)=>vAreas(x).includes(v)],['status','All statuses',()=>['Preferred','Active','Prospect','Inactive']]],
- customers:[['area','All areas',()=>uniq(D.customers.map(v=>v.area))],['status','All statuses',()=>['Active','Lead','Past']]],
+ customers:[['area','All areas',()=>GTA.filter(c=>D.customers.some(x=>x.area===c)).concat(uniq(D.customers.map(x=>x.area)).filter(a=>!GTA.includes(a)))]],
  appointments:[['when','Upcoming',()=>['Today','Next 7 days','Completed','Past','All']],['status','All statuses',()=>['Scheduled','Completed','Cancelled']]],
  payments:[['from','Customers & vendors',()=>['Customers','Vendors'],(x,v)=>String(x.party).startsWith(v==='Customers'?'c:':'v:')],['pstat','Still owed',()=>['Overdue','Unpaid','Partly paid','Paid','All'],(x,v)=>v==='All'||pStat(x)===v]]
 };
@@ -797,7 +797,7 @@ const apVal=a=>D.payments.filter(p=>p.appointmentId===a.id).reduce((s,p)=>s+pTot
 const dueK=p=>p.due||'9999';
 const SORT={
  vendors:[['Priority',(a,b)=>pr(a)-pr(b)||owed('v:'+b.id)-owed('v:'+a.id)||nm(a,b)],['Name A–Z',nm],['Most owed to you',(a,b)=>owed('v:'+b.id)-owed('v:'+a.id)||nm(a,b)],['Highest rated',(a,b)=>(b.rating||0)-(a.rating||0)||nm(a,b)],['Next appointment',(a,b)=>nextAp('vendorId',a.id)-nextAp('vendorId',b.id)||nm(a,b)],['Soonest renewal',(a,b)=>(a.renewal||'9999').localeCompare(b.renewal||'9999')]],
- customers:[['Priority',(a,b)=>pr(a)-pr(b)||nextAp('customerId',a.id)-nextAp('customerId',b.id)||owed('c:'+b.id)-owed('c:'+a.id)||nm(a,b)],['Name A–Z',nm],['Most owed to you',(a,b)=>owed('c:'+b.id)-owed('c:'+a.id)||nm(a,b)],['Next appointment',(a,b)=>nextAp('customerId',a.id)-nextAp('customerId',b.id)||nm(a,b)],['Newest',(a,b)=>(b.created||0)-(a.created||0)]],
+ customers:[['Newest',(a,b)=>(b.created||0)-(a.created||0)],['Name A–Z',nm],['Area',(a,b)=>(a.area||'~').localeCompare(b.area||'~')||nm(a,b)],['Most owed to you',(a,b)=>owed('c:'+b.id)-owed('c:'+a.id)||nm(a,b)],['Next appointment',(a,b)=>nextAp('customerId',a.id)-nextAp('customerId',b.id)||nm(a,b)]],
  appointments:[['Soonest first',(a,b)=>a.startMs-b.startMs],['Priority',(a,b)=>pr(a)-pr(b)||a.startMs-b.startMs],['Highest value',(a,b)=>apVal(b)-apVal(a)||a.startMs-b.startMs],['Latest first',(a,b)=>b.startMs-a.startMs]],
  payments:[['Priority',(a,b)=>({Overdue:0}[pStat(a)]??1)-({Overdue:0}[pStat(b)]??1)||pr(a)-pr(b)||dueK(a).localeCompare(dueK(b))],['Highest amount owed',(a,b)=>pBal(b)-pBal(a)],['Due soonest',(a,b)=>dueK(a).localeCompare(dueK(b))||pBal(b)-pBal(a)],['Biggest total',(a,b)=>pTot(b)-pTot(a)],['Newest',(a,b)=>(b.created||0)-(a.created||0)]]
 };
@@ -843,7 +843,7 @@ function renderStats(){
   const t=today();let s;
   if(tab==='vendors'){const svc=D.vendors.reduce((n,v)=>n+(v.services||[]).length,0);
     s=[[D.vendors.length,'Vendors','hi'],[D.vendors.filter(v=>v.status==='Preferred').length,'Preferred'],[svc,'Services listed'],[new Set(D.vendors.flatMap(v=>vAreas(v))).size,'GTA areas covered'],[money(sum(open.filter(p=>String(p.party).startsWith('v:')))),'Vendors owe you']];}
-  else if(tab==='customers'){s=[[D.customers.length,'Customers','hi'],[D.customers.filter(c=>c.status==='Active').length,'Active'],[D.customers.filter(c=>c.status==='Lead').length,'Leads'],[money(sum(open.filter(p=>String(p.party).startsWith('c:')))),'Customers owe you']];}
+  else if(tab==='customers'){s=[[D.customers.length,'Customers','hi'],[D.customers.filter(c=>nextAp('customerId',c.id)<Infinity).length,'With upcoming jobs'],[new Set(D.customers.map(c=>c.area).filter(Boolean)).size,'Areas'],[money(sum(open.filter(p=>String(p.party).startsWith('c:')))),'Customers owe you']];}
   else if(tab==='appointments'){const dn=D.appointments.filter(a=>a.status==='Completed'),mo=t.slice(0,7),dm=dn.filter(a=>(a.date||'').startsWith(mo));s=[[up.filter(a=>a.date===t).length,'Today','hi'],[up.filter(a=>a.startMs<=Date.now()+7*864e5).length,'Next 7 days'],[money(up.reduce((x,a)=>x+num(a.commission),0)),'Commission booked'],[money(dm.reduce((x,a)=>x+num(a.commission),0)),'Commission earned this month'],[money(dm.reduce((x,a)=>x+num(a.price),0)),'Job value this month'],[dn.length,'Completed']];}
   else{const mo=t.slice(0,7);
     const coll=D.payments.reduce((a,p)=>a+pPaid(p),0);
@@ -862,8 +862,8 @@ function rowHTML(x){
     return wrap(`<div class="av dt">${esc(d.toLocaleDateString(undefined,{month:'short'}))}<b>${d.getDate()}</b></div>`,esc(cName(x.customerId)),ico(icKey(x.service,(byId('vendors',x.vendorId)||{}).category),'xs')+[fmtT(x.startMs),x.service,vName(x.vendorId)].filter(Boolean).map(esc).join(' · '),`<span class="pill ${cls(st)}">${esc(st)}</span>`);}
   if(tab==='payments'){const st=pStat(x),b=pBal(x),P=party(x.party);
     return wrap(`<div class="av${P.type==='Vendor'?' v':''}" style="--h:${hue(pName(x.party))}">${initials(pName(x.party))}</div>`,esc(pName(x.party)),[P.type,x.title,x.due&&st!=='Paid'?'Due '+fmtD(x.due):''].filter(Boolean).map(esc).join(' · '),pRep(x).length?'<span class="pill Soon">Check payment</span>':`<span class="pill ${cls(st)}">${esc(st==='Paid'?'Paid':money(b))}</span>`);}
-  const sub=tab==='vendors'?[vUnread(x)?vUnread(x)+' new message'+(vUnread(x)>1?'s':''):'',x.category||'No category',areaTxt(x),x.portalUser?'Portal on':'',(x.services||[]).length+' service'+((x.services||[]).length===1?'':'s')]:[x.area,x.phone,x.source];
-  return wrap(tab==='vendors'?ico(icKey(x.category,(x.services||[]).map(v=>v.name).join(' ')),'av'):`<div class="av" style="--h:${hue(x.name)}">${initials(x.name)}</div>`,esc(x.name),sub.filter(Boolean).map(esc).join(' · '),`<span class="pill ${cls(x.status)}">${esc(x.status||'Active')}</span>`);
+  const sub=tab==='vendors'?[vUnread(x)?vUnread(x)+' new message'+(vUnread(x)>1?'s':''):'',x.category||'No category',areaTxt(x),x.portalUser?'Portal on':'',(x.services||[]).length+' service'+((x.services||[]).length===1?'':'s')]:[x.area,x.phone,x.vendorId?'→ '+vName(x.vendorId):''];
+  return wrap(tab==='vendors'?ico(icKey(x.category,(x.services||[]).map(v=>v.name).join(' ')),'av'):`<div class="av" style="--h:${hue(x.name)}">${initials(x.name)}</div>`,esc(x.name),sub.filter(Boolean).map(esc).join(' · '),tab==='customers'?(owed('c:'+x.id)>0?`<span class="pill Owes">${esc(money(owed('c:'+x.id)))}</span>`:''):`<span class="pill ${cls(x.status)}">${esc(x.status||'Active')}</span>`);
 }
 function renderList(){
   const r=filtered();
@@ -904,8 +904,8 @@ function renderDetail(){
     ${x.notes?`<div class="notes">${esc(x.notes)}</div>`:''}${acts('<button type="button" data-act="book">Book appointment</button><button type="button" data-act="pay">Add payment owed</button>')}`;
   }else if(tab==='customers'){
     const ow=owed('c:'+x.id);
-    d.innerHTML=back+`<h2>${esc(x.name)}</h2><div class="meta">${prPill(x)}<span class="pill ${cls(x.status)}">${esc(x.status||'Active')}</span>${ow>0?`<span class="pill Owes">Owes you ${esc(money(ow))}</span>`:''}${paidBy('c:'+x.id)>0?`<span class="pill Paid">Paid you ${esc(money(paidBy('c:'+x.id)))}</span>`:''}</div>
-    ${grid([['Phone',tel(x.phone)],['Email',mail(x.email)],['Area',esc(x.area)],['Address',addr(x.address)],['How they found you',esc(x.source)]])}
+    d.innerHTML=back+`<h2>${esc(x.name)}</h2><div class="meta">${x.area?`<span class="pill">${esc(x.area)}</span>`:''}${ow>0?`<span class="pill Owes">Owes you ${esc(money(ow))}</span>`:''}${paidBy('c:'+x.id)>0?`<span class="pill Paid">Paid you ${esc(money(paidBy('c:'+x.id)))}</span>`:''}</div>
+    ${grid([['Phone',tel(x.phone)],['Assigned vendor',x.vendorId?esc(vName(x.vendorId))+(x.service?' · '+esc(x.service):''):''],['Address',addr(x.address)]])}
     <h3>Payments</h3>${payList(D.payments.filter(p=>p.party==='c:'+x.id),'None recorded.')}
     <h3>Appointments</h3>${apptList(D.appointments.filter(a=>a.customerId===x.id),'No appointments yet.','v')}
     ${x.notes?`<div class="notes">${esc(x.notes)}</div>`:''}${acts('<button type="button" data-act="book">Book appointment</button><button type="button" data-act="pay">Add payment owed</button>')}`;
@@ -944,6 +944,8 @@ function fieldHTML([k,l,t,o,full]){
   else if(t==='party')inp=`<select name="${k}"${req}><option value="">Choose a customer or vendor…</option><optgroup label="Customers">${sorted(D.customers).map(x=>`<option value="c:${esc(x.id)}">${esc(x.name)}</option>`).join('')}</optgroup><optgroup label="Vendors">${sorted(D.vendors).map(x=>`<option value="v:${esc(x.id)}">${esc(x.name)}</option>`).join('')}</optgroup></select>`;
   else if(t==='appt')inp=`<select name="${k}"><option value="">None</option>${D.appointments.slice().sort((a,b)=>b.startMs-a.startMs).map(a=>`<option value="${esc(a.id)}">${esc(fmtDT(a.startMs)+' · '+cName(a.customerId)+(a.service?' · '+a.service:''))}</option>`).join('')}</select>`;
   else if(t==='areas')inp=`<div class="achips">${GTA.map(c=>`<label class="ach"><input type="checkbox" name="${k}_c" value="${esc(c)}"><span>${esc(c)}</span></label>`).join('')}</div><div class="aacts"><button type="button" data-allgta="1">Select all GTA</button><button type="button" data-allgta="0">Clear</button></div>`;
+  else if(t==='gta')inp=`<select name="${k}"${req}><option value="">Choose area…</option>${GTA.map(c=>`<option>${esc(c)}</option>`).join('')}</select>`;
+  else if(t==='vendA')inp=`<select name="${k}"><option value="">Choose an area first</option></select><span class="hint" id="vaH"></span>`;
   else if(t==='svc')inp=`<input name="${k}" list="dl-svc" placeholder="Pick or type" autocomplete="off"><datalist id="dl-svc"></datalist>`;
   else if(t==='number')inp=`<input name="${k}" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00"${req}>`;
   else inp=`<input name="${k}" type="${t}"${req}${t==='url'?' placeholder="https://" inputmode="url"':''}${t==='email'?' autocomplete="off"':''}>`;
@@ -974,7 +976,17 @@ function openForm(x,preset,extra){
   F[tab].forEach(([k,,t])=>{if(t==='areas'){const have=vAreas(src);f.querySelectorAll(`[name="${k}_c"]`).forEach(c=>c.checked=have.includes(c.value));return}if(src[k]!=null&&src[k]!=='')f.elements[k].value=src[k]});
   f.querySelectorAll('[data-allgta]').forEach(b=>b.onclick=()=>f.querySelectorAll('.ach input').forEach(c=>c.checked=b.dataset.allgta==='1'));
   if(tab==='vendors'){(x&&x.services&&x.services.length?x.services:[{}]).forEach(s=>lineRow('#svcs',LINES.services,s));$('#addSvc').onclick=()=>lineRow('#svcs',LINES.services).querySelector('input').focus()}
-  if(tab==='appointments'){f.elements.vendorId.addEventListener('input',syncSvc);syncSvc();
+  if(f.elements.area&&f.elements.vendorId&&F[tab].some(z=>z[2]==='vendA')){const E=f.elements;
+    const fill=keep=>{const a=E.area.value,cur=keep||E.vendorId.value,fit=a?sorted(D.vendors).filter(v=>vAreas(v).includes(a)&&v.status!=='Inactive'):[],rest=sorted(D.vendors).filter(v=>!fit.includes(v));
+      E.vendorId.innerHTML=`<option value="">${a?(fit.length?'Choose vendor…':'No vendor covers '+esc(a)+' yet'):'Choose an area first'}</option>`+(fit.length?`<optgroup label="Vendors in ${esc(a)}">${fit.map(v=>`<option value="${esc(v.id)}">${esc(v.name)}${v.category?' – '+esc(v.category):''}</option>`).join('')}</optgroup>`:'')+(a&&rest.length?`<optgroup label="Other vendors">${rest.map(v=>`<option value="${esc(v.id)}">${esc(v.name)}</option>`).join('')}</optgroup>`:'');
+      E.vendorId.value=[...E.vendorId.options].some(o=>o.value===cur)?cur:'';
+      $('#vaH').textContent=a?(fit.length?fit.length+(fit.length>1?' vendors cover ':' vendor covers ')+a:''):'';syncSvc()};
+    E.area.addEventListener('input',()=>fill());E.vendorId.addEventListener('input',syncSvc);
+    if(E.customerId)E.customerId.addEventListener('input',()=>{const c=byId('customers',E.customerId.value);if(c){if(c.area){E.area.value=c.area}fill(c.vendorId||'');if(c.address&&!E.location.value)E.location.value=c.address;if(c.service&&!E.service.value)E.service.value=c.service}});
+    if(!src.area&&src.customerId){const c=byId('customers',src.customerId);if(c&&c.area)E.area.value=c.area}
+    if(!src.area&&src.vendorId){const v=byId('vendors',src.vendorId);if(v&&vAreas(v).length===1)E.area.value=vAreas(v)[0]}
+    fill(src.vendorId||'');}
+  if(tab==='appointments'){syncSvc();
     const E=f.elements,calc=()=>{const p=num(E.price.value),r=num(E.commRate.value);if(p&&r)E.commission.value=(Math.round(p*r)/100).toFixed(2)};
     E.price.addEventListener('input',calc);E.commRate.addEventListener('input',calc);
     E.commRate.step='0.1';E.commRate.max='100';E.commRate.placeholder='e.g. 15';E.price.placeholder='e.g. 500';
@@ -1006,7 +1018,9 @@ $('#frm').addEventListener('submit',async e=>{
     x.tz=Intl.DateTimeFormat().resolvedOptions().timeZone;
     x.reminded=old&&old.startMs===x.startMs?!!old.reminded:false;
   }else if(tab!=='payments'&&!x.name)return;
-  try{await persist(tab,x);if(tab==='appointments')bookingNote(x,old);let m=[];if(tab==='appointments'&&x.status==='Completed'&&(!old||old.status!=='Completed'))m=await complete(x);sel=x.id;$('#dlg').close();toast(m.length?'Completed · added '+m.join(' and '):old?'Saved':'Added');render();if(narrow())document.body.classList.add('det')}catch(err){toast('Could not save. Check your access and try again.')}
+  if(tab==='customers'){var bk=x.vendorId&&x.bkDate&&x.bkTime?{d:x.bkDate,t:x.bkTime}:null;delete x.bkDate;delete x.bkTime}
+  try{await persist(tab,x);if(tab==='appointments')bookingNote(x,old);let m=[];
+    if(tab==='customers'&&bk){const v=byId('vendors',x.vendorId)||{},st=new Date(bk.d+'T'+bk.t).getTime();if(!isNaN(st)){const ap={id:uid('a'),customerId:x.id,vendorId:x.vendorId,service:x.service||'',status:'Scheduled',priority:'Medium',date:bk.d,time:bk.t,duration:'1 hour',location:x.address||'',area:x.area||'',notes:'',price:0,commRate:num(v.commRate)||0,commission:0,startMs:st,tz:Intl.DateTimeFormat().resolvedOptions().timeZone,reminded:false,created:Date.now(),updated:Date.now()};await persist('appointments',ap);bookingNote(ap,null);m=['job booked with '+(v.name||'vendor')]}}if(tab==='appointments'&&x.status==='Completed'&&(!old||old.status!=='Completed'))m=await complete(x);sel=x.id;$('#dlg').close();toast(m.length?(tab==='customers'?'Customer added · '+m[0]:'Completed · added '+m.join(' and ')):old?'Saved':'Added');render();if(narrow())document.body.classList.add('det')}catch(err){toast('Could not save. Check your access and try again.')}
 });
 
 /* completing a job adds what's owed to Payments */
@@ -1093,7 +1107,7 @@ let user=null,downloads=null,role='admin',myId=null;
 const csvCell=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 const COLS={
  vendors:[['Name',x=>x.name],['Category',x=>x.category],['Status',x=>x.status],['Priority',x=>x.priority||'Medium'],['Service area',x=>x.area],['Contact',x=>x.contact],['Phone',x=>x.phone],['Email',x=>x.email],['Website',x=>x.website],['Address',x=>x.address],['Rating',x=>x.rating||''],['Services',x=>(x.services||[]).map(s=>s.name+(s.rate?' ('+s.rate+')':'')).join('; ')],['Owes you',x=>owed('v:'+x.id).toFixed(2)],['Paid you',x=>paidBy('v:'+x.id).toFixed(2)]],
- customers:[['Name',x=>x.name],['Status',x=>x.status],['Priority',x=>x.priority||'Medium'],['Phone',x=>x.phone],['Email',x=>x.email],['Area',x=>x.area],['How they found you',x=>x.source],['Address',x=>x.address],['Owes you',x=>owed('c:'+x.id).toFixed(2)],['Paid you',x=>paidBy('c:'+x.id).toFixed(2)]],
+ customers:[['Name',x=>x.name],['Phone',x=>x.phone],['Area',x=>x.area],['Assigned vendor',x=>vName(x.vendorId)],['Service',x=>x.service],['Address',x=>x.address],['Notes',x=>x.notes],['Owes you',x=>owed('c:'+x.id).toFixed(2)],['Paid you',x=>paidBy('c:'+x.id).toFixed(2)]],
  appointments:[['Date',x=>x.date],['Time',x=>x.time],['Customer',x=>cName(x.customerId)],['Vendor',x=>vName(x.vendorId)],['Service',x=>x.service],['Status',x=>x.status],['Priority',x=>x.priority||'Medium'],['Length',x=>x.duration],['Location',x=>x.location],['Job price',x=>num(x.price)||''],['Commission %',x=>num(x.commRate)||''],['Your commission',x=>num(x.commission)||'']],
  payments:[['From',x=>pName(x.party)],['Type',x=>party(x.party).type],['For',x=>x.title],['Original price',x=>num(x.amount).toFixed(2)],['Upsells',x=>pUp(x).toFixed(2)],['Total',x=>pTot(x).toFixed(2)],['Received',x=>pPaid(x).toFixed(2)],['Balance',x=>Math.max(0,pBal(x)).toFixed(2)],['Due',x=>x.due],['Status',x=>pStat(x)],['Priority',x=>x.priority||'Medium'],['Method',x=>x.method]]
 };
