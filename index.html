@@ -692,6 +692,15 @@ body.insv #stats,body.insv #tools,body.insv .main,body.insv #addBtn{display:none
  .ltab{font-size:13px}
 }
 
+.achips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;max-height:260px;overflow-y:auto;padding:4px;border:1px solid var(--line);border-radius:12px}
+.fg .ach,.ach{display:flex;flex-direction:row;align-items:center;gap:8px;grid-template-columns:none;font-weight:500;font-size:14px;padding:6px 8px;border-radius:8px;cursor:pointer}
+.ach input{width:18px;height:18px;min-height:0;padding:0;margin:0;-webkit-appearance:checkbox;appearance:auto;accent-color:#111;flex:none}
+.ach:has(input:checked){background:var(--soft);font-weight:700}
+.aacts{display:flex;gap:8px;margin-top:6px}
+.aacts button{min-height:36px;font-size:13px;border-radius:99px}
+.grid .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+@media(max-width:600px){.achips{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+
 </style>
 <dialog id="dlg"><form id="frm" method="dialog"></form></dialog>
 <div class="toast" id="toast" role="status"></div>
@@ -756,8 +765,11 @@ async function copyText(txt){try{await navigator.clipboard.writeText(txt);return
 function uid(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 
 /* field config: [key,label,type,options,full] — a * in the label makes it required */
+const GTA=["Toronto – Downtown", "Toronto – Midtown", "North York", "Scarborough", "Etobicoke", "East York", "York", "Mississauga", "Brampton", "Caledon", "Vaughan", "Markham", "Richmond Hill", "Newmarket", "Aurora", "King", "Whitchurch-Stouffville", "East Gwillimbury", "Georgina", "Pickering", "Ajax", "Whitby", "Oshawa", "Clarington", "Uxbridge", "Scugog", "Brock", "Oakville", "Burlington", "Milton", "Halton Hills", "Hamilton"];
+const vAreas=v=>Array.isArray(v.areas)&&v.areas.length?v.areas:String(v.area||'').split(',').map(x=>x.trim()).filter(Boolean);
+const areaTxt=v=>{const a=vAreas(v);return a.length>=GTA.length?'All GTA':a.length>3?a.slice(0,3).join(', ')+' +'+(a.length-3)+' more':a.join(', ')};
 const F={
- vendors:[['name','Vendor name *','text',null,1],['category','Category','list'],['status','Status','select',['Active','Preferred','Prospect','Inactive']],['priority','Priority','select',['Medium','High','Low']],['area','Service area','list'],['contact','Contact person','text'],['rating','Rating','rating'],['email','Email','email'],['phone','Phone','tel'],['website','Website','url'],['renewal','Contract renewal','date'],['commRate','Default commission %','number'],['address','Address','text',null,1],['notes','Notes','textarea',null,1]],
+ vendors:[['name','Vendor name *','text',null,1],['category','Category','list'],['status','Status','select',['Active','Preferred','Prospect','Inactive']],['priority','Priority','select',['Medium','High','Low']],['area','Areas served','areas',null,1],['contact','Contact person','text'],['rating','Rating','rating'],['email','Email','email'],['phone','Phone','tel'],['website','Website','url'],['renewal','Contract renewal','date'],['commRate','Default commission %','number'],['address','Address','text',null,1],['notes','Notes','textarea',null,1]],
  customers:[['name','Customer name *','text',null,1],['status','Status','select',['Active','Lead','Past']],['priority','Priority','select',['Medium','High','Low']],['phone','Phone','tel'],['email','Email','email'],['area','Area','list'],['source','How they found you','text'],['address','Address','text',null,1],['notes','Notes','textarea',null,1]],
  appointments:[['customerId','Customer *','cust'],['vendorId','Vendor','vend'],['service','Service','svc'],['status','Status','select',['Scheduled','Completed','Cancelled']],['priority','Priority','select',['Medium','High','Low']],['date','Date *','date'],['time','Time *','time'],['duration','Length','select',['30 min','1 hour','1.5 hours','2 hours','3 hours','Half day','Full day']],['location','Location','text'],['price','Job price (customer pays vendor)','number'],['commRate','Commission %','number'],['commission','Your commission ($)','number'],['notes','Notes','textarea',null,1]],
  payments:[['party','Who owes you *','party',null,1],['title','What it’s for','text'],['amount','Original price *','number'],['due','Due date','date'],['priority','Priority','select',['Medium','High','Low']],['method','Expected payment method','select',['','E-transfer','Cash','Credit card','Debit','Cheque','Bank transfer','Other']],['appointmentId','Linked appointment','appt',null,1],['notes','Notes','textarea',null,1]]
@@ -771,7 +783,7 @@ const LINES={
 
 /* filters: [key, all-label, options, optional test] */
 const FIL={
- vendors:[['category','All categories',()=>uniq(D.vendors.map(v=>v.category))],['area','All areas',()=>uniq(D.vendors.map(v=>v.area))],['status','All statuses',()=>['Preferred','Active','Prospect','Inactive']]],
+ vendors:[['category','All categories',()=>uniq(D.vendors.map(v=>v.category))],['area','All areas',()=>GTA.filter(c=>D.vendors.some(v=>vAreas(v).includes(c))),(x,v)=>vAreas(x).includes(v)],['status','All statuses',()=>['Preferred','Active','Prospect','Inactive']]],
  customers:[['area','All areas',()=>uniq(D.customers.map(v=>v.area))],['status','All statuses',()=>['Active','Lead','Past']]],
  appointments:[['when','Upcoming',()=>['Today','Next 7 days','Completed','Past','All']],['status','All statuses',()=>['Scheduled','Completed','Cancelled']]],
  payments:[['from','Customers & vendors',()=>['Customers','Vendors'],(x,v)=>String(x.party).startsWith(v==='Customers'?'c:':'v:')],['pstat','Still owed',()=>['Overdue','Unpaid','Partly paid','Paid','All'],(x,v)=>v==='All'||pStat(x)===v]]
@@ -830,7 +842,7 @@ function renderStats(){
   $('#nV').textContent=D.vendors.length;$('#nC').textContent=D.customers.length;$('#nA').textContent=up.length;$('#nP').textContent=open.length;zb();
   const t=today();let s;
   if(tab==='vendors'){const svc=D.vendors.reduce((n,v)=>n+(v.services||[]).length,0);
-    s=[[D.vendors.length,'Vendors','hi'],[D.vendors.filter(v=>v.status==='Preferred').length,'Preferred'],[svc,'Services listed'],[uniq(D.vendors.map(v=>v.area)).length,'Areas covered'],[money(sum(open.filter(p=>String(p.party).startsWith('v:')))),'Vendors owe you']];}
+    s=[[D.vendors.length,'Vendors','hi'],[D.vendors.filter(v=>v.status==='Preferred').length,'Preferred'],[svc,'Services listed'],[new Set(D.vendors.flatMap(v=>vAreas(v))).size,'GTA areas covered'],[money(sum(open.filter(p=>String(p.party).startsWith('v:')))),'Vendors owe you']];}
   else if(tab==='customers'){s=[[D.customers.length,'Customers','hi'],[D.customers.filter(c=>c.status==='Active').length,'Active'],[D.customers.filter(c=>c.status==='Lead').length,'Leads'],[money(sum(open.filter(p=>String(p.party).startsWith('c:')))),'Customers owe you']];}
   else if(tab==='appointments'){const dn=D.appointments.filter(a=>a.status==='Completed'),mo=t.slice(0,7),dm=dn.filter(a=>(a.date||'').startsWith(mo));s=[[up.filter(a=>a.date===t).length,'Today','hi'],[up.filter(a=>a.startMs<=Date.now()+7*864e5).length,'Next 7 days'],[money(up.reduce((x,a)=>x+num(a.commission),0)),'Commission booked'],[money(dm.reduce((x,a)=>x+num(a.commission),0)),'Commission earned this month'],[money(dm.reduce((x,a)=>x+num(a.price),0)),'Job value this month'],[dn.length,'Completed']];}
   else{const mo=t.slice(0,7);
@@ -850,7 +862,7 @@ function rowHTML(x){
     return wrap(`<div class="av dt">${esc(d.toLocaleDateString(undefined,{month:'short'}))}<b>${d.getDate()}</b></div>`,esc(cName(x.customerId)),ico(icKey(x.service,(byId('vendors',x.vendorId)||{}).category),'xs')+[fmtT(x.startMs),x.service,vName(x.vendorId)].filter(Boolean).map(esc).join(' · '),`<span class="pill ${cls(st)}">${esc(st)}</span>`);}
   if(tab==='payments'){const st=pStat(x),b=pBal(x),P=party(x.party);
     return wrap(`<div class="av${P.type==='Vendor'?' v':''}" style="--h:${hue(pName(x.party))}">${initials(pName(x.party))}</div>`,esc(pName(x.party)),[P.type,x.title,x.due&&st!=='Paid'?'Due '+fmtD(x.due):''].filter(Boolean).map(esc).join(' · '),pRep(x).length?'<span class="pill Soon">Check payment</span>':`<span class="pill ${cls(st)}">${esc(st==='Paid'?'Paid':money(b))}</span>`);}
-  const sub=tab==='vendors'?[vUnread(x)?vUnread(x)+' new message'+(vUnread(x)>1?'s':''):'',x.category||'No category',x.area,x.portalUser?'Portal on':'',(x.services||[]).length+' service'+((x.services||[]).length===1?'':'s')]:[x.area,x.phone,x.source];
+  const sub=tab==='vendors'?[vUnread(x)?vUnread(x)+' new message'+(vUnread(x)>1?'s':''):'',x.category||'No category',areaTxt(x),x.portalUser?'Portal on':'',(x.services||[]).length+' service'+((x.services||[]).length===1?'':'s')]:[x.area,x.phone,x.source];
   return wrap(tab==='vendors'?ico(icKey(x.category,(x.services||[]).map(v=>v.name).join(' ')),'av'):`<div class="av" style="--h:${hue(x.name)}">${initials(x.name)}</div>`,esc(x.name),sub.filter(Boolean).map(esc).join(' · '),`<span class="pill ${cls(x.status)}">${esc(x.status||'Active')}</span>`);
 }
 function renderList(){
@@ -883,7 +895,7 @@ function renderDetail(){
     const web=x.website?(/^https?:\/\//i.test(x.website)?x.website:'https://'+x.website):'';
     const s=x.services||[],ow=owed('v:'+x.id);
     d.innerHTML=back+`<h2>${esc(x.name)}</h2><div class="meta">${prPill(x)}<span class="pill ${cls(x.status)}">${esc(x.status||'Active')}</span>${x.category?`<span class="pill">${esc(x.category)}</span>`:''}${ow>0?`<span class="pill Owes">Owes you ${esc(money(ow))}</span>`:''}${paidBy('v:'+x.id)>0?`<span class="pill Paid">Paid you ${esc(money(paidBy('v:'+x.id)))}</span>`:''}${x.rating?`<span class="stars" aria-label="${+x.rating} of 5">${stars(x.rating)}</span>`:''}</div>
-    ${grid([['Service area',esc(x.area)],['Contact',esc(x.contact)],['Email',mail(x.email)],['Phone',tel(x.phone)],['Website',/^https:\/\//i.test(web)?`<a href="${esc(web)}" target="_blank" rel="noopener">${esc(x.website)}</a>`:esc(x.website)],['Address',addr(x.address)],['Contract renewal',esc(fmtD(x.renewal))],['Default commission',num(x.commRate)?esc(num(x.commRate)+'%'):'']])}
+    ${grid([['Areas served',vAreas(x).length?(vAreas(x).length>=GTA.length?'<span class="pill">All GTA</span>':'<span class="chips">'+vAreas(x).map(a=>`<span class="pill">${esc(a)}</span>`).join('')+'</span>'):''],['Contact',esc(x.contact)],['Email',mail(x.email)],['Phone',tel(x.phone)],['Website',/^https:\/\//i.test(web)?`<a href="${esc(web)}" target="_blank" rel="noopener">${esc(x.website)}</a>`:esc(x.website)],['Address',addr(x.address)],['Contract renewal',esc(fmtD(x.renewal))],['Default commission',num(x.commRate)?esc(num(x.commRate)+'%'):'']])}
     <h3>Services (${s.length})</h3>${s.length?s.map(v=>`<div class="svc"><b class="wi">${ico(icKey(v.name,x.category),'sm')}${esc(v.name)}</b><span>${esc(v.rate)}</span>${v.desc?`<small>${esc(v.desc)}</small>`:''}</div>`).join(''):'<p style="color:var(--mut)">No services added yet.</p>'}
     <h3>Payments owed by this vendor</h3>${payList(D.payments.filter(p=>p.party==='v:'+x.id),'None recorded.')}
     <h3>Appointments</h3>${apptList(D.appointments.filter(a=>a.vendorId===x.id),'No appointments with this vendor yet.','c')}
@@ -931,6 +943,7 @@ function fieldHTML([k,l,t,o,full]){
   else if(t==='vend')inp=`<select name="${k}"><option value="">No vendor</option>${sorted(D.vendors).map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select>`;
   else if(t==='party')inp=`<select name="${k}"${req}><option value="">Choose a customer or vendor…</option><optgroup label="Customers">${sorted(D.customers).map(x=>`<option value="c:${esc(x.id)}">${esc(x.name)}</option>`).join('')}</optgroup><optgroup label="Vendors">${sorted(D.vendors).map(x=>`<option value="v:${esc(x.id)}">${esc(x.name)}</option>`).join('')}</optgroup></select>`;
   else if(t==='appt')inp=`<select name="${k}"><option value="">None</option>${D.appointments.slice().sort((a,b)=>b.startMs-a.startMs).map(a=>`<option value="${esc(a.id)}">${esc(fmtDT(a.startMs)+' · '+cName(a.customerId)+(a.service?' · '+a.service:''))}</option>`).join('')}</select>`;
+  else if(t==='areas')inp=`<div class="achips">${GTA.map(c=>`<label class="ach"><input type="checkbox" name="${k}_c" value="${esc(c)}"><span>${esc(c)}</span></label>`).join('')}</div><div class="aacts"><button type="button" data-allgta="1">Select all GTA</button><button type="button" data-allgta="0">Clear</button></div>`;
   else if(t==='svc')inp=`<input name="${k}" list="dl-svc" placeholder="Pick or type" autocomplete="off"><datalist id="dl-svc"></datalist>`;
   else if(t==='number')inp=`<input name="${k}" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00"${req}>`;
   else inp=`<input name="${k}" type="${t}"${req}${t==='url'?' placeholder="https://" inputmode="url"':''}${t==='email'?' autocomplete="off"':''}>`;
@@ -958,7 +971,8 @@ function openForm(x,preset,extra){
    `<div class="ftr"><button type="button" id="cancel">Cancel</button><button class="pri" type="submit">Save ${label[tab]}</button></div>`;
   const src=x||preset||{};
   if(tab==='appointments'&&!x){const n=new Date(Date.now()+3600e3);f.elements.date.value=ymd(n);f.elements.time.value=pad(n.getHours())+':00';f.elements.duration.value='1 hour'}
-  F[tab].forEach(([k])=>{if(src[k]!=null&&src[k]!=='')f.elements[k].value=src[k]});
+  F[tab].forEach(([k,,t])=>{if(t==='areas'){const have=vAreas(src);f.querySelectorAll(`[name="${k}_c"]`).forEach(c=>c.checked=have.includes(c.value));return}if(src[k]!=null&&src[k]!=='')f.elements[k].value=src[k]});
+  f.querySelectorAll('[data-allgta]').forEach(b=>b.onclick=()=>f.querySelectorAll('.ach input').forEach(c=>c.checked=b.dataset.allgta==='1'));
   if(tab==='vendors'){(x&&x.services&&x.services.length?x.services:[{}]).forEach(s=>lineRow('#svcs',LINES.services,s));$('#addSvc').onclick=()=>lineRow('#svcs',LINES.services).querySelector('input').focus()}
   if(tab==='appointments'){f.elements.vendorId.addEventListener('input',syncSvc);syncSvc();
     const E=f.elements,calc=()=>{const p=num(E.price.value),r=num(E.commRate.value);if(p&&r)E.commission.value=(Math.round(p*r)/100).toFixed(2)};
@@ -982,7 +996,7 @@ function openForm(x,preset,extra){
 $('#frm').addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,old=byId(tab,editId);
   const x=Object.assign({},old||{},{id:editId||uid(tab[0]),created:old?old.created:Date.now(),updated:Date.now()});
-  F[tab].forEach(([k,,t])=>{const v=f.elements[k].value.trim();x[k]=t==='rating'?+v:t==='number'?num(v):v});
+  F[tab].forEach(([k,,t])=>{if(t==='areas'){x.areas=[...f.querySelectorAll(`[name="${k}_c"]:checked`)].map(c=>c.value);x[k]=x.areas.join(', ');return}const v=f.elements[k].value.trim();x[k]=t==='rating'?+v:t==='number'?num(v):v});
   if(tab==='vendors')x.services=readLines('#svcs',LINES.services).filter(s=>s.name);
   if(tab==='payments'){if(!x.party){toast('Choose who owes you');return}x.upsells=readLines('#ups',LINES.upsells);x.received=readLines('#rcv',LINES.received)}
   if(tab==='appointments'){
@@ -1219,7 +1233,7 @@ async function bookingNote(x,old){
 /* what each linked vendor may see */
 function portalDoc(v){
   return {vendorId:v.id,
-    vendor:{name:v.name||'',category:v.category||'',contact:v.contact||'',phone:v.phone||'',email:v.email||'',area:v.area||'',website:v.website||'',address:v.address||'',services:v.services||[]},
+    vendor:{name:v.name||'',category:v.category||'',contact:v.contact||'',phone:v.phone||'',email:v.email||'',area:areaTxt(v),website:v.website||'',address:v.address||'',services:v.services||[]},
     appointments:D.appointments.filter(a=>a.vendorId===v.id&&a.status!=='Cancelled').map(a=>{const c=byId('customers',a.customerId)||{};return{id:a.id,date:a.date,time:a.time,startMs:a.startMs,duration:a.duration||'',service:a.service||'',status:a.status,priority:a.priority||'Medium',location:a.location||c.address||'',notes:a.notes||'',price:num(a.price),commRate:num(a.commRate),commission:num(a.commission),customer:{name:c.name||'Customer',phone:c.phone||''}}}),
     payments:D.payments.filter(p=>p.party==='v:'+v.id).map(p=>({id:p.id,title:p.title||'',total:pTot(p),paid:pPaid(p),pending:pRep(p).reduce((s,r)=>s+num(r.amount),0),lastRep:((p.reports||[]).slice(-1)[0]||{}).status||'',balance:Math.max(0,pBal(p)),due:p.due||'',status:pStat(p),method:p.method||''})),
     chat:((CHATS[v.id]||{}).msgs||[]).slice(-200),chatReadAt:(CHATS[v.id]||{}).readAt||0};
@@ -1251,7 +1265,7 @@ async function processInbox(){
       if(a.type==='paid'){const p=byId('payments',a.paymentId);
         if(p&&p.party==='v:'+v.id&&num(a.amount)>0&&!(p.reports||[]).some(r=>r.id===a.rid)){const rep={id:a.rid||uid('r'),amount:Math.min(num(a.amount),1e7),method:String(a.method||'').slice(0,40),ref:String(a.ref||'').slice(0,60),note:String(a.note||'').slice(0,200),at:a.at||Date.now(),status:'pending'};
           await persist('payments',{...p,reports:[...(p.reports||[]),rep],updated:Date.now()});done.push(v.name+' says they paid '+money(rep.amount));localAlert('Payment reported',v.name+' says they paid '+money(rep.amount))}}
-      if(a.type==='profile'&&a.data){const c={...v};['contact','phone','email','area','website','address'].forEach(k=>{if(typeof a.data[k]==='string')c[k]=a.data[k].slice(0,300)});
+      if(a.type==='profile'&&a.data){const c={...v};['contact','phone','email','website','address'].forEach(k=>{if(typeof a.data[k]==='string')c[k]=a.data[k].slice(0,300)});
         if(Array.isArray(a.data.services))c.services=a.data.services.slice(0,40).map(s=>({name:String(s.name||'').slice(0,120),rate:String(s.rate||'').slice(0,60),desc:String(s.desc||'').slice(0,300)})).filter(s=>s.name);
         c.updated=Date.now();await persist('vendors',c);Object.assign(v,c);done.push(v.name+' updated their profile')}
     }
@@ -1345,7 +1359,7 @@ function vrender(){
       ${wait?`<p class="okline">You reported paying ${esc(money(wait))}. The office will confirm it soon.</p>`:p.lastRep==='rejected'?'<p class="errline">The office hasn’t received your last payment. Please check and report it again.</p>':''}
       ${p.balance>0&&!wait?`<div class="acts"><button class="pri" type="button" data-vpay="${esc(p.id)}">I’ve paid</button></div><form class="payf" data-pf="${esc(p.id)}" hidden><label>Amount<input name="a" type="number" step="0.01" min="0.01" inputmode="decimal" value="${esc(p.balance.toFixed(2))}" required></label><label>How did you pay?<select name="m"><option>E-transfer</option><option>Cash</option><option>Cheque</option><option>Bank transfer</option><option>Credit card</option><option>Other</option></select></label><label class="full">Reference / confirmation no. (optional)<input name="r" maxlength="60" placeholder="e.g. e-transfer ref"></label><div class="full acts" style="margin-top:0"><button class="pri" type="submit">Send to office</button><button type="button" data-pcancel>Cancel</button></div></form>`:''}</div>`}).join(''):'<p class="empty">Nothing owed right now.</p>')+'</div>';
   }else{
-    const fl=[['contact','Contact person','text'],['phone','Phone','tel'],['email','Email','email'],['area','Service area','text'],['website','Website','url'],['address','Address','text',1]];
+    const fl=[['contact','Contact person','text'],['phone','Phone','tel'],['email','Email','email'],['website','Website','url'],['address','Address','text',1]];
     b.innerHTML=`<div class="vbox" style="max-width:760px"><h2>My profile</h2><p>Changes are sent to the office and show up here once applied.</p><form id="pfF"><div class="vform">${fl.map(([k,l,t,f])=>`<label${f?' class="full"':''}>${l}<input name="${k}" type="${t}" value="${esc(v[k])}"></label>`).join('')}</div><h3 style="margin:20px 0 8px">Services you provide</h3><div id="svcs"></div><button type="button" id="addSvc">+ Add service</button><div class="ftr"><button class="pri" type="submit">Send changes</button></div></form>${(VI.actions||[]).some(a=>a.type==='profile')?'<p class="hint">Your last changes are waiting to be applied.</p>':''}</div>`;
     (v.services&&v.services.length?v.services:[{}]).forEach(s=>lineRow('#svcs',LINES.services,s));
     $('#addSvc').onclick=()=>lineRow('#svcs',LINES.services).querySelector('input').focus();
