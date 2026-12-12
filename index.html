@@ -90,7 +90,7 @@ nav::-webkit-scrollbar{display:none}
 </aside>
 <div class="content">
 <div id="req" hidden><div class="wrap"><span id="reqT"></span><button type="button" id="reqB">Review</button></div></div>
-<header class="topbar"><div class="wrap"><div><h1 id="pgT">Vendors</h1><p id="pgS"></p></div><div class="tbr"><button type="button" class="rfB" aria-label="Refresh" title="Refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button><button class="pri" id="addBtn" type="button">+ Add vendor</button></div></div></header>
+<header class="topbar"><div class="wrap"><div><h1 id="pgT">Admin portal</h1><p id="pgS"></p></div><div class="tbr"><button type="button" class="rfB" aria-label="Refresh" title="Refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button><button class="pri" id="addBtn" type="button">+ Add vendor</button></div></div></header>
 <div id="soon" hidden><div class="wrap" id="soonIn"></div></div>
 <div class="wrap"><div class="stats" id="stats"></div></div>
 
@@ -531,6 +531,16 @@ body.login .content{background:linear-gradient(180deg,#000 0%,#000 42%,var(--pag
 .errline{background:var(--tint-r);border-radius:10px;padding:8px 12px;color:var(--red)!important}
 .svc.rep .acts button{flex:1}
 
+header.topbar p .sec{color:#fff;font-weight:700}
+@media(max-width:600px){
+ header.topbar h1{font-size:22px}
+ header.topbar p{font-size:15px;margin-top:2px}
+ header.topbar p .dsc{display:none}
+ header.topbar .wrap{padding-block:12px 14px;align-items:center}
+ header.topbar{border-radius:0 0 20px 20px}
+ .side{padding:8px 14px}
+}
+
 </style>
 <dialog id="dlg"><form id="frm" method="dialog"></form></dialog>
 <div class="toast" id="toast" role="status"></div>
@@ -852,7 +862,7 @@ function go(t,id){
   document.querySelectorAll('.tab').forEach(a=>{a.classList.toggle('on',a.dataset.t===tab);if(a.dataset.t===tab)a.scrollIntoView({block:'nearest',inline:'nearest'})});
   $('#addBtn').textContent='+ Add '+label[tab];
   const PT={vendors:['Vendors','Suppliers, the areas they cover and the services they offer.'],customers:['Customers','Everyone you do work for, and what they owe.'],appointments:['Appointments','Jobs booked between your customers and vendors.'],payments:['Payments','Money owed to you by customers and vendors.']};
-  $('#pgT').textContent=PT[tab][0];$('#pgS').textContent=PT[tab][1];document.title=PT[tab][0]+' · Wirtualy CRM';
+  $('#pgT').textContent='Admin portal';$('#pgS').innerHTML='<b class="sec">'+esc(PT[tab][0])+'</b><span class="dsc"> · '+esc(PT[tab][1])+'</span>';document.title=PT[tab][0]+' · Wirtualy CRM';
   render();
 }
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
