@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com https://www.google.com https://static.cloudflareinsights.com 'sha256-3XYcsWuMninxF4mvhLujgVNEXT11hBhTYFrmL7vLLqI=' 'sha256-T8Byas5Y8dIGGwgfmeBTOiAIlh1clcsq8xkeCyrWhGg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.google.com https://cloudflareinsights.com; frame-src https://wirtualy-crm.firebaseapp.com https://www.google.com https://recaptcha.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wirtualy CRM</title>
 <meta name="claude:search" content="Wirtualy CRM: a small CRM with an admin portal and a vendor portal for vendors, customers, appointments and payments. Admins also get a revenue board and an ad spend tab with ROAS, cost per lead, cost per customer and channel performance. Black high-contrast glass layout with an electric cyan accent, like a supplier database with bookings, invoices and a marketing KPI dashboard; vendors sign in to see their own jobs and chat with the office.">
@@ -16,6 +18,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1402,7 +1405,7 @@ $('#detail').addEventListener('click',async e=>{
   const x=byId(tab,sel);if(!x)return;
   if(a==='edit')openForm(x);
   if(a==='rvgo'){rvS=x.channel||'';history.replaceState(null,'','#revenue');go('revenue');return}
-  if(a==='resend'){try{const y={...x,acc:'pending',offerAt:Date.now(),accAt:0,updated:Date.now()};await persist('appointments',y);const c=byId('customers',y.customerId)||{};await tell(y.vendorId,'Job offer',`${fmtDT(y.startMs)} · ${y.service||'Job'} for ${c.name||'a customer'}${y.location?' at '+y.location:''} · Please accept or decline in your Jobs tab within 10 minutes.`);render();toast('Sent again · 10 minutes to reply')}catch(err){toast('Could not send')}}
+  if(a==='resend'){try{const y={...x,acc:'pending',offerAt:Date.now(),accAt:0,updated:Date.now()};await persist('appointments',y);const c=byId('customers',y.customerId)||{};await tell(y.vendorId,'Job offer',`${fmtDT(y.startMs)} · ${y.service||'Job'} for ${String(c.name||'a customer').split(' ')[0]}${y.area?' in '+y.area:''} · Please accept or decline in your Jobs tab within 10 minutes.`);render();toast('Sent again · 10 minutes to reply')}catch(err){toast('Could not send')}}
   if(a==='done'){try{const y={...x,status:'Completed',updated:Date.now()};await persist('appointments',y);const m=await complete(y);render();toast(m.length?'Completed · added '+m.join(' and ')+' to Payments':'Marked completed')}catch(err){toast('Could not update')}}
   if(a==='rcv'||a==='upsell')openForm(x,null,a);
   if(a==='book'){const p=tab==='customers'?{customerId:x.id,location:x.address}:{vendorId:x.id};history.replaceState(null,'','#appointments');go('appointments',null);openForm(null,p)}
@@ -1426,7 +1429,7 @@ $('#detail').addEventListener('click',async e=>{
 
 /* ---------- shared: CSV export ---------- */
 let user=null,downloads=null,role='admin',myId=null;
-const csvCell=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+const csvCell=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v)&&!/^-?\d+(\.\d+)?$/.test(v))v="'"+v;return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 const COLS={
  vendors:[['Name',x=>x.name],['Category',x=>x.category],['Status',x=>x.status],['Priority',x=>x.priority||'Medium'],['Service area',x=>x.area],['Contact',x=>x.contact],['Phone',x=>x.phone],['Email',x=>x.email],['Website',x=>x.website],['Address',x=>x.address],['Rating',x=>x.rating||''],['Services',x=>(x.services||[]).map(s=>s.name+(s.rate?' ('+s.rate+')':'')).join('; ')],['Owes you',x=>owed('v:'+x.id).toFixed(2)],['Paid you',x=>paidBy('v:'+x.id).toFixed(2)]],
  ads:[['Date',x=>x.date],['Channel',x=>x.channel],['Campaign',x=>x.campaign],['Spend',x=>num(x.spend).toFixed(2)],['Impressions',x=>num(x.impressions)||''],['Clicks',x=>num(x.clicks)||''],['Leads',x=>num(x.leads)||''],['Cost per lead',x=>num(x.leads)?(num(x.spend)/num(x.leads)).toFixed(2):''],['Notes',x=>x.notes]],
@@ -1514,7 +1517,7 @@ function bindChatInput(id,send){
   ta.addEventListener('input',()=>{ta.style.height='auto';ta.style.height=Math.min(140,ta.scrollHeight)+'px'});
   f.onsubmit=async e=>{e.preventDefault();const t=ta.value.trim();if(!t)return;ta.value='';ta.style.height='';try{await send(t.slice(0,2000))}catch(err){ta.value=t;toast('Message not sent')}};
 }
-const vThread=v=>[...((CHATS[v.id]||{}).msgs||[]).map(m=>({...m,from:m.from||'a'})),...(v.portalUser?((VCH[v.portalUser]||{}).msgs||[]).map(m=>({...m,from:'v'})):[])].sort((a,b)=>a.at-b.at);
+const vThread=v=>[...((CHATS[v.id]||{}).msgs||[]).map(m=>({...m,from:m.from||'a'})),...(v.portalUser?((VCH[v.portalUser]||{}).msgs||[]).map(m=>({t:String(m.t||'').slice(0,2000),at:Math.min(+m.at||0,Date.now()),from:'v'})):[])].sort((a,b)=>a.at-b.at);
 const vUnread=v=>v.portalUser?((VCH[v.portalUser]||{}).msgs||[]).filter(m=>m.at>((CHATS[v.id]||{}).readAt||0)).length:0;
 async function addAdminMsg(vid,m){if(!chatsLoaded)throw new Error('loading');const c=CHATS[vid]||{msgs:[]};const d={...c,msgs:[...(c.msgs||[]),{...m,at:Date.now()}].slice(-200),readAt:Date.now()};CHATS[vid]=d;await db.doc('chats/'+vid).set(d);syncPortals(true)}
 /* ---------- notify a vendor on their phone (text / WhatsApp) + device alerts ---------- */
@@ -1559,7 +1562,7 @@ async function bookingNote(x,old){
   if(!useDb)return;
   const c=byId('customers',x.customerId)||{},when=fmtDT(x.startMs),where=x.location||c.address||'';
   const tell=async(vid,title,t)=>{try{await addAdminMsg(vid,{kind:'booking',title,t,apptId:x.id});const vv=byId('vendors',vid);if(vv&&vv.phone)setTimeout(()=>toast(title+' sent to '+vv.name+'’s chat.',()=>{location.href=smsHref(vv.phone,notifyText(vv,{kind:'booking',title,t}))},'Text them'),900)}catch(e){}};
-  if(x.vendorId&&(!old||old.vendorId!==x.vendorId)&&x.status==='Scheduled')await tell(x.vendorId,'New booking',`${when}${x.duration?' ('+x.duration+')':''} · ${x.service||'Job'} for ${c.name||'a customer'}${where?' at '+where:''}${c.phone?' · '+c.phone:''}${x.notes?' · Notes: '+x.notes:''}${x.acc==='pending'?' · Please accept or decline in your Jobs tab within 10 minutes.':''}`);
+  if(x.vendorId&&(!old||old.vendorId!==x.vendorId)&&x.status==='Scheduled')await tell(x.vendorId,'New booking',`${when}${x.duration?' ('+x.duration+')':''} · ${x.service||'Job'} for ${x.acc==='pending'?String(c.name||'a customer').split(' ')[0]:(c.name||'a customer')}${x.acc==='pending'?(x.area?' in '+x.area:''):(where?' at '+where:'')+(c.phone?' · '+c.phone:'')+(x.notes?' · Notes: '+x.notes:'')}${x.acc==='pending'?' · Please accept or decline in your Jobs tab within 10 minutes.':''}`);
   else if(x.vendorId&&old&&old.vendorId===x.vendorId){
     if(x.status==='Cancelled'&&old.status!=='Cancelled')await tell(x.vendorId,'Booking cancelled',`${when} · ${x.service||'Job'} for ${c.name||'a customer'} has been cancelled.`);
     else if(old.startMs!==x.startMs&&x.status==='Scheduled')await tell(x.vendorId,'Booking moved',`${x.service||'Job'} for ${c.name||'a customer'} is now ${when}${where?' at '+where:''}.`);
@@ -1571,7 +1574,7 @@ async function bookingNote(x,old){
 function portalDoc(v){
   return {vendorId:v.id,
     vendor:{name:v.name||'',category:v.category||'',contact:v.contact||'',phone:v.phone||'',email:v.email||'',area:areaTxt(v),website:v.website||'',address:v.address||'',services:v.services||[]},
-    appointments:D.appointments.filter(a=>a.vendorId===v.id&&a.status!=='Cancelled'&&a.acc!=='rejected').map(a=>{const c=byId('customers',a.customerId)||{};return{id:a.id,date:a.date,time:a.time,startMs:a.startMs,duration:a.duration||'',service:a.service||'',status:a.status,acc:a.acc||'',offerAt:a.offerAt||0,priority:a.priority||'Medium',location:a.location||c.address||'',notes:a.notes||'',price:num(a.price),commRate:num(a.commRate),commission:num(a.commission),customer:{name:c.name||'Customer',phone:c.phone||''}}}),
+    appointments:D.appointments.filter(a=>a.vendorId===v.id&&a.status!=='Cancelled'&&a.acc!=='rejected').map(a=>{const c=byId('customers',a.customerId)||{},full=!['pending','expired'].includes(a.acc);return{id:a.id,date:a.date,time:a.time,startMs:a.startMs,duration:a.duration||'',service:a.service||'',status:a.status,acc:a.acc||'',offerAt:a.offerAt||0,priority:a.priority||'Medium',location:full?(a.location||c.address||''):(a.area||c.area||''),notes:full?(a.notes||''):'',price:num(a.price),commRate:num(a.commRate),commission:num(a.commission),customer:{name:full?(c.name||'Customer'):String(c.name||'Customer').split(' ')[0],phone:full?(c.phone||''):''}}}),
     payments:D.payments.filter(p=>p.party==='v:'+v.id).map(p=>({id:p.id,title:p.title||'',total:pTot(p),paid:pPaid(p),pending:pRep(p).reduce((s,r)=>s+num(r.amount),0),lastRep:((p.reports||[]).slice(-1)[0]||{}).status||'',balance:Math.max(0,pBal(p)),due:p.due||'',status:pStat(p),method:p.method||''})),
     chat:((CHATS[v.id]||{}).msgs||[]).slice(-200),chatReadAt:(CHATS[v.id]||{}).readAt||0};
 }
@@ -1594,7 +1597,7 @@ let inboxBusy=false;
 async function processInbox(){
   if(inboxBusy||!useDb)return;inboxBusy=true;
   try{for(const i of INBOX){
-    if(i.code){await checkCode(i);continue}
+    if(i.code){if(!FBM)await checkCode(i);continue}
     if(FBM){
       if(i.request&&i.request.email&&!linkedTo(i.id)){const v=D.vendors.find(x=>!x.portalUser&&(x.portalEmail||'').toLowerCase()===String(i.request.email).toLowerCase());
         if(v){await persist('vendors',{...v,portalUser:i.id,emailVerified:Date.now(),updated:Date.now()});await fs.doc('users/'+i.id).set({role:'vendor',vendorId:v.id,email:i.request.email});await db.doc('inbox/'+i.id).set({...i.raw,request:null});toast(v.name+' signed in and is now connected');syncPortals(true);continue}}
@@ -1605,7 +1608,7 @@ async function processInbox(){
       if(a.type==='complete'){const ap=byId('appointments',a.apptId);
         if(ap&&ap.vendorId===v.id&&ap.status==='Scheduled'){const y={...ap,status:'Completed',completedBy:'vendor',updated:Date.now()};await persist('appointments',y);await complete(y);done.push(v.name+' marked '+(ap.service||'a job')+' done')}}
       if(a.type==='accept'||a.type==='reject'){const ap=byId('appointments',a.apptId);
-        if(ap&&ap.vendorId===v.id&&ap.status==='Scheduled'&&['pending','expired'].includes(ap.acc)&&(a.at||Date.now())<=(ap.offerAt||0)+OFFER+60e3){const ok=a.type==='accept',t=v.name+(ok?' accepted ':' declined ')+(ap.service||'a job')+' for '+cName(ap.customerId);
+        if(ap&&ap.vendorId===v.id&&ap.status==='Scheduled'&&['pending','expired'].includes(ap.acc)&&(FBM?(i.writtenAt&&i.writtenAt.toMillis?i.writtenAt.toMillis():Infinity):(a.at||Date.now()))<=(ap.offerAt||0)+OFFER+60e3){const ok=a.type==='accept',t=v.name+(ok?' accepted ':' declined ')+(ap.service||'a job')+' for '+cName(ap.customerId);
           let t2=t;if(ok)await persist('appointments',{...ap,acc:'accepted',accAt:Date.now(),updated:Date.now()});else{const nv=await passOn(ap,'rejected');t2+=nv?' → offered to '+nv.name:' – no other vendor left to try'}done.push(t2);localAlert(ok?'Job accepted':'Job declined',t2)}}
       if(a.type==='paid'){const p=byId('payments',a.paymentId);
         if(p&&p.party==='v:'+v.id&&num(a.amount)>0&&!(p.reports||[]).some(r=>r.id===a.rid)){const rep={id:a.rid||uid('r'),amount:Math.min(num(a.amount),1e7),method:String(a.method||'').slice(0,40),ref:String(a.ref||'').slice(0,60),note:String(a.note||'').slice(0,200),at:a.at||Date.now(),status:'pending'};
@@ -1623,7 +1626,7 @@ async function processInbox(){
 /* ---------- admin start ---------- */
 function startAdmin(){
   role='admin';$('#boot').hidden=true;$('#aapp').hidden=false;
-  for(const c in D){try{D[c]=JSON.parse(localStorage.getItem(LS(c))||'[]')}catch(e){D[c]=[]}}
+  for(const c in D){if(FBM){try{localStorage.removeItem(LS(c))}catch(e){}D[c]=[];continue}try{D[c]=JSON.parse(localStorage.getItem(LS(c))||'[]')}catch(e){D[c]=[]}}
   const h0=location.hash.slice(1);tab=F[h0]?h0:'vendors';
   buildTools();go(h0==='insights'||h0==='revenue'?h0:tab);
   $('#sync').textContent=window.claude?'Saved in this browser only.':'Saved on this device only (standalone mode).';
@@ -1670,7 +1673,7 @@ function renderVChat(){const th=$('#mcT');if(!th)return;th.innerHTML=threadHTML(
 function vgo(t){vtab=['jobs','owed','chat','profile'].includes(t)?t:'jobs';document.querySelectorAll('#vnav .tab').forEach(a=>a.classList.toggle('on',a.dataset.v===vtab));vrender()}
 const pending=id=>(VI.actions||[]).some(a=>a.type==='complete'&&a.apptId===id);
 const accSent=id=>((VI.actions||[]).find(a=>(a.type==='accept'||a.type==='reject')&&a.apptId===id)||{}).type;
-async function vSend(act){const ref=db.doc('inbox/'+myId);let d={};try{const s=await ref.get();if(s.exists)d={...s.data()}}catch(e){}d.actions=[...(d.actions||[]),{...act,at:Date.now()}];await ref.set(d)}
+async function vSend(act){const ref=db.doc('inbox/'+myId);let d={};try{const s=await ref.get();if(s.exists)d={...s.data()}}catch(e){}d.actions=[...(d.actions||[]),{...act,at:Date.now()}].slice(-25);if(FBM)d.writtenAt=firebase.firestore.FieldValue.serverTimestamp();await ref.set(d)}
 function vrender(){
   const b=$('#vbody'),st=$('#vstats');
   if(!myId){st.innerHTML='';b.innerHTML='<div class="vbox"><h2>Please sign in</h2><p>Open this page while signed in to claude.ai to use the vendor portal.</p></div>';return}
@@ -1994,7 +1997,7 @@ async function bootApp(){
 /* ---------- Firebase mode (GitHub version): email + password logins ---------- */
 const FBM=!!(window.FB_CONFIG&&window.firebase);
 let fbAuth=null,fs=null,fbBooted=false;
-const fbErr=e=>({'auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'No account with that email.','auth/invalid-email':'That email address looks wrong.','auth/email-already-in-use':'That email already has an account. Sign in instead.','auth/weak-password':'Use at least 6 characters for the password.','auth/too-many-requests':'Too many tries. Wait a minute and try again.','auth/network-request-failed':'No internet connection.'}[e&&e.code]||((e&&e.message)||'Something went wrong.').replace(/^Firebase:\s*/,''));
+const fbErr=e=>({'auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'No account with that email.','auth/invalid-email':'That email address looks wrong.','auth/email-already-in-use':'That email already has an account. Sign in instead.','auth/weak-password':'Use at least 12 characters for the password.','auth/too-many-requests':'Too many tries. Wait a minute and try again.','auth/network-request-failed':'No internet connection.'}[e&&e.code]||((e&&e.message)||'Something went wrong.').replace(/^Firebase:\s*/,''));
 function fbAdapters(){
   const u=fbAuth.currentUser,isA=(u.email||'').toLowerCase()===String(window.FB_ADMIN||'').toLowerCase();
   const wrap=s=>({exists:s.exists,id:s.id,data:()=>s.data()});
@@ -2011,16 +2014,19 @@ function fbLogin(mode){
   const t=mode==='up'?'Create admin account':mode==='reset'?'Reset password':(vend?'Vendor sign in':'Admin sign in');
   const sub=mode==='up'?'Only the owner’s email gets admin access.':mode==='reset'?'We’ll email you a link to set a new password.':(vend?'Use the email and password from your invitation email.':'Sign in to manage vendors, customers, appointments and payments.');
   const a=fbScreen(`<h2>${t}</h2><p>${sub}</p><p class="err" id="fbE" role="alert" hidden></p><p class="wait" id="fbOk" hidden></p>
-    <form id="fbF" class="vform" style="grid-template-columns:minmax(0,1fr);text-align:left"><label>Email<input name="e" type="email" autocomplete="email" required></label>${mode==='reset'?'':`<label>Password<input name="p" type="password" autocomplete="${mode==='up'?'new-password':'current-password'}" minlength="6" required></label>`}
+    <form id="fbF" class="vform" style="grid-template-columns:minmax(0,1fr);text-align:left"><label>Email<input name="e" type="email" autocomplete="email" required></label>${mode==='reset'?'':`<label>Password<input name="p" type="password" autocomplete="${mode==='up'?'new-password':'current-password'}" minlength="12" required></label>`}
     <button class="pri" type="submit">${mode==='up'?'Create account':mode==='reset'?'Send reset link':'Sign in'}</button></form>
     <p class="hint fbl">${mode==='in'?`<a href="#" data-m="reset">Forgot password?</a>${vend?'':' · <a href="#" data-m="up">First time? Create admin account</a>'}`:'<a href="#" data-m="in">Back to sign in</a>'}</p>
     <p class="hint fbl">${vend?'<a href="#admin" data-sw>Admin sign in</a>':'<a href="#vendor" data-sw>Vendor sign in</a>'}</p>`);
   a.querySelectorAll('[data-m]').forEach(l=>l.onclick=e=>{e.preventDefault();fbLogin(l.dataset.m)});
   a.querySelectorAll('[data-sw]').forEach(l=>l.onclick=e=>{e.preventDefault();history.replaceState(null,'',l.getAttribute('href'));fbLogin('in')});
   $('#fbF').onsubmit=async e=>{e.preventDefault();const f=e.target,em=f.elements.e.value.trim(),pw=f.elements.p&&f.elements.p.value,E=$('#fbE'),btn=f.querySelector('button');E.hidden=true;btn.disabled=true;
-    try{if(mode==='reset'){await fbAuth.sendPasswordResetEmail(em);$('#fbOk').hidden=false;$('#fbOk').textContent='Check your inbox for the reset link.'}
+    try{if(mode==='up'&&pw.length<12){E.hidden=false;E.textContent='Use at least 12 characters for the password.';btn.disabled=false;return}
+    if(mode==='reset'){await fbAuth.sendPasswordResetEmail(em);$('#fbOk').hidden=false;$('#fbOk').textContent='Check your inbox for the reset link.'}
       else if(mode==='up'){await fbAuth.createUserWithEmailAndPassword(em,pw)}
-      else await fbAuth.signInWithEmailAndPassword(em,pw)}
+      else{try{await fbAuth.signInWithEmailAndPassword(em,pw)}catch(err){if(err.code!=='auth/multi-factor-auth-required')throw err;
+        const r=err.resolver,h=r.hints.find(x=>x.factorId==='totp');if(!h)throw err;const code=prompt('Enter the 6-digit code from your authenticator app');
+        await r.resolveSignIn(firebase.auth.TotpMultiFactorGenerator.assertionForSignIn(h.uid,String(code||'').trim()))}}}
     catch(err){E.hidden=false;E.textContent=fbErr(err)}btn.disabled=false};
 }
 function fbVerify(u){
@@ -2029,9 +2035,16 @@ function fbVerify(u){
   $('#fbRe').onclick=async()=>{try{await u.sendEmailVerification();$('#fbOk').hidden=false;$('#fbOk').textContent='Sent. Check your inbox (and spam folder).'}catch(e){$('#fbOk').hidden=false;$('#fbOk').textContent=fbErr(e)}};
   $('#fbOut').onclick=()=>fbAuth.signOut();
 }
-function fbGo(){if(fbBooted)return;fbBooted=true;const a=$('#fbA');if(a)a.hidden=true;fbAdapters();document.querySelectorAll('.soB').forEach(b=>{b.hidden=false;b.onclick=()=>fbAuth.signOut()});bootApp()}
+async function ensureAdminMfa(){try{const u=fbAuth.currentUser,G=firebase.auth.TotpMultiFactorGenerator;
+  if(!G||(u.email||'').toLowerCase()!==String(window.FB_ADMIN||'').toLowerCase()||u.multiFactor.enrolledFactors.length)return false;
+  const sec=await G.generateSecret(await u.multiFactor.getSession());
+  alert('Turn on 2-step sign-in: add this key to your authenticator app (Google Authenticator, 1Password…):\n\n'+sec.secretKey);
+  const code=prompt('Enter the 6-digit code your authenticator app shows');if(!code)return false;
+  await u.multiFactor.enroll(G.assertionForEnrollment(sec,String(code).trim()),'Authenticator');alert('2-step sign-in is on. Please sign in again.');await fbAuth.signOut();return true}catch(e){return false}}
+async function fbGo(){if(fbBooted)return;fbBooted=true;const a=$('#fbA');if(a)a.hidden=true;if(await ensureAdminMfa())return;fbAdapters();document.querySelectorAll('.soB').forEach(b=>{b.hidden=false;b.onclick=()=>fbAuth.signOut()});bootApp()}
+function appCheckOn(app){try{if(window.FB_APPCHECK_KEY&&firebase.appCheck)app.appCheck().activate(new firebase.appCheck.ReCaptchaV3Provider(window.FB_APPCHECK_KEY),true)}catch(e){}}
 function fbStart(){
-  firebase.initializeApp(window.FB_CONFIG);fbAuth=firebase.auth();fs=firebase.firestore();
+  firebase.initializeApp(window.FB_CONFIG);appCheckOn(firebase.app());fbAuth=firebase.auth();fbAuth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(()=>{});fs=firebase.firestore();
   try{fs.settings({ignoreUndefinedProperties:true,merge:true})}catch(e){}
   fbAuth.onAuthStateChanged(u=>{
     if(!u){if(fbBooted){location.reload();return}fbLogin('in');return}
@@ -2041,7 +2054,7 @@ function fbStart(){
 }
 /* admin: create a vendor login (uses a second Firebase instance so the admin stays signed in) */
 async function fbCreateLogin(v,email){
-  const sec=firebase.apps.find(a=>a.name==='sec')||firebase.initializeApp(window.FB_CONFIG,'sec');
+  let sec=firebase.apps.find(a=>a.name==='sec');if(!sec){sec=firebase.initializeApp(window.FB_CONFIG,'sec');appCheckOn(sec)}
   const pw=Array.from(crypto.getRandomValues(new Uint8Array(18)),b=>'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%56]).join('')+'!9a';
   try{
     const cr=await sec.auth().createUserWithEmailAndPassword(email,pw);const uid=cr.user.uid;
