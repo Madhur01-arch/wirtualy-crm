@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com https://www.google.com https://static.cloudflareinsights.com 'sha256-3XYcsWuMninxF4mvhLujgVNEXT11hBhTYFrmL7vLLqI=' 'sha256-T8Byas5Y8dIGGwgfmeBTOiAIlh1clcsq8xkeCyrWhGg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.google.com https://cloudflareinsights.com; frame-src https://wirtualy-crm.firebaseapp.com https://www.google.com https://recaptcha.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com https://www.google.com https://static.cloudflareinsights.com 'sha256-3XYcsWuMninxF4mvhLujgVNEXT11hBhTYFrmL7vLLqI=' 'sha256-VDr8kuNfhbkPDv2OgjGYxSu1e1jR5EzkBMFc+3j/bqc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.google.com https://cloudflareinsights.com; frame-src https://wirtualy-crm.firebaseapp.com https://www.google.com https://recaptcha.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wirtualy CRM</title>
@@ -2014,7 +2014,7 @@ function fbLogin(mode){
   const t=mode==='up'?'Create admin account':mode==='reset'?'Reset password':(vend?'Vendor sign in':'Admin sign in');
   const sub=mode==='up'?'Only the owner’s email gets admin access.':mode==='reset'?'We’ll email you a link to set a new password.':(vend?'Use the email and password from your invitation email.':'Sign in to manage vendors, customers, appointments and payments.');
   const a=fbScreen(`<h2>${t}</h2><p>${sub}</p><p class="err" id="fbE" role="alert" hidden></p><p class="wait" id="fbOk" hidden></p>
-    <form id="fbF" class="vform" style="grid-template-columns:minmax(0,1fr);text-align:left"><label>Email<input name="e" type="email" autocomplete="email" required></label>${mode==='reset'?'':`<label>Password<input name="p" type="password" autocomplete="${mode==='up'?'new-password':'current-password'}" minlength="12" required></label>`}
+    <form id="fbF" class="vform" style="grid-template-columns:minmax(0,1fr);text-align:left"><label>Email<input name="e" type="email" autocomplete="email" required></label>${mode==='reset'?'':`<label>Password<input name="p" type="password" autocomplete="${mode==='up'?'new-password':'current-password'}"${mode==='up'?' minlength="12"':''} required></label>`}
     <button class="pri" type="submit">${mode==='up'?'Create account':mode==='reset'?'Send reset link':'Sign in'}</button></form>
     <p class="hint fbl">${mode==='in'?`<a href="#" data-m="reset">Forgot password?</a>${vend?'':' · <a href="#" data-m="up">First time? Create admin account</a>'}`:'<a href="#" data-m="in">Back to sign in</a>'}</p>
     <p class="hint fbl">${vend?'<a href="#admin" data-sw>Admin sign in</a>':'<a href="#vendor" data-sw>Vendor sign in</a>'}</p>`);
