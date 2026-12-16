@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wirtualy CRM</title>
-<meta name="claude:search" content="Wirtualy CRM: a small CRM with an admin portal and a vendor portal. The admin side has four tabs: vendors with their service areas and services, customers with contact details, appointments that book a customer with a vendor, and payments owed by customers and vendors with upsells and amounts received. You add, search, filter and sort records by priority, amount or date, and see balances owed at a glance. Black, high-contrast glass layout with an electric cyan accent where sections sharpen in from a blur, figures count up and a glowing pill slides between tabs that works on phones, like a supplier database with bookings and invoices; vendors sign in to see their own jobs, mark them done, see what they owe and chat with the office; new bookings post to the vendor's chat automatically.">
+<meta name="claude:search" content="Wirtualy CRM: a small CRM with an admin portal and a vendor portal for vendors, customers, appointments and payments. Admins also get a revenue board and an ad spend tab with ROAS, cost per lead, cost per customer and channel performance. Black high-contrast glass layout with an electric cyan accent, like a supplier database with bookings, invoices and a marketing KPI dashboard; vendors sign in to see their own jobs and chat with the office.">
 <link rel="icon" type="image/png" href="icons/favicon-64.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -83,9 +83,11 @@ nav::-webkit-scrollbar{display:none}
   <div class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ffd54a"/><path d="M7 10l4 12 5-9 5 9 4-12" fill="none" stroke="#101418" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Wirtualy CRM</span><em>Admin</em></div>
   <nav id="nav" aria-label="Sections">
     <a class="tab" href="#vendors" data-t="vendors"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg><span>Vendors</span><b id="nV">0</b></a>
-    <a class="tab" href="#customers" data-t="customers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg><span>Customers</span><b id="nC">0</b></a>
-    <a class="tab" href="#appointments" data-t="appointments"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Appointments</span><b id="nA">0</b></a>
+    <a class="tab" href="#customers" data-t="customers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg><span data-s="Clients">Customers</span><b id="nC">0</b></a>
+    <a class="tab" href="#appointments" data-t="appointments"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-s="Jobs">Appointments</span><b id="nA">0</b></a>
     <a class="tab" href="#payments" data-t="payments"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/></svg><span>Payments</span><b id="nP">0</b></a>
+    <a class="tab" href="#ads" data-t="ads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5v3a1 1 0 0 0 1 1h2.5L12 19V5L6.5 9.5H4a1 1 0 0 0-1 1zM15.5 8.8a4.5 4.5 0 0 1 0 6.4M18.4 6a8.5 8.5 0 0 1 0 12"/></svg><span data-s="Ads">Ad spend</span><b id="nAd"></b></a>
+    <a class="tab" href="#revenue" data-t="revenue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg><span>Revenue</span><b></b></a>
     <a class="tab" href="#insights" data-t="insights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Insights</span><b></b></a>
   </nav>
   <div class="sfoot"><span id="whoA">Admin</span><button type="button" class="instB" hidden>Install on computer</button><button type="button" class="soB" hidden>Sign out</button></div>
@@ -867,6 +869,36 @@ html:root .av.dt{background:var(--tint-n)!important;color:#fff!important}
 input:focus,select:focus,textarea:focus{border-color:#00d4ff;box-shadow:0 0 0 4px rgba(0,212,255,.3)}
 .pill.Soon::before{background:#000}
 @media(max-width:900px){.side nav .sgi{background:rgba(0,212,255,.16);border-color:rgba(0,212,255,.45)}.side .tab.on svg{stroke:#00d4ff}}
+
+/* dropdown menus: dark list, readable text */
+select option,select optgroup{background-color:#141414;color:#fff}
+select option:checked{background-color:#00d4ff;color:#000}
+select:disabled option{color:#888}
+/* ===== revenue board ===== */
+.rvh{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:26px 4px 12px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.rtr{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;height:230px;min-width:560px;margin-top:10px}
+.rtc{display:grid;grid-template-rows:auto 1fr auto;gap:4px;text-align:center;min-width:0}
+.rtc small{font-size:11px;color:var(--mut);white-space:nowrap;min-height:14px}
+.rtb{display:flex;align-items:flex-end;justify-content:center;gap:3px;height:100%;border-bottom:1px solid var(--line)}
+.rtb i{display:block;width:28%;max-width:14px;border-radius:4px 4px 0 0;transform-origin:bottom;animation:rise 1s cubic-bezier(.2,.8,.2,1.1) backwards}
+.rtb .b1{background:#00d4ff}.rtb .b2{background:#3d86ff}.rtb .b3{background:#fbbf24}
+.rtc>span{font-size:11.5px;color:var(--mut)}
+.rvl{display:flex;flex-wrap:wrap;gap:6px 18px}.rvl div{font-size:13px}
+[data-rs],[data-cgo]{cursor:pointer;border-radius:12px;padding-inline:6px;margin-inline:-6px}
+[data-rs][aria-current]{background:var(--soft)}
+.ltab tr[data-rch]{cursor:pointer}
+@media(hover:hover){.ltab tr[data-rch]:hover td{background:var(--soft)}}
+.ltab tr.ttl td{font-weight:700;border-top:2px solid var(--line);border-bottom:0}
+.rvempty{margin-bottom:12px}.rvempty h2{font-size:18px;margin:0 0 4px}.rvempty .acts{margin-top:12px}
+.rvnote{margin:18px 4px 0}
+.ifil #rvClr{min-height:40px;border-radius:99px;font-size:14px}
+@media(max-width:600px){
+ .ifil #rvClr{flex:none;padding:0 14px}
+ .rvh{margin:20px 2px 10px}
+ .side .tab span[data-s]{font-size:0}
+ .side .tab span[data-s]::after{content:attr(data-s);font-size:11px}
+}
 </style>
 <dialog id="dlg"><form id="frm" method="dialog"></form></dialog>
 <div class="toast" id="toast" role="status"></div>
@@ -949,7 +981,7 @@ if(HV&&!RM){let cur=null;
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const H2=2*3600e3;
-const D={vendors:[],customers:[],appointments:[],payments:[]};
+const D={vendors:[],customers:[],appointments:[],payments:[],ads:[]};
 let tab='vendors',sel=null,editId=null,db=null,useDb=false,confirmDel=null;
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -1032,13 +1064,16 @@ function uid(p){return p+Date.now().toString(36)+Math.random().toString(36).slic
 const GTA=["Toronto – Downtown", "Toronto – Midtown", "North York", "Scarborough", "Etobicoke", "East York", "York", "Mississauga", "Brampton", "Caledon", "Vaughan", "Markham", "Richmond Hill", "Newmarket", "Aurora", "King", "Whitchurch-Stouffville", "East Gwillimbury", "Georgina", "Pickering", "Ajax", "Whitby", "Oshawa", "Clarington", "Uxbridge", "Scugog", "Brock", "Oakville", "Burlington", "Milton", "Halton Hills", "Hamilton"];
 const vAreas=v=>Array.isArray(v.areas)&&v.areas.length?v.areas:String(v.area||'').split(',').map(x=>x.trim()).filter(Boolean);
 const areaTxt=v=>{const a=vAreas(v);return a.length>=GTA.length?'All GTA':a.length>3?a.slice(0,3).join(', ')+' +'+(a.length-3)+' more':a.join(', ')};
+const CH=['Google Ads','Facebook / Instagram','TikTok','Microsoft Bing','YouTube','Yelp','HomeStars','Nextdoor','Kijiji','Flyers / print','Radio / TV','Other paid'];
+const SRC=[...CH,'Referral','Website / organic search','Repeat customer','Walk-in / phone','Other'];
 const F={
  vendors:[['name','Vendor name *','text',null,1],['category','Category','list'],['status','Status','select',['Active','Preferred','Prospect','Inactive']],['priority','Priority','select',['Medium','High','Low']],['area','Areas served','areas',null,1],['contact','Contact person','text'],['rating','Rating','rating'],['email','Email','email'],['phone','Phone','tel'],['website','Website','url'],['renewal','Contract renewal','date'],['commRate','Default commission %','number'],['address','Address','text',null,1],['notes','Notes','textarea',null,1]],
- customers:[['area','1. Area *','gta',null,1],['service','2. Service','svc'],['vendorId','3. Assign to vendor','vendA'],['name','Customer name *','text',null,1],['phone','Phone','tel'],['address','Address','text',null,1],['bkDate','Job date (optional)','date'],['bkTime','Job time','time'],['notes','Notes','textarea',null,1]],
+ customers:[['area','1. Area *','gta',null,1],['service','2. Service','svc'],['vendorId','3. Assign to vendor','vendA'],['name','Customer name *','text',null,1],['phone','Phone','tel'],['source','Lead source','select',['',...SRC]],['address','Address','text',null,1],['bkDate','Job date (optional)','date'],['bkTime','Job time','time'],['notes','Notes','textarea',null,1]],
  appointments:[['customerId','Customer *','cust'],['area','Area','gta'],['service','Service','svc'],['vendorId','Vendor','vendA'],['status','Status','select',['Scheduled','Completed','Cancelled']],['priority','Priority','select',['Medium','High','Low']],['date','Date *','date'],['time','Time *','time'],['duration','Length','select',['30 min','1 hour','1.5 hours','2 hours','3 hours','Half day','Full day']],['location','Location','text'],['price','Job price (customer pays vendor)','number'],['commRate','Commission %','number'],['commission','Your commission ($)','number'],['notes','Notes','textarea',null,1]],
+ ads:[['date','Date *','date'],['channel','Channel *','select',CH],['campaign','Campaign','list'],['spend','Ad spend ($) *','number'],['impressions','Impressions','number'],['clicks','Clicks','number'],['leads','Leads / calls','number'],['notes','Notes','textarea',null,1]],
  payments:[['party','Who owes you *','party',null,1],['title','What it’s for','text'],['amount','Original price *','number'],['due','Due date','date'],['priority','Priority','select',['Medium','High','Low']],['method','Expected payment method','select',['','E-transfer','Cash','Credit card','Debit','Cheque','Bank transfer','Other']],['appointmentId','Linked appointment','appt',null,1],['notes','Notes','textarea',null,1]]
 };
-const label={vendors:'vendor',customers:'customer',appointments:'appointment',payments:'payment'};
+const label={vendors:'vendor',customers:'customer',appointments:'appointment',payments:'payment',ads:'spend entry'};
 const LINES={
  services:[['name','Service name'],['rate','Rate e.g. $80/hr'],['desc','Short description']],
  upsells:[['desc','Upsell e.g. extra room'],['amount','Amount','number'],['date','Date','date']],
@@ -1048,7 +1083,8 @@ const LINES={
 /* filters: [key, all-label, options, optional test] */
 const FIL={
  vendors:[['category','All categories',()=>uniq(D.vendors.map(v=>v.category))],['area','All areas',()=>GTA.filter(c=>D.vendors.some(v=>vAreas(v).includes(c))),(x,v)=>vAreas(x).includes(v)],['status','All statuses',()=>['Preferred','Active','Prospect','Inactive']]],
- customers:[['area','All areas',()=>GTA.filter(c=>D.customers.some(x=>x.area===c)).concat(uniq(D.customers.map(x=>x.area)).filter(a=>!GTA.includes(a)))]],
+ ads:[['channel','All channels',()=>uniq(D.ads.map(a=>a.channel))],['per','All dates',()=>['This month','Last month','Last 30 days','This year'],(x,v)=>perOk(x.date,v)]],
+ customers:[['source','All lead sources',()=>SRC.filter(s=>D.customers.some(c=>c.source===s))],['area','All areas',()=>GTA.filter(c=>D.customers.some(x=>x.area===c)).concat(uniq(D.customers.map(x=>x.area)).filter(a=>!GTA.includes(a)))]],
  appointments:[['when','Upcoming',()=>['Today','Next 7 days','Completed','Past','All']],['status','All statuses',()=>['Scheduled','Completed','Cancelled']]],
  payments:[['from','Customers & vendors',()=>['Customers','Vendors'],(x,v)=>String(x.party).startsWith(v==='Customers'?'c:':'v:')],['pstat','Still owed',()=>['Overdue','Unpaid','Partly paid','Paid','All'],(x,v)=>v==='All'||pStat(x)===v]]
 };
@@ -1063,6 +1099,7 @@ const SORT={
  vendors:[['Priority',(a,b)=>pr(a)-pr(b)||owed('v:'+b.id)-owed('v:'+a.id)||nm(a,b)],['Name A–Z',nm],['Most owed to you',(a,b)=>owed('v:'+b.id)-owed('v:'+a.id)||nm(a,b)],['Highest rated',(a,b)=>(b.rating||0)-(a.rating||0)||nm(a,b)],['Next appointment',(a,b)=>nextAp('vendorId',a.id)-nextAp('vendorId',b.id)||nm(a,b)],['Soonest renewal',(a,b)=>(a.renewal||'9999').localeCompare(b.renewal||'9999')]],
  customers:[['Newest',(a,b)=>(b.created||0)-(a.created||0)],['Name A–Z',nm],['Area',(a,b)=>(a.area||'~').localeCompare(b.area||'~')||nm(a,b)],['Most owed to you',(a,b)=>owed('c:'+b.id)-owed('c:'+a.id)||nm(a,b)],['Next appointment',(a,b)=>nextAp('customerId',a.id)-nextAp('customerId',b.id)||nm(a,b)]],
  appointments:[['Soonest first',(a,b)=>a.startMs-b.startMs],['Priority',(a,b)=>pr(a)-pr(b)||a.startMs-b.startMs],['Highest value',(a,b)=>apVal(b)-apVal(a)||a.startMs-b.startMs],['Latest first',(a,b)=>b.startMs-a.startMs]],
+ ads:[['Newest first',(a,b)=>(b.date||'').localeCompare(a.date||'')||(b.created||0)-(a.created||0)],['Biggest spend',(a,b)=>num(b.spend)-num(a.spend)],['Most leads',(a,b)=>num(b.leads)-num(a.leads)],['Lowest cost per lead',(a,b)=>(num(a.leads)?num(a.spend)/num(a.leads):1e12)-(num(b.leads)?num(b.spend)/num(b.leads):1e12)]],
  payments:[['Priority',(a,b)=>({Overdue:0}[pStat(a)]??1)-({Overdue:0}[pStat(b)]??1)||pr(a)-pr(b)||dueK(a).localeCompare(dueK(b))],['Highest amount owed',(a,b)=>pBal(b)-pBal(a)],['Due soonest',(a,b)=>dueK(a).localeCompare(dueK(b))||pBal(b)-pBal(a)],['Biggest total',(a,b)=>pTot(b)-pTot(a)],['Newest',(a,b)=>(b.created||0)-(a.created||0)]]
 };
 
@@ -1103,15 +1140,17 @@ function renderStats(){
   const up=D.appointments.filter(a=>a.status==='Scheduled'&&a.startMs>=Date.now());
   const open=D.payments.filter(p=>pBal(p)>0);
   const sum=a=>a.reduce((s,p)=>s+pBal(p),0);
-  $('#nV').textContent=D.vendors.length;$('#nC').textContent=D.customers.length;$('#nA').textContent=up.length;$('#nP').textContent=open.length;zb();
-  const t=today();let s;
+  $('#nV').textContent=D.vendors.length;$('#nC').textContent=D.customers.length;$('#nA').textContent=up.length;$('#nP').textContent=open.length;$('#nAd').textContent=D.ads.filter(a=>(a.date||'').startsWith(today().slice(0,7))).length||'';zb();
+  const t=today();let s=[];
   if(tab==='vendors'){const svc=D.vendors.reduce((n,v)=>n+(v.services||[]).length,0);
     s=[[D.vendors.length,'Vendors','hi'],[D.vendors.filter(v=>v.status==='Preferred').length,'Preferred'],[svc,'Services listed'],[new Set(D.vendors.flatMap(v=>vAreas(v))).size,'GTA areas covered'],[money(sum(open.filter(p=>String(p.party).startsWith('v:')))),'Vendors owe you']];}
   else if(tab==='customers'){s=[[D.customers.length,'Customers','hi'],[D.customers.filter(c=>nextAp('customerId',c.id)<Infinity).length,'With upcoming jobs'],[new Set(D.customers.map(c=>c.area).filter(Boolean)).size,'Areas'],[money(sum(open.filter(p=>String(p.party).startsWith('c:')))),'Customers owe you']];}
   else if(tab==='appointments'){const dn=D.appointments.filter(a=>a.status==='Completed'),mo=t.slice(0,7),dm=dn.filter(a=>(a.date||'').startsWith(mo));s=[[up.filter(a=>a.date===t).length,'Today','hi'],[up.filter(a=>a.startMs<=Date.now()+7*864e5).length,'Next 7 days'],[money(up.reduce((x,a)=>x+num(a.commission),0)),'Commission booked'],[money(dm.reduce((x,a)=>x+num(a.commission),0)),'Commission earned this month'],[money(dm.reduce((x,a)=>x+num(a.price),0)),'Job value this month'],[dn.length,'Completed']];}
-  else{const mo=t.slice(0,7);
+  else if(tab==='payments'){const mo=t.slice(0,7);
     const coll=D.payments.reduce((a,p)=>a+pPaid(p),0);
     s=[[money(sum(open)),'Total owed to you','hi'],[money(coll),'Total collected','hi'],[money(sum(open.filter(p=>String(p.party).startsWith('c:')))),'From customers'],[money(sum(open.filter(p=>String(p.party).startsWith('v:')))),'From vendors'],[money(sum(open.filter(p=>pStat(p)==='Overdue'))),'Overdue'],[money(D.payments.reduce((a,p)=>a+pUp(p),0)),'Upsells sold'],[money(D.payments.reduce((a,p)=>a+(p.received||[]).filter(r=>(r.date||'').startsWith(mo)).reduce((b,r)=>b+num(r.amount),0),0)),'Received this month']];}
+  else if(tab==='ads'){const mo=t.slice(0,7),M=D.ads.filter(a=>(a.date||'').startsWith(mo)),sp=M.reduce((x,a)=>x+num(a.spend),0),ld=M.reduce((x,a)=>x+num(a.leads),0),R=rvData([mo+'-01',t],'');
+    s=[[money(sp),'Ad spend this month','hi'],[ld,'Leads this month'],[ld?money(sp/ld):'–','Cost per lead'],[R.paidNew,'Customers from ads'],[R.paidNew&&sp?money(sp/R.paidNew):'–','Cost per new customer'],[sp?fx(R.roas):'–','ROAS this month'],[money(D.ads.reduce((x,a)=>x+num(a.spend),0)),'All-time ad spend']];}
   $('#stats').innerHTML=s.map(([n,l,c])=>`<div class="stat ${c||''}"><b>${esc(n)}</b><span>${l}</span></div>`).join('');
   const soon=D.appointments.filter(isSoon).sort((a,b)=>a.startMs-b.startMs);
   $('#soon').hidden=!soon.length;
@@ -1124,6 +1163,8 @@ function rowHTML(x){
   const wrap=(av,h,sub,right)=>`<div class="row${on}" tabindex="0" data-id="${esc(x.id)}">${av}<div><h3>${h}</h3><small>${sub||'&nbsp;'}</small></div><span class="rt">${right}${hp}</span></div>`;
   if(tab==='appointments'){const d=new Date(x.startMs);const st=isSoon(x)?'Soon':x.status;
     return wrap(`<div class="av dt">${esc(d.toLocaleDateString(undefined,{month:'short'}))}<b>${d.getDate()}</b></div>`,esc(cName(x.customerId)),ico(icKey(x.service,(byId('vendors',x.vendorId)||{}).category),'xs')+[fmtT(x.startMs),x.service,vName(x.vendorId)].filter(Boolean).map(esc).join(' · '),(accShort(x)||`<span class="pill ${cls(st)}">${esc(st)}</span>`));}
+  if(tab==='ads'){const d=x.date?new Date(x.date+'T00:00'):null,ld=num(x.leads),cl=num(x.clicks);
+    return wrap(`<div class="av dt">${d?esc(d.toLocaleDateString(undefined,{month:'short'}))+'<b>'+d.getDate()+'</b>':'–'}</div>`,esc(x.channel||'Ad spend')+(x.campaign?' · '+esc(x.campaign):''),[cl?cl.toLocaleString()+' clicks':'',ld?ld+' lead'+(ld===1?'':'s'):'',ld?money(num(x.spend)/ld)+' per lead':''].filter(Boolean).map(esc).join(' · ')||'No clicks or leads logged',`<span class="pill">${esc(money(num(x.spend)))}</span>`);}
   if(tab==='payments'){const st=pStat(x),b=pBal(x),P=party(x.party);
     return wrap(`<div class="av${P.type==='Vendor'?' v':''}" style="--h:${hue(pName(x.party))}">${initials(pName(x.party))}</div>`,esc(pName(x.party)),[P.type,x.title,x.due&&st!=='Paid'?'Due '+fmtD(x.due):''].filter(Boolean).map(esc).join(' · '),pRep(x).length?'<span class="pill Soon">Check payment</span>':`<span class="pill ${cls(st)}">${esc(st==='Paid'?'Paid':money(b))}</span>`);}
   const sub=tab==='vendors'?[vUnread(x)?vUnread(x)+' new message'+(vUnread(x)>1?'s':''):'',x.category||'No category',areaTxt(x),x.portalUser?'Portal on':'',(x.services||[]).length+' service'+((x.services||[]).length===1?'':'s')]:[x.area,x.phone,x.vendorId?'→ '+vName(x.vendorId):''];
@@ -1133,7 +1174,7 @@ function renderList(){
   const r=filtered();
   $('#list').innerHTML=r.length?r.map(rowHTML).join(''):`<div class="empty">${D[tab].length?(tab==='payments'&&!fv.paymentspstat?'<p>Nothing owed right now.</p><button type="button" data-showall="paymentspstat">Show paid payments</button>':tab==='appointments'&&!fv.appointmentswhen&&!($('#q')||{}).value?'<p>No upcoming appointments.</p><button type="button" data-showall="appointmentswhen">Show all appointments</button>':'<p>Nothing matches your search or filters.</p><button type="button" id="clrF">Clear filters</button>'):`<p>No ${tab} yet.</p><button type="button" class="pri" data-addnew>+ Add ${label[tab]}</button>`}</div>`;
 }
-function render(){if(tab==='insights'){renderStats();renderInsights();renderMsgBanner();return}renderStats();fillFilters();renderList();renderDetail();renderAccess()}
+function render(){if(tab==='insights'||tab==='revenue'){renderStats();(tab==='revenue'?renderRevenue:renderInsights)();renderMsgBanner();return}renderStats();fillFilters();renderList();renderDetail();renderAccess()}
 document.addEventListener('click',e=>{const sa=e.target.closest('[data-showall]');if(sa){fv[sa.dataset.showall]='All';fillFilters();renderList();fltCount();return}if(e.target.closest('[data-addnew]')){openForm();return}
   if(e.target.id==='clrF'){FIL[tab].forEach(([k])=>delete fv[tab+k]);if($('#q'))$('#q').value='';fillFilters();renderList()}});
 
@@ -1169,7 +1210,7 @@ function renderDetail(){
   }else if(tab==='customers'){
     const ow=owed('c:'+x.id);
     d.innerHTML=back+`<h2>${esc(x.name)}</h2><div class="meta">${x.area?`<span class="pill">${esc(x.area)}</span>`:''}${ow>0?`<span class="pill Owes">Owes you ${esc(money(ow))}</span>`:''}${paidBy('c:'+x.id)>0?`<span class="pill Paid">Paid you ${esc(money(paidBy('c:'+x.id)))}</span>`:''}</div>
-    ${grid([['Phone',tel(x.phone)],['Assigned vendor',x.vendorId?esc(vName(x.vendorId))+(x.service?' · '+esc(x.service):''):''],['Address',addr(x.address)]])}
+    ${grid([['Phone',tel(x.phone)],['Lead source',esc(x.source)],['Assigned vendor',x.vendorId?esc(vName(x.vendorId))+(x.service?' · '+esc(x.service):''):''],['Address',addr(x.address)]])}
     <h3>Payments</h3>${payList(D.payments.filter(p=>p.party==='c:'+x.id),'None recorded.')}
     <h3>Appointments</h3>${apptList(D.appointments.filter(a=>a.customerId===x.id),'No appointments yet.','v')}
     ${x.notes?`<div class="notes">${esc(x.notes)}</div>`:''}${acts('<button type="button" data-act="book">Book appointment</button><button type="button" data-act="pay">Add payment owed</button>')}`;
@@ -1182,6 +1223,13 @@ function renderDetail(){
     ${x.notes?`<div class="notes">${esc(x.notes)}</div>`:''}
     ${['rejected','expired'].includes(accSt(x))?`<p class="hint"><b>${esc(v?v.name:'The vendor')} ${accSt(x)==='rejected'?'declined this job':'did not reply within 10 minutes'}.</b> ${(x.tried||[]).length>1?'Already tried: '+esc((x.tried||[]).map(vName).join(', '))+'. ':''}No other vendor in ${esc(x.area||'this area')} is left to try. Tap Edit to pick a vendor, or send it again.</p>`:accSt(x)==='wait'?`<p class="hint">${esc(v?v.name:'The vendor')} has ${esc(fmtCd(accLeft(x)))} left to accept or decline.</p>`:''}
     <p class="hint">${x.status==='Scheduled'&&x.startMs>Date.now()?(x.reminded?'Reminder sent.':'You’ll get a reminder about 2 hours before.'):''}</p>${acts((['rejected','expired'].includes(accSt(x))&&v?'<button type="button" data-act="resend">Send to vendor again</button>':'')+(x.status==='Scheduled'?'<button type="button" data-act="done">✓ Mark completed</button>':'')+'<button type="button" data-act="pay">Add payment owed</button>')}`;
+  }else if(tab==='ads'){
+    const sp=num(x.spend),cl=num(x.clicks),im=num(x.impressions),ld=num(x.leads);
+    d.innerHTML=back+`<h2>${esc(x.channel||'Ad spend')}</h2><div class="meta">${x.date?`<span class="pill">${esc(fmtD(x.date))}</span>`:''}${x.campaign?`<span class="pill">${esc(x.campaign)}</span>`:''}</div>
+    <div class="fig"><div><b>${esc(money(sp))}</b><span>Spend</span></div><div><b>${cl?esc(money(sp/cl)):'–'}</b><span>Cost per click</span></div><div><b>${ld?esc(money(sp/ld)):'–'}</b><span>Cost per lead</span></div></div>
+    ${grid([['Impressions',im?esc(im.toLocaleString()):''],['Clicks',cl?esc(cl.toLocaleString()):''],['Click-through rate',im&&cl?esc((cl/im*100).toFixed(2)+'%'):''],['Leads / calls',ld?esc(String(ld)):''],['Leads per click',cl&&ld?esc((ld/cl*100).toFixed(1)+'%'):'']])}
+    <p class="hint">Revenue and ROAS for ${esc(x.channel||'this channel')} are on the Revenue tab. They come from customers whose Lead source is ${esc(x.channel||'this channel')}.</p>
+    ${x.notes?`<div class="notes">${esc(x.notes)}</div>`:''}${acts('<button type="button" data-act="rvgo">See revenue and ROAS</button>')}`;
   }else{
     const P=party(x.party),t=pTot(x),pd=pPaid(x),b=pBal(x),st=pStat(x),a=byId('appointments',x.appointmentId),r=P.rec||{};
     const pct=t>0?Math.min(100,Math.round(pd/t*100)):0;
@@ -1234,9 +1282,11 @@ function openForm(x,preset,extra){
   f.innerHTML=`<h2>${x?'Edit':'Add'} ${label[tab]}</h2><div class="fg">${F[tab].map(fieldHTML).join('')}</div>`+
    (tab==='vendors'?`<h3>Services provided</h3><div id="svcs"></div><button type="button" id="addSvc">+ Add service</button>`:'')+
    (tab==='appointments'?'<p class="hint">You’ll get a reminder about 2 hours before. Enter the job price and commission %, and your commission is worked out for you. When the job is marked completed, your commission is added to Payments as owed by the vendor. The vendor sees the job price and your commission in their portal.</p>':'')+
+   (tab==='ads'?'<p class="hint">Log spend per day, week or month, the same way your ad platform reports it. To see ROAS by channel, set each customer’s Lead source; their revenue then counts toward that channel.</p>':'')+
    (tab==='payments'?`<h3>Upsells</h3><p class="hint">Anything extra sold on top of the original price.</p><div id="ups"></div><button type="button" id="addUp">+ Add upsell</button><h3>Payments received</h3><p class="hint">Record each amount as it comes in; the balance updates itself.</p><div id="rcv"></div><button type="button" id="addRcv">+ Record a payment</button><p class="sum" id="pSum"></p>`:'')+
    `<div class="ftr"><button type="button" id="cancel">Cancel</button><button class="pri" type="submit">Save ${label[tab]}</button></div>`;
   const src=x||preset||{};
+  if(tab==='ads'&&!x)f.elements.date.value=today();
   if(tab==='appointments'&&!x){const n=new Date(Date.now()+3600e3);f.elements.date.value=ymd(n);f.elements.time.value=pad(n.getHours())+':00';f.elements.duration.value='1 hour'}
   F[tab].forEach(([k,,t])=>{if(t==='areas'){const have=vAreas(src);f.querySelectorAll(`[name="${k}_c"]`).forEach(c=>c.checked=have.includes(c.value));return}if(src[k]!=null&&src[k]!=='')f.elements[k].value=src[k]});
   f.querySelectorAll('[data-allgta]').forEach(b=>b.onclick=()=>f.querySelectorAll('.ach input').forEach(c=>c.checked=b.dataset.allgta==='1'));
@@ -1286,7 +1336,7 @@ $('#frm').addEventListener('submit',async e=>{
     x.tz=Intl.DateTimeFormat().resolvedOptions().timeZone;
     x.reminded=old&&old.startMs===x.startMs?!!old.reminded:false;
     if(!x.vendorId){x.acc='';x.offerAt=0}else if(x.status==='Scheduled'&&(!old||old.vendorId!==x.vendorId)){x.acc='pending';x.offerAt=Date.now();x.accAt=0;x.tried=uniq([...(old&&old.tried||[]),x.vendorId]);if(!x.area)x.area=(byId('customers',x.customerId)||{}).area||''}
-  }else if(tab!=='payments'&&!x.name)return;
+  }else if(tab!=='payments'&&tab!=='ads'&&!x.name)return;
   if(tab==='customers'){var bk=x.vendorId&&x.bkDate&&x.bkTime?{d:x.bkDate,t:x.bkTime}:null;delete x.bkDate;delete x.bkTime}
   try{await persist(tab,x);if(tab==='appointments')bookingNote(x,old);let m=[];
     if(x.vendorId&&(!old||old.vendorId!==x.vendorId)&&(tab==='customers'||tab==='appointments'&&x.acc==='pending'))await markTurn(x.vendorId,x.area||(byId('customers',x.customerId)||{}).area);
@@ -1312,18 +1362,18 @@ async function remove(c,id){if(useDb)await db.doc(c+'/'+id).delete();D[c]=D[c].f
 
 /* navigation */
 function go(t,id){
-  if(t==='insights'){tab='insights';sel=null;document.body.classList.remove('det');document.body.classList.add('insv');
-    document.querySelectorAll('.tab').forEach(a=>a.classList.toggle('on',a.dataset.t==='insights'));
-    $('#pgT').textContent='Admin portal';$('#pgS').innerHTML='<b class="sec">Insights</b><span class="dsc"> · Service-wise results and how jobs are shared between vendors.</span>';document.title='Insights · Wirtualy CRM';
-    $('#ins').hidden=false;renderInsights();return}
+  if(t==='insights'||t==='revenue'){const rv=t==='revenue';tab=t;sel=null;document.body.classList.remove('det');document.body.classList.add('insv');
+    document.querySelectorAll('.tab').forEach(a=>a.classList.toggle('on',a.dataset.t===t));
+    $('#pgT').textContent='Admin portal';$('#pgS').innerHTML=rv?'<b class="sec">Revenue</b><span class="dsc"> · Revenue, cash collected, ad spend and return on ads.</span>':'<b class="sec">Insights</b><span class="dsc"> · Service-wise results and how jobs are shared between vendors.</span>';document.title=(rv?'Revenue':'Insights')+' · Wirtualy CRM';
+    $('#ins').hidden=false;(rv?renderRevenue:renderInsights)();return}
   document.body.classList.remove('insv');$('#ins').hidden=true;
   if(!F[t])t='vendors';
-  if(tab==='insights')tab='';
+  if(tab==='insights'||tab==='revenue')tab='';
   if(t!==tab){tab=t;sel=null;buildTools();document.body.classList.remove('det')}
   if(id!==undefined)sel=id;
   document.querySelectorAll('.tab').forEach(a=>{a.classList.toggle('on',a.dataset.t===tab);if(a.dataset.t===tab)a.scrollIntoView({block:'nearest',inline:'nearest'})});
   $('#addBtn').textContent='+ Add '+label[tab];$('#addBtn').setAttribute('aria-label','Add '+label[tab]);
-  const PT={vendors:['Vendors','Suppliers, the areas they cover and the services they offer.'],customers:['Customers','Everyone you do work for, and what they owe.'],appointments:['Appointments','Jobs booked between your customers and vendors.'],payments:['Payments','Money owed to you by customers and vendors.']};
+  const PT={vendors:['Vendors','Suppliers, the areas they cover and the services they offer.'],customers:['Customers','Everyone you do work for, and what they owe.'],appointments:['Appointments','Jobs booked between your customers and vendors.'],payments:['Payments','Money owed to you by customers and vendors.'],ads:['Ad spend','What you spend on ads, by channel and campaign.']};
   $('#pgT').textContent='Admin portal';$('#pgS').innerHTML='<b class="sec">'+esc(PT[tab][0])+'</b><span class="dsc"> · '+esc(PT[tab][1])+'</span>';document.title=PT[tab][0]+' · Wirtualy CRM';
   render();
 }
@@ -1351,6 +1401,7 @@ $('#detail').addEventListener('click',async e=>{
   if(a==='back'){document.body.classList.remove('det');return}
   const x=byId(tab,sel);if(!x)return;
   if(a==='edit')openForm(x);
+  if(a==='rvgo'){rvS=x.channel||'';history.replaceState(null,'','#revenue');go('revenue');return}
   if(a==='resend'){try{const y={...x,acc:'pending',offerAt:Date.now(),accAt:0,updated:Date.now()};await persist('appointments',y);const c=byId('customers',y.customerId)||{};await tell(y.vendorId,'Job offer',`${fmtDT(y.startMs)} · ${y.service||'Job'} for ${c.name||'a customer'}${y.location?' at '+y.location:''} · Please accept or decline in your Jobs tab within 10 minutes.`);render();toast('Sent again · 10 minutes to reply')}catch(err){toast('Could not send')}}
   if(a==='done'){try{const y={...x,status:'Completed',updated:Date.now()};await persist('appointments',y);const m=await complete(y);render();toast(m.length?'Completed · added '+m.join(' and ')+' to Payments':'Marked completed')}catch(err){toast('Could not update')}}
   if(a==='rcv'||a==='upsell')openForm(x,null,a);
@@ -1378,7 +1429,8 @@ let user=null,downloads=null,role='admin',myId=null;
 const csvCell=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 const COLS={
  vendors:[['Name',x=>x.name],['Category',x=>x.category],['Status',x=>x.status],['Priority',x=>x.priority||'Medium'],['Service area',x=>x.area],['Contact',x=>x.contact],['Phone',x=>x.phone],['Email',x=>x.email],['Website',x=>x.website],['Address',x=>x.address],['Rating',x=>x.rating||''],['Services',x=>(x.services||[]).map(s=>s.name+(s.rate?' ('+s.rate+')':'')).join('; ')],['Owes you',x=>owed('v:'+x.id).toFixed(2)],['Paid you',x=>paidBy('v:'+x.id).toFixed(2)]],
- customers:[['Name',x=>x.name],['Phone',x=>x.phone],['Area',x=>x.area],['Assigned vendor',x=>vName(x.vendorId)],['Service',x=>x.service],['Address',x=>x.address],['Notes',x=>x.notes],['Owes you',x=>owed('c:'+x.id).toFixed(2)],['Paid you',x=>paidBy('c:'+x.id).toFixed(2)]],
+ ads:[['Date',x=>x.date],['Channel',x=>x.channel],['Campaign',x=>x.campaign],['Spend',x=>num(x.spend).toFixed(2)],['Impressions',x=>num(x.impressions)||''],['Clicks',x=>num(x.clicks)||''],['Leads',x=>num(x.leads)||''],['Cost per lead',x=>num(x.leads)?(num(x.spend)/num(x.leads)).toFixed(2):''],['Notes',x=>x.notes]],
+ customers:[['Name',x=>x.name],['Phone',x=>x.phone],['Lead source',x=>x.source],['Area',x=>x.area],['Assigned vendor',x=>vName(x.vendorId)],['Service',x=>x.service],['Address',x=>x.address],['Notes',x=>x.notes],['Owes you',x=>owed('c:'+x.id).toFixed(2)],['Paid you',x=>paidBy('c:'+x.id).toFixed(2)]],
  appointments:[['Date',x=>x.date],['Time',x=>x.time],['Customer',x=>cName(x.customerId)],['Vendor',x=>vName(x.vendorId)],['Service',x=>x.service],['Status',x=>x.status],['Priority',x=>x.priority||'Medium'],['Length',x=>x.duration],['Location',x=>x.location],['Job price',x=>num(x.price)||''],['Commission %',x=>num(x.commRate)||''],['Your commission',x=>num(x.commission)||'']],
  payments:[['From',x=>pName(x.party)],['Type',x=>party(x.party).type],['For',x=>x.title],['Original price',x=>num(x.amount).toFixed(2)],['Upsells',x=>pUp(x).toFixed(2)],['Total',x=>pTot(x).toFixed(2)],['Received',x=>pPaid(x).toFixed(2)],['Balance',x=>Math.max(0,pBal(x)).toFixed(2)],['Due',x=>x.due],['Status',x=>pStat(x)],['Priority',x=>x.priority||'Medium'],['Method',x=>x.method]]
 };
@@ -1573,7 +1625,7 @@ function startAdmin(){
   role='admin';$('#boot').hidden=true;$('#aapp').hidden=false;
   for(const c in D){try{D[c]=JSON.parse(localStorage.getItem(LS(c))||'[]')}catch(e){D[c]=[]}}
   const h0=location.hash.slice(1);tab=F[h0]?h0:'vendors';
-  buildTools();go(h0==='insights'?'insights':tab);
+  buildTools();go(h0==='insights'||h0==='revenue'?h0:tab);
   $('#sync').textContent=window.claude?'Saved in this browser only.':'Saved on this device only (standalone mode).';
   setInterval(()=>{renderStats();if(tab==='appointments')renderList()},60e3);
   setInterval(accSweep,20e3);
@@ -1585,7 +1637,7 @@ function startAdmin(){
       claude.use('downloads').then(d=>{downloads=d}).catch(()=>{});
       $('#list').innerHTML='<div class="empty">Loading…</div>';
       const timer=setTimeout(()=>{$('#sync').textContent='Still connecting to saved records…'},10000);
-      const keys=Object.keys(D);let got=0;
+      const keys=Object.keys(D).filter(k=>k!=='ads');let got=0;
       keys.forEach((c,i)=>{
         db.collection(c).onSnapshot(snap=>{
           got|=1<<i;
@@ -1597,6 +1649,7 @@ function startAdmin(){
         },err=>{clearTimeout(timer);$('#sync').textContent='Could not reach shared storage; changes stay in this browser.';render()});
       });
       useDb=true;
+      db.collection('ads').onSnapshot(snap=>{D.ads=snap.docs.map(d=>({...d.data(),id:d.id}));if(tab==='ads'&&sel&&!byId('ads',sel))sel=null;if(!$('#dlg').open)render();else renderStats()},()=>{});
       db.collection('inbox').onSnapshot(snap=>{INBOX.length=0;snap.docs.forEach(d=>{const x=d.data();INBOX.push({...x,raw:x,id:d.id})});renderReq();renderAccess();if(got===(1<<keys.length)-1)processInbox()},()=>{});
       db.collection('chats').onSnapshot(snap=>{snap.docs.forEach(d=>{CHATS[d.id]=d.data()});chatsLoaded=true;renderChat();renderMsgBanner();syncPortals()},()=>{});
       db.collection('vchat').onSnapshot(snap=>{snap.docs.forEach(d=>{const prev=(VCH[d.id]||{}).msgs||[];VCH[d.id]=d.data();const nw=(VCH[d.id].msgs||[]).length>prev.length&&prev.length;const v=linkedTo(d.id);if(nw&&v){localAlert('Message from '+v.name,((VCH[d.id].msgs||[]).slice(-1)[0]||{}).t||'');if(!(tab==='vendors'&&sel===v.id))toast('New message from '+v.name)}});renderChat();renderMsgBanner();if(tab==='vendors')renderList()},()=>{});
@@ -1722,7 +1775,7 @@ function insData(r){
   const rr=done.filter(x=>num(x.price)>0&&num(x.commission)>0),avg=rr.length?rr.reduce((s,x)=>s+num(x.commission)/num(x.price)*100,0)/rr.length:0;
   return{ap,live,done,canc,sched,val,com,booked,coll,avg,rate:ap.length?done.length/ap.length*100:0};
 }
-function dlt(c,p,isPct){if(p==null)return'';if(!p&&!c)return'<i class="dl">no change</i>';if(!p)return'<i class="dl up">new</i>';const d=isPct?c-p:(c-p)/Math.abs(p)*100;if(Math.abs(d)<0.5)return'<i class="dl">no change</i>';return`<i class="dl ${d>0?'up':'down'}">${d>0?'▲':'▼'} ${Math.abs(d).toFixed(isPct?1:0)}${isPct?' pts':'%'}</i>`}
+function dlt(c,p,isPct,inv){if(p==null)return'';if(!p&&!c)return'<i class="dl">no change</i>';if(!p)return'<i class="dl up">new</i>';const d=isPct?c-p:(c-p)/Math.abs(p)*100;if(Math.abs(d)<0.5)return'<i class="dl">no change</i>';return`<i class="dl ${(d>0)!==!!inv?'up':'down'}">${d>0?'▲':'▼'} ${Math.abs(d).toFixed(isPct?1:0)}${isPct?' pts':'%'}</i>`}
 function barRow(lbl,val,max,txt,ico,attr){const w=max>0?Math.max(2,Math.round(val/max*100)):0;return `<div class="brow"${attr||''}>${ico||''}<div class="bl"><div class="bt"><span>${lbl}</span><b>${txt}</b></div><div class="bk"><i style="width:${w}%"></i></div></div></div>`}
 function renderInsights(){
   const el=$('#ins');if(!el)return;
@@ -1787,6 +1840,146 @@ function renderInsights(){
 document.addEventListener('click',e=>{const p=e.target.closest('[data-ip]');if(p){insP=p.dataset.ip;renderInsights();return}
   const sv=e.target.closest('[data-svc]');if(sv){insS=insS===sv.dataset.svc?'':sv.dataset.svc;renderInsights();$('#ins').scrollIntoView({block:'start'});return}
   const v=e.target.closest('[data-vgo]');if(v){history.replaceState(null,'','#vendors');go('vendors',v.dataset.vgo);if(narrow())document.body.classList.add('det')}});
+
+/* ---------- Revenue board + ad KPIs (admin only) ---------- */
+const isPaid=s=>CH.includes(s);
+const pctOf=(a,b)=>b>0?a/b*100:0;
+const dv=(a,b)=>b>0?a/b:0;
+const fx=n=>(+n||0).toFixed(n>=10?1:2).replace(/\.?0+$/,'')+'x';
+const kf=n=>n>=1000?'$'+(n/1000).toFixed(n>=10000?0:1).replace(/\.0$/,'')+'k':'$'+Math.round(n);
+const rDate=p=>{const a=p.appointmentId&&byId('appointments',p.appointmentId);return (a&&a.date)||(p.created?ymd(new Date(p.created)):'')};
+const pCust=p=>{const [t,id]=String(p.party||'').split(':');if(t==='c')return id;const a=p.appointmentId&&byId('appointments',p.appointmentId);return a?a.customerId:''};
+const srcOf=cid=>{const c=cid&&byId('customers',cid);return c?(c.source||''):''};
+const cDate=c=>c.created?ymd(new Date(c.created)):'';
+function perOk(d,v){d=d||'';const n=new Date(),t=today();
+  if(v==='This month')return d.startsWith(t.slice(0,7));
+  if(v==='Last month')return d.startsWith(ymd(new Date(n.getFullYear(),n.getMonth()-1,1)).slice(0,7));
+  if(v==='Last 30 days')return d>=ymd(new Date(Date.now()-29*864e5))&&d<=t;
+  if(v==='This year')return d.startsWith(String(n.getFullYear()));
+  return true}
+let rvP='month',rvS='';
+function rvRange(p){const n=new Date(),t=ymd(n),y=n.getFullYear(),m=n.getMonth(),DAY=864e5;
+  const back=k=>{const x=new Date(y,m+k,1),last=new Date(x.getFullYear(),x.getMonth()+1,0).getDate();x.setDate(Math.min(n.getDate(),last));return ymd(x)};
+  if(p==='month')return{cur:[ymd(new Date(y,m,1)),t],prev:[ymd(new Date(y,m-1,1)),back(-1)],lab:'the same days last month'};
+  if(p==='q'){const q=m-m%3;return{cur:[ymd(new Date(y,q,1)),t],prev:[ymd(new Date(y,q-3,1)),back(-3)],lab:'the same point last quarter'}}
+  if(p==='30')return{cur:[ymd(new Date(Date.now()-29*DAY)),t],prev:[ymd(new Date(Date.now()-59*DAY)),ymd(new Date(Date.now()-30*DAY))],lab:'the previous 30 days'};
+  if(p==='year')return{cur:[y+'-01-01',t],prev:[(y-1)+'-01-01',back(-12)],lab:'the same point last year'};
+  return{cur:['0000','9999'],prev:null,lab:''}}
+function rvData(r,S){
+  const inR=d=>!!d&&d>=r[0]&&d<=r[1];
+  const okS=cid=>!S||(S==='__none'?!srcOf(cid):srcOf(cid)===S);
+  const pays=D.payments.filter(p=>okS(pCust(p))),bp=pays.filter(p=>inR(rDate(p)));
+  const billed=bp.reduce((s,p)=>s+pTot(p),0),comm=bp.filter(p=>String(p.party).startsWith('v:')).reduce((s,p)=>s+pTot(p),0),ups=bp.reduce((s,p)=>s+pUp(p),0);
+  const coll=pays.reduce((s,p)=>s+(p.received||[]).filter(x=>inR(x.date)).reduce((a,x)=>a+num(x.amount),0),0);
+  const done=D.appointments.filter(a=>a.status==='Completed'&&inR(a.date)&&okS(a.customerId)),gmv=done.reduce((s,a)=>s+num(a.price),0);
+  const ads=D.ads.filter(a=>inR(a.date)&&(!S||a.channel===S));
+  const spend=ads.reduce((s,a)=>s+num(a.spend),0),impr=ads.reduce((s,a)=>s+num(a.impressions),0),clicks=ads.reduce((s,a)=>s+num(a.clicks),0),leads=ads.reduce((s,a)=>s+num(a.leads),0);
+  const paidNew=D.customers.filter(c=>inR(cDate(c))&&okS(c.id)&&isPaid(c.source)).length;
+  const adRev=bp.filter(p=>isPaid(srcOf(pCust(p)))).reduce((s,p)=>s+pTot(p),0),payers=new Set(bp.map(pCust).filter(Boolean)).size;
+  return{bp,billed,comm,ups,coll,gmv,spend,impr,clicks,leads,paidNew,adRev,payers,
+    roas:dv(adRev,spend),roi:spend?(adRev-spend)/spend*100:0,mer:dv(billed,spend),cac:dv(spend,paidNew),cpl:dv(spend,leads),cpc:dv(spend,clicks),
+    ctr:pctOf(clicks,impr),conv:pctOf(paidNew,leads),cr:pctOf(coll,billed),arpc:dv(billed,payers),profit:billed-spend}}
+function renderRevenue(){
+  const el=$('#ins');if(!el)return;
+  const R=rvRange(rvP),C=rvData(R.cur,rvS),Pv=R.prev?rvData(R.prev,rvS):null,pv=k=>Pv?Pv[k]:null;
+  const inR=d=>!!d&&d>=R.cur[0]&&d<=R.cur[1];
+  const P=[['month','Month'],['30','30 days'],['q','Quarter'],['year','Year'],['all','All time']];
+  const PL={month:'this month','30':'in the last 30 days',q:'this quarter',year:'this year',all:'in total'}[rvP];
+  const srcs=SRC.filter(s=>s===rvS||D.customers.some(c=>c.source===s)||D.ads.some(a=>a.channel===s));
+  const sName=rvS==='__none'?'No lead source':rvS;
+  const okS=cid=>!rvS||(rvS==='__none'?!srcOf(cid):srcOf(cid)===rvS);
+  const outstanding=D.payments.filter(p=>okS(pCust(p))).reduce((s,p)=>s+Math.max(0,pBal(p)),0);
+  const chg=Pv&&Pv.billed?(C.billed-Pv.billed)/Pv.billed*100:null;
+  const ms=[];for(let i=11;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);ms.push(ymd(d).slice(0,7))}
+  const tr=ms.map(m=>{const x=rvData([m+'-01',m+'-31'],rvS);return{m,b:x.billed,c:x.coll,s:x.spend}}),mx=Math.max(0,...tr.flatMap(t=>[t.b,t.c,t.s]));
+  const hh=v=>mx&&v?Math.max(2,Math.round(v/mx*100)):0;
+  const chs=CH.map(ch=>{const a=D.ads.filter(x=>x.channel===ch&&inR(x.date)),sm=k=>a.reduce((s,x)=>s+num(x[k]),0);
+    return{ch,sp:sm('spend'),cl:sm('clicks'),ld:sm('leads'),nc:D.customers.filter(c=>c.source===ch&&inR(cDate(c))).length,rev:D.payments.filter(p=>srcOf(pCust(p))===ch&&inR(rDate(p))).reduce((s,p)=>s+pTot(p),0)}})
+    .filter(o=>(o.sp||o.nc||o.rev||o.ld)&&(!rvS||rvS===o.ch)).sort((a,b)=>b.rev-a.rev||b.sp-a.sp);
+  const T=chs.reduce((t,o)=>{['sp','cl','ld','nc','rev'].forEach(k=>t[k]+=o[k]);return t},{sp:0,cl:0,ld:0,nc:0,rev:0});
+  const bs={};D.payments.filter(p=>inR(rDate(p))).forEach(p=>{const s=srcOf(pCust(p))||'__none';bs[s]=(bs[s]||0)+pTot(p)});
+  const bsl=Object.entries(bs).sort((a,b)=>b[1]-a[1]),bsMax=Math.max(0,...bsl.map(x=>x[1])),bsTot=bsl.reduce((s,x)=>s+x[1],0);
+  const bp=C.bp,mixV=bp.filter(p=>String(p.party).startsWith('v:')).reduce((s,p)=>s+num(p.amount),0),mixC=bp.filter(p=>String(p.party).startsWith('c:')).reduce((s,p)=>s+num(p.amount),0),mixT=mixV+mixC+C.ups||1;
+  const mix=[['Vendor commission',mixV,'#00d4ff'],['Customer billing',mixC,'#3d86ff'],['Upsells',C.ups,'#a78bfa']];
+  const cg={};D.ads.filter(a=>inR(a.date)&&(!rvS||a.channel===rvS)).forEach(a=>{const k=(a.channel||'')+'|'+(a.campaign||'');const o=cg[k]||(cg[k]={ch:a.channel||'',name:a.campaign||'No campaign name',sp:0,ld:0});o.sp+=num(a.spend);o.ld+=num(a.leads)});
+  const cgl=Object.values(cg).sort((a,b)=>b.sp-a.sp).slice(0,8);
+  const tc={};bp.forEach(p=>{const c=pCust(p);if(c)tc[c]=(tc[c]||0)+pTot(p)});
+  const tcl=Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const noSrc=D.customers.filter(c=>!c.source).length;
+  const K=(v,l,d,t)=>`<div class="stat kp"${t?` title="${esc(t)}"`:''}><span>${l}</span><b>${esc(v)}</b>${d||''}</div>`;
+  const nd=h=>h.replace(/dl (up|down)/,'dl');
+  el.innerHTML=`
+  <div class="ifil">
+    <div class="seg ins-seg">${P.map(([k,l])=>`<button type="button" data-rp="${k}" class="${rvP===k?'on':''}">${l}</button>`).join('')}</div>
+    <select id="rvS" aria-label="Lead source"><option value="">All lead sources</option>${srcs.map(s=>`<option${s===rvS?' selected':''}>${esc(s)}</option>`).join('')}<option value="__none"${rvS==='__none'?' selected':''}>No lead source</option></select>
+    ${rvS?'<button type="button" id="rvClr">Clear</button>':''}
+  </div>
+  <section class="ihero">
+    <div><p class="ik">${rvS?esc(sName)+' · ':''}Revenue billed ${PL}</p><p class="ibig">${esc(money(C.billed))}</p>
+      <p class="isub">${chg!=null?`${chg>=0?'Up':'Down'} ${Math.abs(chg).toFixed(0)}% on ${R.lab}`:R.prev?'Nothing billed in the period before':'All revenue recorded'} · ${esc(money(C.coll))} collected</p></div>
+    <div class="hmini"><div><b>${esc(money(outstanding))}</b><span>still owed to you</span></div><div><b>${esc(money(C.spend))}</b><span>ad spend</span></div><div><b>${esc(money(C.profit))}</b><span>left after ad spend</span></div></div>
+  </section>
+  <h2 class="rvh">Revenue</h2>
+  <div class="ikpi">${[
+    K(money(C.billed),'Revenue billed',dlt(C.billed,pv('billed')),'Commission, customer billing and upsells dated in this period'),
+    K(money(C.coll),'Cash collected',dlt(C.coll,pv('coll')),'Payments received in this period'),
+    K(C.billed?C.cr.toFixed(0)+'%':'–','Collection rate',dlt(C.cr,pv('cr'),true),'Cash collected ÷ revenue billed'),
+    K(money(C.comm),'Vendor commission',dlt(C.comm,pv('comm')),'Billed to vendors for completed jobs'),
+    K(money(C.gmv),'Job value',dlt(C.gmv,pv('gmv')),'Total price of jobs completed in this period'),
+    K(C.payers?money(C.arpc):'–','Revenue per customer',dlt(C.arpc,pv('arpc')),'Revenue billed ÷ customers billed')
+  ].join('')}</div>
+  <div class="igrid">
+   <section class="icard wide"><div class="ch"><h2>Revenue, cash and ad spend</h2><span class="hint">Last 12 months</span></div>
+    <div class="lgd rvl"><div><span class="sw" style="background:#00d4ff"></span>Billed</div><div><span class="sw" style="background:#3d86ff"></span>Collected</div><div><span class="sw" style="background:#fbbf24"></span>Ad spend</div></div>
+    <div class="scroll"><div class="rtr">${tr.map(t=>`<div class="rtc" title="${esc(new Date(t.m+'-01T00:00').toLocaleDateString(undefined,{month:'long',year:'numeric'}))}: billed ${esc(money(t.b))}, collected ${esc(money(t.c))}, ad spend ${esc(money(t.s))}"><small>${t.b?esc(kf(t.b)):''}</small><div class="rtb"><i class="b1" style="height:${hh(t.b)}%"></i><i class="b2" style="height:${hh(t.c)}%"></i><i class="b3" style="height:${hh(t.s)}%"></i></div><span>${esc(new Date(t.m+'-01T00:00').toLocaleDateString(undefined,{month:'short'}))}</span></div>`).join('')}</div></div>
+   </section>
+   <section class="icard"><div class="ch"><h2>Revenue mix</h2><span class="hint">${esc(money(C.billed))} billed</span></div>
+    <div class="stk">${C.billed?mix.map(([l,n,c])=>n?`<i style="width:${n/mixT*100}%;background:${c}"></i>`:'').join(''):'<i style="width:100%;background:var(--soft)"></i>'}</div>
+    <div class="lgd">${mix.map(([l,n,c])=>`<div><span class="sw" style="background:${c}"></span>${l}<b>${esc(money(n))}</b><em>${C.billed?Math.round(n/mixT*100):0}%</em></div>`).join('')}</div>
+   </section>
+   <section class="icard"><div class="ch"><h2>Revenue by lead source</h2><span class="hint">Tap to filter</span></div>
+    ${bsl.length?bsl.map(([s,v])=>barRow(esc(s==='__none'?'No lead source':s),v,bsMax||1,`${esc(money(v))}<small> · ${bsTot?Math.round(v/bsTot*100):0}%</small>`,'',` data-rs="${esc(s)}" role="button" tabindex="0"${rvS===s?' aria-current="true"':''}`)).join(''):'<p class="cempty">No revenue billed in this period.</p>'}
+    ${noSrc?`<p class="hint" style="margin-top:8px">${noSrc} customer${noSrc>1?'s have':' has'} no lead source yet. Edit a customer to set it, so their revenue counts toward the right channel.</p>`:''}
+   </section>
+  </div>
+  <h2 class="rvh">Marketing &amp; ads</h2>
+  ${D.ads.length?'':`<section class="icard rvempty"><h2>No ad spend logged yet</h2><p class="hint">Add what you spend on Google, Facebook / Instagram and other channels in the Ad spend tab, and set each customer’s Lead source. ROAS, cost per lead and cost per customer then fill in here.</p><div class="acts"><button class="pri" type="button" data-goads>+ Add ad spend</button></div></section>`}
+  <div class="ikpi">${[
+    K(money(C.spend),'Ad spend',nd(dlt(C.spend,pv('spend')))),
+    K(money(C.adRev),'Revenue from ads',dlt(C.adRev,pv('adRev')),'Revenue billed from customers whose lead source is a paid channel'),
+    K(C.spend?fx(C.roas):'–','ROAS',dlt(C.roas,pv('roas')),'Revenue from ads ÷ ad spend'),
+    K(C.spend?C.roi.toFixed(0)+'%':'–','Ad ROI',dlt(C.roi,pv('roi'),true),'(Revenue from ads − ad spend) ÷ ad spend'),
+    K(C.spend?fx(C.mer):'–','Blended ROAS',dlt(C.mer,pv('mer')),'All revenue billed ÷ ad spend'),
+    K(C.paidNew&&C.spend?money(C.cac):'–','Cost per new customer',dlt(C.cac,pv('cac'),false,true),'Ad spend ÷ new customers from paid channels'),
+    K(C.leads&&C.spend?money(C.cpl):'–','Cost per lead',dlt(C.cpl,pv('cpl'),false,true),'Ad spend ÷ leads'),
+    K(C.leads,'Leads',dlt(C.leads,pv('leads'))),
+    K(C.leads?C.conv.toFixed(0)+'%':'–','Lead → customer',dlt(C.conv,pv('conv'),true),'New customers from paid channels ÷ leads'),
+    K(C.paidNew,'Customers from ads',dlt(C.paidNew,pv('paidNew'))),
+    K(C.impr?C.ctr.toFixed(2)+'%':'–','Click-through rate',dlt(C.ctr,pv('ctr'),true),'Clicks ÷ impressions'),
+    K(C.clicks&&C.spend?money(C.cpc):'–','Cost per click',dlt(C.cpc,pv('cpc'),false,true),'Ad spend ÷ clicks')
+  ].join('')}</div>
+  <div class="igrid">
+   <section class="icard wide"><div class="ch"><h2>Channel performance</h2><span class="hint">${esc(PL.charAt(0).toUpperCase()+PL.slice(1))} · tap a row to filter</span></div>
+    ${chs.length?`<div class="scroll"><table class="ltab"><thead><tr><th>Channel</th><th>Spend</th><th>Clicks</th><th>Leads</th><th>Cost / lead</th><th>New customers</th><th>Cost / customer</th><th>Revenue</th><th>ROAS</th></tr></thead><tbody>${chs.map((o,i)=>`<tr data-rch="${esc(o.ch)}"><td><span class="rk">${i+1}</span>${esc(o.ch)}</td><td>${esc(money(o.sp))}</td><td>${o.cl?o.cl.toLocaleString():'–'}</td><td>${o.ld||'–'}</td><td>${o.ld&&o.sp?esc(money(o.sp/o.ld)):'–'}</td><td>${o.nc||'–'}</td><td>${o.nc&&o.sp?esc(money(o.sp/o.nc)):'–'}</td><td><b>${esc(money(o.rev))}</b></td><td>${o.sp?`<span class="pill ${o.rev>=o.sp?'Paid':'Overdue'}">${esc(fx(o.rev/o.sp))}</span>`:'–'}</td></tr>`).join('')}${chs.length>1?`<tr class="ttl"><td>Total</td><td>${esc(money(T.sp))}</td><td>${T.cl?T.cl.toLocaleString():'–'}</td><td>${T.ld||'–'}</td><td>${T.ld&&T.sp?esc(money(T.sp/T.ld)):'–'}</td><td>${T.nc||'–'}</td><td>${T.nc&&T.sp?esc(money(T.sp/T.nc)):'–'}</td><td>${esc(money(T.rev))}</td><td>${T.sp?esc(fx(T.rev/T.sp)):'–'}</td></tr>`:''}</tbody></table></div>`:'<p class="cempty">No paid-channel activity in this period.</p>'}
+   </section>
+   <section class="icard"><div class="ch"><h2>Top campaigns</h2><span class="hint">By spend</span></div>
+    ${cgl.length?cgl.map(o=>barRow(esc(o.name)+`<small> · ${esc(o.ch)}</small>`,o.sp,cgl[0].sp||1,`${esc(money(o.sp))}<small> · ${o.ld?o.ld+' lead'+(o.ld>1?'s':'')+' · '+esc(money(o.sp/o.ld))+' each':'no leads'}</small>`)).join(''):'<p class="cempty">No campaigns in this period.</p>'}
+   </section>
+   <section class="icard"><div class="ch"><h2>Top customers</h2><span class="hint">Revenue billed</span></div>
+    ${tcl.length?tcl.map(([id,v])=>{const c=byId('customers',id)||{name:'Removed customer'};return barRow(esc(c.name)+(c.source?`<small> · ${esc(c.source)}</small>`:''),v,tcl[0][1]||1,esc(money(v)),'',` data-cgo="${esc(id)}" role="button" tabindex="0"`)}).join(''):'<p class="cempty">No revenue billed in this period.</p>'}
+   </section>
+  </div>
+  <p class="hint rvnote">How this is worked out: revenue is everything on the Payments tab (vendor commission, customer billing and upsells). Each amount is dated by its job, or by the day it was added if there is no job. Revenue from ads counts customers whose Lead source is a paid channel. Only admins can see this page and the Ad spend tab.</p>`;
+  const sc=el.querySelector('.rtr');if(sc&&sc.parentElement)sc.parentElement.scrollLeft=sc.parentElement.scrollWidth;
+  const ss=$('#rvS');if(ss)ss.onchange=()=>{rvS=ss.value;renderRevenue()};
+  const cl=$('#rvClr');if(cl)cl.onclick=()=>{rvS='';renderRevenue()};
+}
+document.addEventListener('click',e=>{if(tab!=='revenue')return;
+  const p=e.target.closest('[data-rp]');if(p){rvP=p.dataset.rp;renderRevenue();return}
+  const s=e.target.closest('[data-rs]');if(s){rvS=rvS===s.dataset.rs?'':s.dataset.rs;renderRevenue();return}
+  const ch=e.target.closest('[data-rch]');if(ch){rvS=rvS===ch.dataset.rch?'':ch.dataset.rch;renderRevenue();$('#ins').scrollIntoView({block:'start'});return}
+  const c=e.target.closest('[data-cgo]');if(c){history.replaceState(null,'','#customers');go('customers',c.dataset.cgo);if(narrow())document.body.classList.add('det');return}
+  if(e.target.closest('[data-goads]')){history.replaceState(null,'','#ads');go('ads');openForm()}});
 
 /* ---------- boot: who is looking? ---------- */
 async function bootApp(){
