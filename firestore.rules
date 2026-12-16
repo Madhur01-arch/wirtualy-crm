@@ -1,0 +1,48 @@
+// Firestore security rules for Wirtualy CRM. This is a copy for version control:
+// the live rules are published in the Firebase console (Firestore > Rules).
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() && request.auth.token.email == 'madhur.mujjral@gmail.com'
+        && request.auth.token.email_verified == true;
+      // After you turn on 2-step sign-in, add:  && request.auth.token.firebase.sign_in_second_factor == 'totp'
+    }
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid && request.auth.token.email_verified == true;
+    }
+    // A vendor the office has connected (the office writes users/{uid} when it links a login)
+    function isLinkedVendor(uid) {
+      return isSelf(uid) && exists(/databases/$(database)/documents/users/$(uid));
+    }
+    // Admin: full access to everything
+    match /{document=**} { allow read, write: if isAdmin(); }
+    // Vendor portal data (written by admin, read by that vendor)
+    match /portal/{uid} { allow read: if isSelf(uid); }
+    // Vendor login record
+    match /users/{uid} { allow read: if isSelf(uid); }
+    // Vendor -> office: link request, job accept/decline/done, payments, profile changes
+    match /inbox/{uid} {
+      allow read: if isSelf(uid);
+      allow write: if isSelf(uid)
+        && request.resource.data.keys().hasOnly(['actions','request','ev','linkedOnce','code','codeAt','codeError','verifiedAt','lastApplied','writtenAt'])
+        && (!('request' in request.resource.data) || request.resource.data.request == null
+            || request.resource.data.request.email == request.auth.token.email)
+        && (!('actions' in request.resource.data)
+            || (request.resource.data.actions is list && request.resource.data.actions.size() <= 25))
+        && (!('actions' in request.resource.data) || request.resource.data.actions.size() == 0
+            || isLinkedVendor(uid))
+        && (!('actions' in request.resource.data) || request.resource.data.actions.size() == 0
+            || (resource != null && 'actions' in resource.data && request.resource.data.actions == resource.data.actions)
+            || request.resource.data.writtenAt == request.time);
+    }
+    // Vendor chat messages
+    match /vchat/{uid} {
+      allow read: if isSelf(uid);
+      allow write: if isLinkedVendor(uid)
+        && request.resource.data.keys().hasOnly(['msgs','readAt'])
+        && request.resource.data.msgs is list && request.resource.data.msgs.size() <= 200;
+    }
+  }
+}
