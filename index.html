@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://apis.google.com https://www.google.com https://static.cloudflareinsights.com 'sha256-1M1HnhQk5UNFgH84+Dm0EQF60obC8EOfurIWO0Swuwc=' 'sha256-3XYcsWuMninxF4mvhLujgVNEXT11hBhTYFrmL7vLLqI=' 'sha256-9NUuLWbe7YX3jdUzd1UfcCTNKdXgzdFInnrtDitOTjA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://script.google.com https://script.googleusercontent.com https://www.google.com https://cloudflareinsights.com; frame-src https://wirtualy-crm.firebaseapp.com https://www.google.com https://recaptcha.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://apis.google.com https://www.google.com https://static.cloudflareinsights.com 'sha256-1M1HnhQk5UNFgH84+Dm0EQF60obC8EOfurIWO0Swuwc=' 'sha256-3XYcsWuMninxF4mvhLujgVNEXT11hBhTYFrmL7vLLqI=' 'sha256-Y28gwtMIFishTrZ17nw4u3DNqh1tLYyC/wE92u5llBA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://script.google.com https://script.googleusercontent.com https://www.google.com https://cloudflareinsights.com; frame-src https://wirtualy-crm.firebaseapp.com https://www.google.com https://recaptcha.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wirtualy CRM</title>
 <meta name="claude:search" content="Wirtualy CRM: a small CRM with an admin portal and a vendor portal for vendors, customers, appointments and payments. Admins also get a revenue board, an ad spend tab with ROAS, cost per lead, cost per customer and channel performance, a 3D map of the region showing where customers come from as glowing gold and blue lights, and automatic thank-you emails with invoices when jobs are completed. It has a light and dark mode switch and opens on a dashboard of commission earned, commission collected and growth by day, week or month, with an Excel download, live Google Sheets sync, automatic review, follow-up, overdue-reminder and statement emails, a vendor scorecard, an activity log and a recycle bin. Black high-contrast glass layout with an electric cyan accent, like a supplier database with bookings, invoices and a marketing KPI dashboard; vendors sign in to see their own jobs and chat with the office.">
@@ -46,6 +46,33 @@ a{-webkit-tap-highlight-color:transparent}
 @media(max-width:600px){.wrap{padding:0 14px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .offer{margin-top:10px;padding:12px;border:2px solid #000;border-radius:14px;background:#fafafa}.offer p{margin:0 0 8px}.offer .acts{margin:0}.offer [data-cd]{font-variant-numeric:tabular-nums}
+
+/* micro-interactions */
+.toast .tmsg{min-width:0}
+.toast.pop{animation:tpop .45s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes tpop{0%{transform:translate(-50%,18px) scale(.92)}100%{transform:translate(-50%,0) scale(1)}}
+.toast.act{overflow:hidden;padding-right:8px}
+.toast button{display:inline-flex;align-items:center;gap:6px;border-radius:99px;font-weight:700;white-space:nowrap}
+.toast .ucd{width:16px;height:16px;transform:rotate(-90deg)}.toast .ucd circle{fill:none;stroke:currentColor;stroke-width:2.4;opacity:.25}.toast .ucd .ucr{opacity:1;stroke-dasharray:50.3;transition:stroke-dashoffset .25s linear}
+.toast .ucn{font-variant-numeric:tabular-nums;opacity:.7;font-weight:600}
+.toast .tbar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:currentColor;opacity:.35;transform-origin:left;animation:tbar linear forwards}
+@keyframes tbar{to{transform:scaleX(0)}}
+.row.out,#detail.out{animation:rowOut .26s ease-in forwards;pointer-events:none}
+@keyframes rowOut{to{opacity:0;transform:translateX(-24px) scale(.97);filter:blur(2px)}}
+.row.flash{animation:rowFlash 1.4s ease-out}
+@keyframes rowFlash{0%,30%{box-shadow:inset 3px 0 0 currentColor;background:rgba(125,200,255,.16)}100%{box-shadow:inset 0 0 0 transparent}}
+button.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
+button.okb{animation:okb .5s cubic-bezier(.2,.9,.3,1.5)}
+@keyframes okb{40%{transform:scale(1.07)}}
+.bst{position:fixed;width:7px;height:7px;border-radius:50%;background:currentColor;color:#5ee0ff;pointer-events:none;z-index:60;animation:bst .65s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes bst{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+.ub{min-height:34px;padding:0 14px;border-radius:99px;white-space:nowrap;align-self:center}
+.ub.sure{background:#ff5c5c!important;color:#fff!important;border-color:transparent!important}
+.lgi.lgsub{opacity:.75;padding-left:18px}
+.lgi{animation:fade .3s both}
+input[type=checkbox]:checked{animation:okb .35s}
+.stat:active,.row:active{transform:scale(.99)}
 </style>
 <script>try{if(localStorage.getItem('vendorcrm.theme')==='light')document.documentElement.dataset.ui='light'}catch(e){}</script>
 </head>
@@ -1167,7 +1194,17 @@ const paidBy=key=>D.payments.filter(p=>p.party===key).reduce((s,p)=>s+pPaid(p),0
 const owed=key=>D.payments.filter(p=>p.party===key).reduce((s,p)=>s+Math.max(0,pBal(p)),0);
 const cls=s=>esc(String(s||'').replace(/\s/g,''));
 const narrow=()=>matchMedia('(max-width:900px)').matches;
-function toast(m,undo,lab){const t=$('#toast');t.textContent=m;t.classList.toggle('act',!!undo);if(undo){const b=document.createElement('button');b.type='button';b.textContent=lab||'Undo';b.onclick=()=>{t.classList.remove('show','act');undo()};t.appendChild(b)}t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show','act'),undo?6000:2400)}
+function toast(m,undo,lab,ms){const t=$('#toast');clearInterval(t._c);t.textContent='';const sp=document.createElement('span');sp.className='tmsg';sp.textContent=m;t.appendChild(sp);t.classList.toggle('act',!!undo);t.classList.remove('pop');void t.offsetWidth;t.classList.add('pop');
+  const dur=undo?(ms||20e3):2400;
+  if(undo){const b=document.createElement('button');b.type='button';const L=lab||'Undo',end=Date.now()+dur,lbl=()=>{const n=Math.max(0,Math.ceil((end-Date.now())/1e3));b.innerHTML=`<svg class="ucd" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><circle class="ucr" cx="10" cy="10" r="8" style="stroke-dashoffset:${(50.3*(1-(end-Date.now())/dur)).toFixed(1)}"/></svg>${esc(L)} <span class="ucn">${n}s</span>`};lbl();t._c=setInterval(lbl,250);
+    b.onclick=()=>{clearInterval(t._c);t.classList.remove('show','act');buzz(15);undo()};t.appendChild(b);
+    const bar=document.createElement('i');bar.className='tbar';bar.style.animationDuration=dur+'ms';t.appendChild(bar)}
+  t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>{clearInterval(t._c);t.classList.remove('show','act')},dur)}
+const RMo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function flashRow(id){setTimeout(()=>{const r=document.querySelector(`#list .row[data-id="${CSS.escape(id)}"]`);if(r){r.classList.remove('flash');void r.offsetWidth;r.classList.add('flash');r.scrollIntoView({block:'nearest',behavior:RMo?'auto':'smooth'})}},60)}
+function burst(el){if(RMo||!el)return;const r=el.getBoundingClientRect();for(let k=0;k<10;k++){const p=document.createElement('i');p.className='bst';const a=k/10*Math.PI*2,d=28+Math.random()*22;p.style.cssText=`left:${r.left+r.width/2}px;top:${r.top+r.height/2}px;--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px`;document.body.appendChild(p);setTimeout(()=>p.remove(),700)}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="copy"]');if(b){const t=b.textContent;b.classList.add('okb');b.textContent='Copied ✓';setTimeout(()=>{if(b.isConnected){b.textContent=t;b.classList.remove('okb')}},1600)}},true);
+const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n||10)}catch(e){}};
 async function copyText(txt){try{await navigator.clipboard.writeText(txt);return true}catch(e){try{const a=document.createElement('textarea');a.value=txt;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,txt.length);const ok=document.execCommand('copy');a.remove();return ok}catch(e2){return false}}}
 function uid(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 
@@ -1433,7 +1470,7 @@ function openForm(x,preset,extra){
   if(focus){focus.scrollIntoView({block:'center'});focus.focus()}else if(!narrow())f.querySelector('input,select').focus();
 }
 $('#frm').addEventListener('submit',async e=>{
-  e.preventDefault();const f=e.target,old=byId(tab,editId);
+  e.preventDefault();newGrp();const f=e.target,old=byId(tab,editId);
   const x=Object.assign({},old||{},{id:editId||uid(tab[0]),created:old?old.created:Date.now(),updated:Date.now()});
   F[tab].forEach(([k,,t])=>{if(t==='areas'){x.areas=[...f.querySelectorAll(`[name="${k}_c"]:checked`)].map(c=>c.value);x[k]=x.areas.join(', ');return}const v=f.elements[k].value.trim();x[k]=t==='rating'?+v:t==='number'?num(v):v});
   if(tab==='vendors')x.services=readLines('#svcs',LINES.services).filter(s=>s.name);
@@ -1451,7 +1488,7 @@ $('#frm').addEventListener('submit',async e=>{
   if(tab==='customers'){var bk=x.vendorId&&x.bkDate&&x.bkTime?{d:x.bkDate,t:x.bkTime}:null;delete x.bkDate;delete x.bkTime}
   try{await persist(tab,x);if(tab==='appointments')bookingNote(x,old);let m=[];
     if(x.vendorId&&(!old||old.vendorId!==x.vendorId)&&(tab==='customers'||tab==='appointments'&&x.acc==='pending'))await markTurn(x.vendorId,x.area||(byId('customers',x.customerId)||{}).area);
-    if(tab==='customers'&&bk){const v=byId('vendors',x.vendorId)||{},st=new Date(bk.d+'T'+bk.t).getTime();if(!isNaN(st)){const ap={id:uid('a'),customerId:x.id,vendorId:x.vendorId,service:x.service||'',status:'Scheduled',priority:'Medium',date:bk.d,time:bk.t,duration:'1 hour',location:x.address||'',area:x.area||'',notes:'',price:0,commRate:num(v.commRate)||0,commission:0,startMs:st,tz:Intl.DateTimeFormat().resolvedOptions().timeZone,reminded:false,acc:'pending',offerAt:Date.now(),tried:[x.vendorId],created:Date.now(),updated:Date.now()};await persist('appointments',ap);bookingNote(ap,null);m=['job offered to '+(v.name||'vendor')]}}if(tab==='appointments'&&x.status==='Completed'&&(!old||old.status!=='Completed'))m=await complete(x);sel=x.id;$('#dlg').close();toast(!m.length&&tab==='customers'&&x.auto&&x.vendorId&&!old?'Customer added · assigned to '+vName(x.vendorId):m.length?(tab==='customers'?'Customer added · '+m[0]:'Completed · added '+m.join(' and ')):old?'Saved':'Added');render();if(narrow())document.body.classList.add('det')}catch(err){toast('Could not save. Check your access and try again.')}
+    if(tab==='customers'&&bk){const v=byId('vendors',x.vendorId)||{},st=new Date(bk.d+'T'+bk.t).getTime();if(!isNaN(st)){const ap={id:uid('a'),customerId:x.id,vendorId:x.vendorId,service:x.service||'',status:'Scheduled',priority:'Medium',date:bk.d,time:bk.t,duration:'1 hour',location:x.address||'',area:x.area||'',notes:'',price:0,commRate:num(v.commRate)||0,commission:0,startMs:st,tz:Intl.DateTimeFormat().resolvedOptions().timeZone,reminded:false,acc:'pending',offerAt:Date.now(),tried:[x.vendorId],created:Date.now(),updated:Date.now()};await persist('appointments',ap);bookingNote(ap,null);m=['job offered to '+(v.name||'vendor')]}}if(tab==='appointments'&&x.status==='Completed'&&(!old||old.status!=='Completed'))m=await complete(x);sel=x.id;$('#dlg').close();flashRow(x.id);buzz(10);undoToast(!m.length&&tab==='customers'&&x.auto&&x.vendorId&&!old?'Customer added · assigned to '+vName(x.vendorId):m.length?(tab==='customers'?'Customer added · '+m[0]:'Completed · added '+m.join(' and ')):old?'Saved':'Added');render();if(narrow())document.body.classList.add('det')}catch(err){toast('Could not save. Check your access and try again.')}
 });
 
 /* completing a job adds what's owed to Payments */
@@ -1468,10 +1505,11 @@ async function complete(a){
 const LS=c=>'vendorcrm.'+c;
 function saveLocal(c){try{localStorage.setItem(LS(c),JSON.stringify(D[c]))}catch(e){}}
 async function persist(c,x){
+  const pv=D[c].find(y=>y.id===x.id),pvs=pv?snap(pv):null;
   if(useDb){await db.doc(c+'/'+x.id).set(x)}
-  const i=D[c].findIndex(y=>y.id===x.id);logAct(i<0?'Added':'Changed',c,x);trashClean(c,x);i<0?D[c].push(x):D[c][i]=x;if(!useDb)saveLocal(c);shQueue();
+  const i=D[c].findIndex(y=>y.id===x.id);logAct(pvs?'Changed':'Added',c,x,pvs);trashClean(c,x);i<0?D[c].push(x):D[c][i]=x;if(!useDb)saveLocal(c);shQueue();
 }
-async function remove(c,id){const x=byId(c,id);if(x){try{await toTrash(c,x)}catch(e){}logAct('Deleted',c,x)}if(useDb)await db.doc(c+'/'+id).delete();D[c]=D[c].filter(y=>y.id!==id);if(!useDb)saveLocal(c)}
+async function remove(c,id){const x=byId(c,id);if(x){try{await toTrash(c,x)}catch(e){}logAct('Deleted',c,x,x)}if(useDb)await db.doc(c+'/'+id).delete();D[c]=D[c].filter(y=>y.id!==id);if(!useDb)saveLocal(c)}
 
 /* navigation */
 function go(t,id){
@@ -1528,7 +1566,7 @@ $('#detail').addEventListener('click',async e=>{
   if(a==='edit')openForm(x);
   if(a==='rvgo'){rvS=x.channel||'';history.replaceState(null,'','#revenue');go('revenue');return}
   if(a==='resend'){try{const y={...x,acc:'pending',offerAt:Date.now(),accAt:0,updated:Date.now()};await persist('appointments',y);const c=byId('customers',y.customerId)||{};await tell(y.vendorId,'Job offer',`${fmtDT(y.startMs)} · ${y.service||'Job'} for ${String(c.name||'a customer').split(' ')[0]}${y.area?' in '+y.area:''} · Please accept or decline in your Jobs tab within 10 minutes.`);render();toast('Sent again · 10 minutes to reply')}catch(err){toast('Could not send')}}
-  if(a==='done'){try{const y={...x,status:'Completed',updated:Date.now()};await persist('appointments',y);const m=await complete(y);render();toast(m.length?'Completed · added '+m.join(' and ')+' to Payments':'Marked completed')}catch(err){toast('Could not update')}}
+  if(a==='done'){newGrp();try{const y={...x,status:'Completed',updated:Date.now()};await persist('appointments',y);const m=await complete(y);render();buzz(12);undoToast(m.length?'Completed · added '+m.join(' and ')+' to Payments':'Marked completed')}catch(err){toast('Could not update')}}
   if(a==='rcv'||a==='upsell')openForm(x,null,a);
   if(a==='book'){const p=tab==='customers'?{customerId:x.id,location:x.address}:{vendorId:x.id};history.replaceState(null,'','#appointments');go('appointments',null);openForm(null,p)}
   if(a==='pay'){const p=tab==='customers'?{party:'c:'+x.id}:tab==='vendors'?{party:'v:'+x.id}:{party:'c:'+x.customerId,appointmentId:x.id,title:x.service};history.replaceState(null,'','#payments');go('payments',null);openForm(null,p)}
@@ -1543,9 +1581,10 @@ $('#detail').addEventListener('click',async e=>{
     if(confirmDel!==x.id){
       const na=tab==='customers'?D.appointments.filter(a=>a.customerId===x.id).length:tab==='vendors'?D.appointments.filter(a=>a.vendorId===x.id).length:0;
       const np=tab==='customers'||tab==='vendors'?D.payments.filter(p=>p.party===(tab==='vendors'?'v:':'c:')+x.id).length:0;
-      confirmDel=x.id;b.textContent=na+np?`Tap again (linked to ${na} appt, ${np} payments)`:'Tap again to delete';setTimeout(()=>{confirmDel=null;b.textContent='Delete'},4000);return}
+      confirmDel=x.id;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');buzz(8);b.textContent=na+np?`Tap again (linked to ${na} appt, ${np} payments)`:'Tap again to delete';setTimeout(()=>{confirmDel=null;b.textContent='Delete'},4000);return}
     confirmDel=null;const c=tab,copy={...x};
-    try{await remove(c,x.id);sel=null;render();toast('Deleted',async()=>{try{await persist(c,copy);sel=copy.id;render();toast('Restored')}catch(e){toast('Could not restore')}})}catch(err){toast('Could not delete')}
+    const g=newGrp(),gone=()=>document.querySelectorAll(`#list .row[data-id="${CSS.escape(x.id)}"],#detail`).forEach(el=>el.classList.add('out'));gone();buzz(20);await new Promise(r=>setTimeout(r,RMo?0:260));
+    try{await remove(c,x.id);sel=null;render();toast('Deleted '+(LCN[c]||'item').toLowerCase().replace(/s$/,''),async()=>{try{await undoGroup(g);sel=copy.id;render();flashRow(copy.id)}catch(e){toast('Could not restore')}},'Undo',20e3)}catch(err){document.querySelectorAll('.out').forEach(el=>el.classList.remove('out'));toast('Could not delete')}
   }
 });
 
@@ -1641,7 +1680,8 @@ function bindChatInput(id,send){
 }
 const vThread=v=>[...((CHATS[v.id]||{}).msgs||[]).map(m=>({...m,from:m.from||'a'})),...(v.portalUser?((VCH[v.portalUser]||{}).msgs||[]).map(m=>({t:String(m.t||'').slice(0,2000),at:Math.min(+m.at||0,Date.now()),from:'v'})):[])].sort((a,b)=>a.at-b.at);
 const vUnread=v=>v.portalUser?((VCH[v.portalUser]||{}).msgs||[]).filter(m=>m.at>((CHATS[v.id]||{}).readAt||0)).length:0;
-async function addAdminMsg(vid,m){if(!chatsLoaded)throw new Error('loading');const c=CHATS[vid]||{msgs:[]};const d={...c,msgs:[...(c.msgs||[]),{...m,at:Date.now()}].slice(-200),readAt:Date.now()};CHATS[vid]=d;await db.doc('chats/'+vid).set(d);syncPortals(true)}
+async function addAdminMsg(vid,m){if(!chatsLoaded)throw new Error('loading');const c=CHATS[vid]||{msgs:[]},at=Date.now();const d={...c,msgs:[...(c.msgs||[]),{...m,at}].slice(-200),readAt:Date.now()};CHATS[vid]=d;await db.doc('chats/'+vid).set(d);syncPortals(true);
+  if(m.from==='a'&&!m.kind)toast('Message sent',async()=>{try{const c2=CHATS[vid]||{msgs:[]};CHATS[vid]={...c2,msgs:(c2.msgs||[]).filter(x=>x.at!==at)};await db.doc('chats/'+vid).set(CHATS[vid]);syncPortals(true);renderChat();toast('Message unsent')}catch(e){toast('Could not unsend')}},'Unsend',20e3)}
 /* ---------- notify a vendor on their phone (text / WhatsApp) + device alerts ---------- */
 const phDigits=p=>String(p||'').replace(/\D/g,'');
 const intlNum=p=>{const d=phDigits(p);return d.length===10?'1'+d:d};
@@ -1726,7 +1766,8 @@ async function processInbox(){
       const lv=linkedTo(i.id);if(lv&&i.ev&&!lv.emailVerified){await persist('vendors',{...lv,emailVerified:Date.now(),updated:Date.now()})}
     }
     const v=linkedTo(i.id);if(!v||!(i.actions||[]).length)continue;const done=[];
-    for(const a of i.actions){
+    for(const a of i.actions){newGrp();ACTOR=v.name+' (vendor)';
+      if(a.type==='undoReq'&&!URSEEN.has(v.id+':'+a.at)){URSEEN.add(v.id+':'+a.at);const t=v.name+' asks you to undo: '+String(a.what||'their last action').slice(0,140);logNote('Request',t+' – find it below and tap Undo',v.name+' (vendor)');done.push(t);localAlert('Undo request',t)}
       if(a.type==='complete'){const ap=byId('appointments',a.apptId);
         if(ap&&ap.vendorId===v.id&&ap.status==='Scheduled'){const y={...ap,status:'Completed',completedBy:'vendor',updated:Date.now()};await persist('appointments',y);await complete(y);done.push(v.name+' marked '+(ap.service||'a job')+' done')}}
       if(a.type==='accept'||a.type==='reject'){const ap=byId('appointments',a.apptId);
@@ -1740,7 +1781,7 @@ async function processInbox(){
         c.updated=Date.now();await persist('vendors',c);Object.assign(v,c);done.push(v.name+' updated their profile')}
     }
     await db.doc('inbox/'+i.id).set({...i.raw,actions:[],lastApplied:Date.now()});
-    if(done.length)toast(done.join(' · '));
+    ACTOR=null;if(done.length)toast(done.join(' · '));
   }}catch(e){}
   inboxBusy=false;render();
 }
@@ -1792,12 +1833,25 @@ function startAdmin(){
 let VP=null,VI={},VC={},vcLoaded=false,lastChatN=-1,vtab='jobs',vseg='up';
 const vUnreadV=()=>((VP&&VP.chat)||[]).filter(m=>m.at>(VC.readAt||0)).length;
 const vThreadV=()=>[...((VP&&VP.chat)||[]).map(m=>({...m,from:m.from||'a'})),...(VC.msgs||[]).map(m=>({...m,from:'v'}))].sort((a,b)=>a.at-b.at);
-async function vSendMsg(t){if(!vcLoaded)throw new Error('loading');const d={...VC,msgs:[...(VC.msgs||[]),{t,at:Date.now()}].slice(-200),readAt:Date.now()};VC=d;await db.doc('vchat/'+myId).set(d);renderVChat()}
+async function vSendMsg(t){if(!vcLoaded)throw new Error('loading');const at=Date.now(),d={...VC,msgs:[...(VC.msgs||[]),{t,at}].slice(-200),readAt:Date.now()};VC=d;await db.doc('vchat/'+myId).set(d);renderVChat();
+  toast('Message sent',async()=>{try{VC={...VC,msgs:(VC.msgs||[]).filter(m=>m.at!==at)};await db.doc('vchat/'+myId).set(VC);renderVChat();toast('Message unsent')}catch(e){toast('Could not unsend')}},'Unsend',20e3)}
 function renderVChat(){const th=$('#mcT');if(!th)return;th.innerHTML=threadHTML(vThreadV(),'v','No messages yet. New bookings from the office appear here automatically.',VP&&VP.chatReadAt);th.scrollTop=th.scrollHeight;
   if(vcLoaded&&vUnreadV()){VC={...VC,readAt:Date.now()};db.doc('vchat/'+myId).set(VC).catch(()=>{})}}
 function vgo(t){vtab=['jobs','owed','chat','profile'].includes(t)?t:'jobs';document.querySelectorAll('#vnav .tab').forEach(a=>a.classList.toggle('on',a.dataset.v===vtab));vrender()}
-const pending=id=>(VI.actions||[]).some(a=>a.type==='complete'&&a.apptId===id);
-const accSent=id=>((VI.actions||[]).find(a=>(a.type==='accept'||a.type==='reject')&&a.apptId===id)||{}).type;
+let VQ=[];const VQK=()=>'wirtualy.vq.'+myId,VLK=()=>'wirtualy.vlog.'+myId;
+const vActs=()=>[...(VI.actions||[]),...VQ];
+const vqSave=()=>{try{localStorage.setItem(VQK(),JSON.stringify(VQ))}catch(e){}};
+const vlogRead=()=>{try{return JSON.parse(localStorage.getItem(VLK())||'[]')}catch(e){return[]}};
+const vlogSet=(qid,st,label)=>{try{const L=vlogRead();const i=L.findIndex(x=>x.qid===qid);if(i<0)L.unshift({qid,label,at:Date.now(),st});else{L[i].st=st;L[i].upd=Date.now()}localStorage.setItem(VLK(),JSON.stringify(L.slice(0,100)))}catch(e){}};
+function vQueue(act,label,ms){const q={...act,qid:uid('q'),label,sendAt:Date.now()+ms};VQ.push(q);vqSave();vlogSet(q.qid,'waiting',label);vrender();buzz(12);
+  toast(label,()=>{VQ=VQ.filter(x=>x.qid!==q.qid);vqSave();vlogSet(q.qid,'undone');vrender();toast('Undone – nothing was sent')},'Undo',ms)}
+let vqBusy=false;
+async function vqFlush(all){if(vqBusy||!myId||!VQ.length)return;vqBusy=true;try{const now=Date.now();
+  for(const q of VQ.filter(x=>all||x.sendAt<=now)){const {qid,label,sendAt,...a}=q;try{await vSend(a);VQ=VQ.filter(x=>x.qid!==qid);vqSave();vlogSet(qid,'sent')}catch(e){}}}finally{vqBusy=false}if(VP)vrender()}
+setInterval(()=>{if(role==='vendor')vqFlush()},1000);
+addEventListener('pagehide',()=>{if(role==='vendor')vqFlush(true)});document.addEventListener('visibilitychange',()=>{if(document.hidden&&role==='vendor')vqFlush(true)});
+const pending=id=>vActs().some(a=>a.type==='complete'&&a.apptId===id);
+const accSent=id=>(vActs().find(a=>(a.type==='accept'||a.type==='reject')&&a.apptId===id)||{}).type;
 async function vSend(act){const ref=db.doc('inbox/'+myId);let d={};try{const s=await ref.get();if(s.exists)d={...s.data()}}catch(e){}d.actions=[...(d.actions||[]),{...act,at:Date.now()}].slice(-25);if(FBM)d.writtenAt=firebase.firestore.FieldValue.serverTimestamp();await ref.set(d)}
 function vrender(){
   const b=$('#vbody'),st=$('#vstats');
@@ -1830,7 +1884,7 @@ function vrender(){
     bindChatInput('mc',vSendMsg);renderVChat();
     const ab=alertBtnHTML();if(ab)$('#mcF').insertAdjacentHTML('afterend',ab);
   }else if(vtab==='owed'){
-    const sent=id=>(VI.actions||[]).filter(a=>a.type==='paid'&&a.paymentId===id).reduce((s,a)=>s+num(a.amount),0);
+    const sent=id=>vActs().filter(a=>a.type==='paid'&&a.paymentId===id).reduce((s,a)=>s+num(a.amount),0);
     b.innerHTML='<div class="vcards">'+(py.length?py.slice().sort((a,b)=>b.balance-a.balance||(a.due||'9').localeCompare(b.due||'9')).map(p=>{const wait=(p.pending||0)+sent(p.id);
       return `<div class="job"><div class="when"><b>${esc(p.title||'Payment')}</b><span class="pill ${wait?'Soon':cls(p.status)}">${wait?'Waiting for office':esc(p.status==='Paid'?'Paid':money(p.balance)+' owed')}</span></div><p>Total ${esc(money(p.total))} · Paid ${esc(money(p.paid))}${p.due?' · Due '+esc(fmtD(p.due)):''}</p>
       ${wait?`<p class="okline">You reported paying ${esc(money(wait))}. The office will confirm it soon.</p>`:p.lastRep==='rejected'?'<p class="errline">The office hasn’t received your last payment. Please check and report it again.</p>':''}
@@ -1841,18 +1895,25 @@ function vrender(){
     (v.services&&v.services.length?v.services:[{}]).forEach(s=>lineRow('#svcs',LINES.services,s));
     $('#addSvc').onclick=()=>lineRow('#svcs',LINES.services).querySelector('input').focus();
     $('#pfF').onsubmit=async e=>{e.preventDefault();const f=e.target,data={};fl.forEach(([k])=>data[k]=f.elements[k].value.trim());data.services=readLines('#svcs',LINES.services).filter(s=>s.name);
-      try{await vSend({type:'profile',data});toast('Changes sent')}catch(err){toast('Could not send changes')}};
+      vQueue({type:'profile',data},'Profile changes',20e3);f.querySelector('[type=submit]').classList.add('okb')};
+    vActivity();
   }
 }
 $('#vbody').addEventListener('click',async e=>{
   const sg=e.target.closest('[data-seg]');if(sg){vseg=sg.dataset.seg;vrender();return}
   const vp=e.target.closest('[data-vpay]');if(vp){const f=$(`[data-pf="${CSS.escape(vp.dataset.vpay)}"]`);vp.parentElement.hidden=true;f.hidden=false;f.querySelector('input').focus();
     f.onsubmit=async ev=>{ev.preventDefault();const bt=f.querySelector('[type=submit]');bt.disabled=true;
-      try{await vSend({type:'paid',paymentId:vp.dataset.vpay,rid:uid('r'),amount:num(f.elements.a.value),method:f.elements.m.value,ref:f.elements.r.value.trim()});toast('Sent – the office will confirm your payment')}catch(err){bt.disabled=false;toast('Could not send')}};return}
+      const amt=num(f.elements.a.value);vQueue({type:'paid',paymentId:vp.dataset.vpay,rid:uid('r'),amount:amt,method:f.elements.m.value,ref:f.elements.r.value.trim()},'Payment of '+money(amt)+' reported',20e3)};return}
   if(e.target.closest('[data-pcancel]')){vrender();return}
-  const ac=e.target.closest('[data-vacc]');if(ac){ac.parentNode.querySelectorAll('button').forEach(b=>b.disabled=true);try{await vSend({type:ac.dataset.vacc,apptId:ac.dataset.id});toast(ac.dataset.vacc==='accept'?'Job accepted – thanks!':'Job declined');vrender()}catch(err){ac.parentNode.querySelectorAll('button').forEach(b=>b.disabled=false);toast('Could not send')}return}
-  const d=e.target.closest('[data-vdone]');if(d){d.disabled=true;try{await vSend({type:'complete',apptId:d.dataset.vdone});toast('Marked done – thanks!')}catch(err){d.disabled=false;toast('Could not send')}}
+  const ac=e.target.closest('[data-vacc]');if(ac){const ap=((VP&&VP.appointments)||[]).find(x=>x.id===ac.dataset.id)||{},left=(ap.offerAt||0)+OFFER-Date.now()-15e3,ok=ac.dataset.vacc==='accept';
+    if(ok)burst(ac);vQueue({type:ac.dataset.vacc,apptId:ac.dataset.id},(ok?'Job accepted':'Job declined')+(ap.service?' · '+ap.service:''),Math.max(3e3,Math.min(20e3,left)));return}
+  const d=e.target.closest('[data-vdone]');if(d){const ap=((VP&&VP.appointments)||[]).find(x=>x.id===d.dataset.vdone)||{};burst(d);vQueue({type:'complete',apptId:d.dataset.vdone},'Job marked done'+(ap.service?' · '+ap.service:''),20e3);return}
+  const ur=e.target.closest('[data-vundo]');if(ur){if(ur.dataset.sure!=='1'){ur.dataset.sure='1';ur.textContent='Tap to confirm';ur.classList.add('sure');return}ur.disabled=true;
+    try{await vSend({type:'undoReq',what:ur.dataset.what});vlogSet(ur.dataset.vundo,'asked');toast('Sent – the office will undo it');vActivity()}catch(err){ur.disabled=false;toast('Could not send')}return}
 });
+function vActivity(){const b=$('#vbody');if(!b||vtab!=='profile')return;let box=$('#vAct');if(!box){box=document.createElement('div');box.id='vAct';box.className='vbox';box.style.maxWidth='760px';box.style.marginTop='14px';b.appendChild(box)}
+  const L=vlogRead().slice(0,30),ST={waiting:['Soon','Sending…'],sent:['Paid','Sent'],undone:['','Undone'],asked:['Soon','Undo asked']};
+  box.innerHTML=`<h2>My activity</h2><p>Everything you sent from this phone. You have 20 seconds to undo before it reaches the office. After that, tap <b>Ask to undo</b> and the office will put it back.</p><div class="lgl">${L.length?L.map(x=>{const s=ST[x.st]||['',x.st];return `<div class="lgi"><span class="pill ${s[0]}">${esc(s[1])}</span><div><b>${esc(x.label||'Action')}</b><small>${esc(fmtMsgT(x.at))}</small></div>${x.st==='sent'&&Date.now()-x.at<7*864e5?`<button type="button" class="ub" data-vundo="${esc(x.qid)}" data-what="${esc(x.label)}">Ask to undo</button>`:''}</div>`}).join(''):'<p class="cempty">Nothing yet.</p>'}</div>`}
 async function startVendor(){
   role='vendor';$('#boot').hidden=true;$('#vapp').hidden=false;
   addEventListener('hashchange',()=>vgo(location.hash.slice(1)));
@@ -2207,15 +2268,41 @@ setTimeout(()=>{try{if(FBM&&fbAuth&&fbAuth.currentUser)WHO=fbAuth.currentUser.em
 let LG=[],lgT=null;
 const LCN={vendors:'Vendor',customers:'Customer',appointments:'Appointment',payments:'Payment',ads:'Ad spend',emails:'Email'};
 function lgLabel(c,x){return c==='appointments'?[cName(x.customerId),x.service,x.status].filter(Boolean).join(' · '):c==='payments'?[pName(x.party),x.title,money(pTot(x))].filter(Boolean).join(' · '):c==='emails'?[emKind(x),x.status,x.to].filter(Boolean).join(' · '):c==='ads'?[x.channel,x.date,money(num(x.spend))].filter(Boolean).join(' · '):x.name||x.id}
-function logAct(act,c,x){if(role!=='admin'||!x||!LCN[c]||c==='emails')return;LG.push({at:Date.now(),who:WHO,act,c,id:x.id,label:String(lgLabel(c,x)).slice(0,160)});clearTimeout(lgT);lgT=setTimeout(lgFlush,4000)}
+let GRP=null,GRPt=0,ACTOR=null,UREF=null;const URSEEN=new Set();const MEM=[];
+const newGrp=()=>{GRP=uid('g');GRPt=Date.now();return GRP};
+const curGrp=()=>{if(!GRP||Date.now()-GRPt>6000)newGrp();GRPt=Date.now();return GRP};
+const snap=x=>x?JSON.parse(JSON.stringify(x)):null;
+function logAct(act,c,x,before){if(role!=='admin'||!x||!LCN[c]||c==='emails')return;
+  if(act==='Changed'&&before&&JSON.stringify({...before,updated:0})===JSON.stringify({...x,updated:0}))return;
+  const e={u:uid('u'),g:curGrp(),at:Date.now(),who:ACTOR||WHO,act,c,id:x.id,label:String(lgLabel(c,x)).slice(0,160)};if(UREF)e.ref=UREF;
+  LG.push(e);MEM.push({...e,b:snap(before),a:act==='Deleted'?null:snap(x)});if(MEM.length>300)MEM.splice(0,MEM.length-300);clearTimeout(lgT);lgT=setTimeout(lgFlush,3000)}
+function logNote(act,label,who){if(role!=='admin')return;const e={u:uid('u'),g:newGrp(),at:Date.now(),who:who||WHO,act,c:'',id:'',label:String(label).slice(0,200)};LG.push(e);clearTimeout(lgT);lgT=setTimeout(lgFlush,3000);return e}
+async function undoSnaps(e){const m=MEM.find(x=>x.u===e.u);if(m)return m;try{if(useDb){const s=await db.doc('undo/'+e.u).get();if(s.exists)return{...e,...s.data()}}else{const v=localStorage.getItem('vendorcrm.undo.'+e.u);if(v)return{...e,...JSON.parse(v)}}}catch(x){}return null}
+async function undoGroup(g,items){const L=(items||MEM.filter(x=>x.g===g)).filter(x=>x.c).sort((a,b)=>b.at-a.at);if(!L.length){toast('Nothing to undo');return false}
+  const first=L[L.length-1];newGrp();UREF=g;let n=0;
+  try{for(const e0 of L){const e=await undoSnaps(e0);if(!e)continue;
+      if(e.act==='Added'){if(byId(e.c,e.id)){await remove(e.c,e.id);n++}}
+      else if(e.b){await persist(e.c,{...e.b,updated:Date.now()});trashClean(e.c,e.b);n++}}
+    const lbl=(LCN[first.c]||first.c)+': '+first.label;
+    LG.push({u:uid('u'),g:GRP,at:Date.now(),who:WHO,act:'Undone',c:'',id:'',ref:g,label:lbl});clearTimeout(lgT);lgT=setTimeout(lgFlush,1500);
+    const done=GRP;UREF=null;render();if(sel&&!byId(tab,sel))sel=null;
+    toast(n?'Undone':'Already undone',n?()=>undoGroup(done):null,'Redo');return true}
+  catch(err){UREF=null;toast('Could not undo');return false}}
+const undoToast=(msg,g)=>{const G=g||GRP;if(!G||!MEM.some(x=>x.g===G&&x.c)){toast(msg);return}toast(msg,()=>undoGroup(G),'Undo',20e3)};
 async function lgFlush(){if(!LG.length)return;const items=LG.splice(0),day=today();
+  for(const it of items){const m=MEM.find(x=>x.u===it.u);if(!m||(!m.b&&!m.a))continue;const d={b:m.b,a:m.a,c:m.c,id:m.id,at:m.at};
+    try{if(useDb)await db.doc('undo/'+it.u).set(d);else{localStorage.setItem('vendorcrm.undo.'+it.u,JSON.stringify(d));const K=JSON.parse(localStorage.getItem('vendorcrm.undoK')||'[]');K.push(it.u);while(K.length>300)localStorage.removeItem('vendorcrm.undo.'+K.shift());localStorage.setItem('vendorcrm.undoK',JSON.stringify(K))}}catch(e){}}
   try{if(useDb){const r=db.doc('log/'+day),s=await r.get(),cur=s.exists?(s.data().items||[]):[];await r.set({items:[...cur,...items].slice(-1000)})}else{const k='vendorcrm.log.'+day,cur=JSON.parse(localStorage.getItem(k)||'[]');localStorage.setItem(k,JSON.stringify([...cur,...items].slice(-1000)))}}catch(e){}}
 async function lgRead(days){const out=[];for(let i=0;i<days;i++){const d=new Date();d.setDate(d.getDate()-i);const k=ymd(d);
   try{if(useDb){const s=await db.doc('log/'+k).get();if(s.exists)out.push(...(s.data().items||[]))}else out.push(...JSON.parse(localStorage.getItem('vendorcrm.log.'+k)||'[]'))}catch(e){}}
   return[...out,...LG].sort((a,b)=>b.at-a.at)}
-async function logDialog(){const f=$('#frm');editId=null;f.innerHTML=`<h2>Activity log</h2><p class="hint">Who added, changed or deleted what in the last 14 days. Vendor actions show under the admin whose CRM applied them.</p><input id="lgQ" type="search" placeholder="Search name, action or person" aria-label="Search activity"><div id="lgL" class="lgl"><p class="cempty">Loading…</p></div><div class="ftr"><button type="button" class="pri" id="lgC">Close</button></div>`;
+async function logDialog(){const f=$('#frm');editId=null;f.innerHTML=`<h2>Activity log</h2><p class="hint">Every add, change and delete from the last 14 days, by you and by vendors. Tap Undo to put things back the way they were (anything done together is undone together).</p><input id="lgQ" type="search" placeholder="Search name, action or person" aria-label="Search activity"><div id="lgL" class="lgl"><p class="cempty">Loading…</p></div><div class="ftr"><button type="button" class="pri" id="lgC">Close</button></div>`;
   $('#lgC').onclick=()=>$('#dlg').close();$('#dlg').showModal();const L=await lgRead(14),draw=()=>{const q=($('#lgQ').value||'').toLowerCase(),R=L.filter(x=>!q||[x.who,x.act,LCN[x.c],x.label].join(' ').toLowerCase().includes(q)).slice(0,400);
-    $('#lgL').innerHTML=R.length?R.map(x=>`<div class="lgi"><span class="pill ${x.act==='Deleted'?'Overdue':x.act==='Added'?'Paid':''}">${esc(x.act)}</span><div><b>${esc(LCN[x.c]||x.c)}: ${esc(x.label)}</b><small>${esc(x.who||'Admin')} · ${esc(fmtMsgT(x.at))}</small></div></div>`).join(''):'<p class="cempty">Nothing recorded yet.</p>'};
+    const undone=new Set(L.filter(x=>x.act==='Undone').map(x=>x.ref)),seen=new Set();
+    $('#lgL').innerHTML=R.length?R.map(x=>{const first=x.g&&!seen.has(x.g);if(x.g)seen.add(x.g);const can=first&&L.some(y=>y.g===x.g&&y.c)&&Date.now()-x.at<14*864e5;
+      return `<div class="lgi${x.g&&!first?' lgsub':''}"><span class="pill ${x.act==='Deleted'||x.act==='Undone'?'Overdue':x.act==='Added'?'Paid':x.act==='Request'?'Soon':''}">${esc(x.act)}</span><div><b>${x.c?esc(LCN[x.c]||x.c)+': ':''}${esc(x.label)}</b><small>${esc(x.who||'Admin')} · ${esc(fmtMsgT(x.at))}${x.ref?' · undo':''}</small></div>${can?(undone.has(x.g)?'<span class="pill">Undone</span>':`<button type="button" class="ub" data-ug="${esc(x.g)}">${x.act==='Undone'?'Redo':'Undo'}</button>`):''}</div>`}).join(''):'<p class="cempty">Nothing recorded yet.</p>'};
+  $('#lgL').onclick=async ev=>{const b=ev.target.closest('[data-ug]');if(!b)return;if(b.dataset.sure!=='1'){b.dataset.lb=b.textContent;b.dataset.sure='1';b.textContent='Tap to confirm';b.classList.add('sure');setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent=b.dataset.lb||'Undo';b.classList.remove('sure')}},4000);return}
+    b.disabled=true;b.textContent='Undoing…';const g=b.dataset.ug;const ok=await undoGroup(g,L.filter(x=>x.g===g));if(ok){L.unshift({act:'Undone',ref:g,at:Date.now(),who:WHO,label:'',c:''});draw()}else{b.disabled=false;b.textContent=b.dataset.lb||'Undo'}};
   $('#lgQ').addEventListener('input',draw);$('#lgQ').addEventListener('keydown',ev=>{if(ev.key==='Enter')ev.preventDefault()});draw()}
 /* recycle bin */
 async function toTrash(c,x){if(!LCN[c]||c==='emails')return;const t={id:c+'__'+x.id,c,x,at:Date.now(),who:WHO};if(useDb)await db.doc('trash/'+t.id).set(t);const i=D.trash.findIndex(y=>y.id===t.id);i<0?D.trash.push(t):D.trash[i]=t;if(!useDb)saveLocal('trash')}
