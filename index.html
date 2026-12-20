@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://apis.google.com https://www.google.com https://static.cloudflareinsights.com 'sha256-1M1HnhQk5UNFgH84+Dm0EQF60obC8EOfurIWO0Swuwc=' 'sha256-3XYcsWuMninxF4mvhLujgVNEXT11hBhTYFrmL7vLLqI=' 'sha256-Y28gwtMIFishTrZ17nw4u3DNqh1tLYyC/wE92u5llBA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://script.google.com https://script.googleusercontent.com https://www.google.com https://cloudflareinsights.com; frame-src https://wirtualy-crm.firebaseapp.com https://www.google.com https://recaptcha.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://apis.google.com https://www.google.com https://static.cloudflareinsights.com 'sha256-1M1HnhQk5UNFgH84+Dm0EQF60obC8EOfurIWO0Swuwc=' 'sha256-3XYcsWuMninxF4mvhLujgVNEXT11hBhTYFrmL7vLLqI=' 'sha256-eeT0f8E9fMpusgHLIhqxv6r+6qAgjET8PT5OE1m48Sk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://script.google.com https://script.googleusercontent.com https://www.google.com https://cloudflareinsights.com; frame-src https://wirtualy-crm.firebaseapp.com https://www.google.com https://recaptcha.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wirtualy CRM</title>
 <meta name="claude:search" content="Wirtualy CRM: a small CRM with an admin portal and a vendor portal for vendors, customers, appointments and payments. Admins also get a revenue board, an ad spend tab with ROAS, cost per lead, cost per customer and channel performance, a 3D map of the region showing where customers come from as glowing gold and blue lights, and automatic thank-you emails with invoices when jobs are completed. It has a light and dark mode switch and opens on a dashboard of commission earned, commission collected and growth by day, week or month, with an Excel download, live Google Sheets sync, automatic review, follow-up, overdue-reminder and statement emails, a vendor scorecard, an activity log and a recycle bin. Black high-contrast glass layout with an electric cyan accent, like a supplier database with bookings, invoices and a marketing KPI dashboard; vendors sign in to see their own jobs and chat with the office.">
 <link rel="icon" type="image/png" href="icons/favicon-64.png">
@@ -73,6 +73,17 @@ button.okb{animation:okb .5s cubic-bezier(.2,.9,.3,1.5)}
 .lgi{animation:fade .3s both}
 input[type=checkbox]:checked{animation:okb .35s}
 .stat:active,.row:active{transform:scale(.99)}
+
+/* bigger phone bottom menu, clear of the iPhone home bar */
+@media(max-width:900px){
+ .side nav{padding:6px 8px max(16px,calc(env(safe-area-inset-bottom) + 6px))!important;touch-action:pan-x;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding-inline:16px;-webkit-overflow-scrolling:touch}
+ .side .tab{min-height:64px!important;font-size:12.5px!important;gap:5px!important;padding:6px 10px!important;scroll-snap-align:center;-webkit-tap-highlight-color:transparent}
+ .side .tab svg{width:26px!important;height:26px!important}
+ .shell{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
+ #addBtn,header.topbar #addBtn{bottom:calc(100px + env(safe-area-inset-bottom))!important}
+ .toast{bottom:calc(160px + env(safe-area-inset-bottom))!important}
+}
+@media(max-width:600px){.side .tab{min-width:82px!important}}
 </style>
 <script>try{if(localStorage.getItem('vendorcrm.theme')==='light')document.documentElement.dataset.ui='light'}catch(e){}</script>
 </head>
@@ -1204,6 +1215,10 @@ const RMo=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function flashRow(id){setTimeout(()=>{const r=document.querySelector(`#list .row[data-id="${CSS.escape(id)}"]`);if(r){r.classList.remove('flash');void r.offsetWidth;r.classList.add('flash');r.scrollIntoView({block:'nearest',behavior:RMo?'auto':'smooth'})}},60)}
 function burst(el){if(RMo||!el)return;const r=el.getBoundingClientRect();for(let k=0;k<10;k++){const p=document.createElement('i');p.className='bst';const a=k/10*Math.PI*2,d=28+Math.random()*22;p.style.cssText=`left:${r.left+r.width/2}px;top:${r.top+r.height/2}px;--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px`;document.body.appendChild(p);setTimeout(()=>p.remove(),700)}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="copy"]');if(b){const t=b.textContent;b.classList.add('okb');b.textContent='Copied ✓';setTimeout(()=>{if(b.isConnected){b.textContent=t;b.classList.remove('okb')}},1600)}},true);
+
+/* keep the open tab in view in the phone menu */
+function navCenter(){document.querySelectorAll('.side nav').forEach(n=>{if(n.scrollWidth<=n.clientWidth+2)return;const a=n.querySelector('.tab.on');if(!a)return;const x=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2;n.scrollTo({left:Math.max(0,x),behavior:RMo?'auto':'smooth'})})}
+addEventListener('hashchange',()=>setTimeout(navCenter,80));setTimeout(navCenter,600);
 const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n||10)}catch(e){}};
 async function copyText(txt){try{await navigator.clipboard.writeText(txt);return true}catch(e){try{const a=document.createElement('textarea');a.value=txt;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,txt.length);const ok=document.execCommand('copy');a.remove();return ok}catch(e2){return false}}}
 function uid(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
