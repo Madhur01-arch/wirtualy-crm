@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://apis.google.com https://www.google.com https://static.cloudflareinsights.com 'sha256-1M1HnhQk5UNFgH84+Dm0EQF60obC8EOfurIWO0Swuwc=' 'sha256-3XYcsWuMninxF4mvhLujgVNEXT11hBhTYFrmL7vLLqI=' 'sha256-a/mf0fEq5PgAwjQWtp3TpX+MSQoU2anc0c8iTg3I4o4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://script.google.com https://script.googleusercontent.com https://www.google.com https://cloudflareinsights.com; frame-src https://wirtualy-crm.firebaseapp.com https://www.google.com https://recaptcha.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://apis.google.com https://www.google.com https://static.cloudflareinsights.com 'sha256-1M1HnhQk5UNFgH84+Dm0EQF60obC8EOfurIWO0Swuwc=' 'sha256-3XYcsWuMninxF4mvhLujgVNEXT11hBhTYFrmL7vLLqI=' 'sha256-X9BU/CvqzOnrmz4y3826CyJwZ7f/4OiQmj96O3UTqBY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://script.google.com https://script.googleusercontent.com https://overpass-api.de https://overpass.kumi.systems https://www.google.com https://cloudflareinsights.com; frame-src https://wirtualy-crm.firebaseapp.com https://www.google.com https://recaptcha.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wirtualy CRM</title>
 <meta name="claude:search" content="Wirtualy CRM: a small CRM with an admin portal and a vendor portal for vendors, customers, appointments and payments. Admins also get a revenue board, an ad spend tab with ROAS, cost per lead, cost per customer and channel performance, a 3D map of the region showing where customers come from as glowing gold and blue lights, and automatic thank-you emails with invoices when jobs are completed. It has a light and dark mode switch and opens on a dashboard of commission earned, commission collected and growth by day, week or month, with an Excel download, live Google Sheets sync, automatic review, follow-up, overdue-reminder and statement emails, a vendor scorecard, an activity log and a recycle bin. Black high-contrast glass layout with an electric cyan accent, like a supplier database with bookings, invoices and a marketing KPI dashboard; vendors sign in to see their own jobs and chat with the office.">
@@ -929,6 +929,7 @@ input:focus,select:focus,textarea:focus{border-color:#00d4ff;box-shadow:0 0 0 4p
 .mlb{position:absolute;left:0;top:0;font-size:12px;font-weight:700;color:#fff;white-space:nowrap;padding:2px 9px;border-radius:99px;background:rgba(0,0,0,.6);border:1px solid rgba(255,200,61,.5);box-shadow:0 0 14px rgba(255,200,61,.22);will-change:transform;visibility:hidden}
 .mlb b{display:inline-block;background:#ffc83d;color:#000;border-radius:99px;padding:0 6px;margin-left:6px;font-size:11px;line-height:16px}
 .mlb.dim{background:none;border:0;color:rgba(255,255,255,.4);font-weight:600;font-size:11px}
+.mlb.lk{background:rgba(10,18,28,.72);border-color:rgba(255,255,255,.28);color:#e8f1f7;font-size:10.5px;font-weight:600;padding:1px 7px}
 .mlb.lm{background:rgba(8,40,52,.75);border-color:rgba(72,224,255,.6);box-shadow:0 0 14px rgba(72,224,255,.3);color:#bff6ff}
 .mctl{position:absolute;top:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 24px)}
 .mctl button{min-height:38px;font-size:13px;background:rgba(10,10,10,.72);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:0 13px}
@@ -2165,7 +2166,7 @@ function wfcCity(){
   const order=CITY.slice().sort((a,b)=>b[1]/b[2]-a[1]/a[2]);
   for(const [a,n,sp,hm] of order){const ll=AREA_LL[a];if(!ll)continue;const [cx,cz]=toXZ(...ll),ci=Math.round(cx/WCELL),cj=Math.round(cz/WCELL),Rd=1.9*sp,R=Math.ceil(Rd/WCELL),cells=[];
     for(let i=ci-R;i<=ci+R;i++)for(let j=cj-R;j<=cj+R;j++){const x=i*WCELL,z=j*WCELL,d=Math.hypot(x-cx,z-cz);if(d>Rd)continue;const k=K(i,j);if(G.has(k))continue;
-      if(inLake(LAT0-z/KY,LNG0+x/KX)){G.set(k,{i,j,m:1,w:1});continue}
+      if(inLake(LAT0-z/KY,LNG0+x/KX)||(DT.data&&dtIn(x,z))){G.set(k,{i,j,m:1,w:1});continue}
       const f=Math.exp(-(d*d)/(2*(sp*.62)**2)),c={i,j,m:65535,f,fh:Math.max(.08,1-d/sp*.45),a,hm,nz:r()*.5};G.set(k,c);cells.push(c)}
     const nb=(c,d)=>G.get(K(c.i+WDIR[d][0],c.j+WDIR[d][1]));
     const prop=st=>{while(st.length){const c=st.pop();for(let d=0;d<4;d++){const n=nb(c,d);if(!n||n.w)continue;let al=0;for(let t=0;t<16;t++)if(c.m>>t&1)al|=WCMP[d][t];const nm=n.m&al;if(nm!==n.m){n.m=nm||al;st.push(n)}}}};
@@ -2176,7 +2177,7 @@ function wfcCity(){
       let x=r()*tw,pick=0;for(let t=0;t<16;t++){x-=ws[t];if(x<=0&&ws[t]){pick=t;break}}best.m=1<<pick;stats.steps++;prop([best])}
     stats.cells+=cells.length}
   return {G,stats}}
-function mCity(T,S){
+function mCity(T,S0){const S=new T.Group();
   const r=mul(11),{G}=wfcCity(),lots=[],roads=[],parks=[],lp=[],lc=[];
   for(const c of G.values()){if(c.w)continue;const t=31-Math.clz32(c.m),x=c.i*WCELL,z=c.j*WCELL;
     if(t){roads.push([x,z,t]);if(r()<.55){lp.push(x+(r()-.5)*.08,.02,z+(r()-.5)*.08);const wm=r()<.75;lc.push(wm?1:.55,wm?.8:.8,wm?.5:1)}}
@@ -2201,8 +2202,48 @@ function mCity(T,S){
   for(const [a,n,sp] of CITY){if(n<150)continue;const [cx,cz]=toXZ(...AREA_LL[a]),pl=new T.Mesh(new T.PlaneGeometry(sp*5,sp*5),new T.MeshBasicMaterial({map:M.gR,color:0xff9a3c,transparent:true,opacity:.07+.13*Math.min(1,n/1500),blending:T.AdditiveBlending,depthWrite:false}));pl.rotation.x=-Math.PI/2;pl.position.set(cx,.045,cz);S.add(pl)}
   const lg=new T.BufferGeometry();lg.setAttribute('position',new T.Float32BufferAttribute(lp,3));lg.setAttribute('color',new T.Float32BufferAttribute(lc,3));
   S.add(new T.Points(lg,new T.PointsMaterial({size:.07,vertexColors:true,transparent:true,opacity:.6,depthWrite:false,blending:T.AdditiveBlending})));
-  M.cityN=B.length;mTower(T,S);
+  M.cityN=B.length;S0.add(S);return S;
 }
+/* real downtown Toronto: every building footprint and street from OpenStreetMap, loaded once and kept on the phone */
+const DT_BB=[43.6355,-79.4060,43.6680,-79.3580],DT_KEY='wirtualy.dt.v1',DT_VEX=3.41/.553,DT={data:null,busy:false,mesh:null};
+try{const v=localStorage.getItem(DT_KEY);if(v)DT.data=JSON.parse(v)}catch(e){}
+const DT_LM=[['First Canadian Place',43.64874,-79.38169,298],['Rogers Centre',43.64179,-79.38921,86],['Scotiabank Arena',43.64347,-79.37945,40],['Union Station',43.64516,-79.38023,30],['Fairmont Royal York',43.64594,-79.38132,124],['City Hall',43.65327,-79.38353,99],['Old City Hall',43.6525,-79.3820,104],['Eaton Centre',43.65423,-79.38077,40],['St. Lawrence Market',43.64882,-79.37164,20],["Ripley's Aquarium",43.64247,-79.38617,20],['Royal Ontario Museum',43.66772,-79.39472,40],['Flatiron Building',43.64870,-79.37440,20],['Art Gallery of Ontario',43.65364,-79.39253,30],['Queen’s Park',43.66263,-79.39169,40],['Aura',43.6595,-79.38286,272],['Roy Thomson Hall',43.64659,-79.38638,30],['Massey Hall',43.6541,-79.37901,30],['Harbourfront Centre',43.6387,-79.3817,15],['TIFF Lightbox',43.64682,-79.39039,50]];
+function dtIn(x,z){const [x0,z0]=toXZ(DT_BB[2],DT_BB[1]),[x1,z1]=toXZ(DT_BB[0],DT_BB[3]);return x>x0&&x<x1&&z>z0&&z<z1}
+function dtEncode(B,Hw){const LA0=43.651,LN0=-79.383,K1=KX*1000,K2=KY*1000,P=g=>[(g.lon-LN0)*K1,(LA0-g.lat)*K2];
+  const dp=(pts,eps)=>{if(pts.length<3)return pts;const keep=pts.map(()=>false);keep[0]=keep[pts.length-1]=true;const st=[[0,pts.length-1]];while(st.length){const [a,b]=st.pop();let md=0,mi=-1;const [x1,y1]=pts[a],[x2,y2]=pts[b],dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);for(let i=a+1;i<b;i++){const d=L<1e-6?Math.hypot(pts[i][0]-x1,pts[i][1]-y1):Math.abs(dy*pts[i][0]-dx*pts[i][1]+x2*y1-y2*x1)/L;if(d>md){md=d;mi=i}}if(md>eps&&mi>0){keep[mi]=true;st.push([a,mi],[mi,b])}}return pts.filter((_,i)=>keep[i])};
+  const area=r=>{let s=0;for(let i=0;i<r.length;i++){const [a,b]=r[i],[c,d]=r[(i+1)%r.length];s+=a*d-b*c}return s/2};
+  const hOf=t=>{let h=parseFloat(String(t.height||'').replace(',','.'));if(!(h>0)){const l=parseFloat(t['building:levels']);h=l>0?l*3.4+1:0}if(!(h>0)){const b=t.building;h=/^(house|garage|garages|shed|roof|kiosk)$/.test(b)?6:/church|cathedral/.test(b)?18:10}return Math.round(Math.min(h,600))};
+  const enc=(arr,head)=>{let s=[head],px=0,pz=0;arr.forEach(([x,z],i)=>{const qx=Math.round(x),qz=Math.round(z);s.push(i?qx-px:qx,i?qz-pz:qz);px=qx;pz=qz});return s.join(',')};
+  const b=[];for(const e of B){const t=e.tags||{};let rings=[];
+    if(e.type==='way'&&e.geometry)rings=[e.geometry];else if(e.type==='relation')rings=(e.members||[]).filter(m=>m.role==='outer'&&m.geometry&&m.geometry.length>3&&m.geometry[0].lat===m.geometry[m.geometry.length-1].lat).map(m=>m.geometry);
+    const h=hOf(t);for(const g of rings){let r=g.map(P);const f=r[0],l=r[r.length-1];if(r.length>1&&f[0]===l[0]&&f[1]===l[1])r.pop();if(r.length<3)continue;r=dp(r.concat([r[0]]),.9);r.pop();if(r.length<3)continue;const A=area(r);if(Math.abs(A)<35)continue;if(A<0)r.reverse();b.push(enc(r,h))}}
+  const RC={motorway:5,trunk:5,motorway_link:4,trunk_link:4,primary:3,primary_link:3,secondary:2,secondary_link:2,tertiary:2,residential:1,unclassified:1},rd=[];
+  for(const e of Hw){const t=e.tags||{},c=RC[t.highway];if(!c||!e.geometry||t.tunnel==='yes')continue;const r=dp(e.geometry.map(P),1.5);if(r.length>=2)rd.push(enc(r,c))}
+  return {o:[LA0,LN0],b:b.join(';'),r:rd.join(';'),at:Date.now()}}
+async function dtLoad(){if(DT.busy||DT.data)return;DT.busy=true;const bb=DT_BB.join(',');
+  const q1=`[out:json][timeout:120];(way["building"](${bb});relation["building"](${bb}););out tags geom;`,q2=`[out:json][timeout:120];way["highway"~"^(motorway|trunk|primary|secondary|tertiary|residential|unclassified|motorway_link|trunk_link|primary_link|secondary_link)$"](${bb});out tags geom;`;
+  for(const ep of ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter']){
+    try{const go=async q=>{const r=await fetch(ep,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});if(!r.ok)throw new Error('http '+r.status);return (await r.json()).elements||[]};
+      const [B,Hw]=await Promise.all([go(q1),go(q2)]);if(B.length<500)throw new Error('too few');DT.data=dtEncode(B,Hw);try{localStorage.setItem(DT_KEY,JSON.stringify(DT.data))}catch(e){}break}
+    catch(e){}}
+  DT.busy=false;if(DT.data&&M.S){if(M.city){M.S.remove(M.city);M.city.traverse(o=>{if(o.geometry)o.geometry.dispose()})}M.city=mCity(M.T,M.S);dtBuild();M.key='';if(tab==='map')renderMap()}}
+function dtBuild(){const T=M.T,S=M.S,d=DT.data;if(!T||!S||!d||DT.mesh)return;const [ox,oz]=toXZ(d.o[0],d.o[1]),pos=[],nor=[],col=[],bc=[],idx=[],c=new T.Color(),r=mul(23);let vi=0;
+  for(const rec of d.b.split(';')){const a=rec.split(',').map(Number),h=Math.max(.012,a[0]/1000*DT_VEX),pts=[];let x=0,z=0;for(let k=1;k+1<a.length;k+=2){x+=a[k];z+=a[k+1];pts.push([ox+x/1000,oz+z/1000])}if(pts.length<3)continue;
+    let cx=0,cz=0;pts.forEach(p=>{cx+=p[0];cz+=p[1]});cx/=pts.length;cz/=pts.length;c.setHSL(.57+r()*.05,.3,.15+r()*.13+Math.min(.14,h*.06));
+    const push=(px,py,pz,nx,ny,nz)=>{pos.push(px,py,pz);nor.push(nx,ny,nz);col.push(c.r,c.g,c.b);bc.push(cx,cz);return vi++};
+    for(let k=0;k<pts.length;k++){const [x1,z1]=pts[k],[x2,z2]=pts[(k+1)%pts.length];let nx=z2-z1,nz=-(x2-x1);const L=Math.hypot(nx,nz)||1;nx/=L;nz/=L;
+      const v0=push(x1,0,z1,nx,0,nz),v1=push(x2,0,z2,nx,0,nz),v2=push(x2,h,z2,nx,0,nz),v3=push(x1,h,z1,nx,0,nz);idx.push(v0,v2,v1,v0,v3,v2)}
+    const tri=T.ShapeUtils.triangulateShape(pts.map(p=>new T.Vector2(p[0],p[1])),[]),base=vi;pts.forEach(p=>push(p[0],h,p[1],0,1,0));tri.forEach(t=>idx.push(base+t[0],base+t[2],base+t[1]))}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setAttribute('bc',new T.Float32BufferAttribute(bc,2));g.setIndex(idx);
+  const m=new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.8,metalness:.2,side:T.DoubleSide});m.extensions={derivatives:true};m.onBeforeCompile=s=>{winShader(s);s.vertexShader='attribute vec2 bc;\n'+s.vertexShader.replace('vIP=mI[3].xz;','vIP=bc;')};
+  const mesh=new T.Mesh(g,m);S.add(mesh);DT.mesh=mesh;
+  const W={5:.03,4:.016,3:.024,2:.018,1:.011},rp=[],ri=[],lp=[];let rv=0;
+  for(const rec of d.r.split(';')){const a=rec.split(',').map(Number),w=(W[a[0]]||.01)/2,pts=[];let x=0,z=0;for(let k=1;k+1<a.length;k+=2){x+=a[k];z+=a[k+1];pts.push([ox+x/1000,oz+z/1000])}
+    for(let k=0;k+1<pts.length;k++){const [x1,z1]=pts[k],[x2,z2]=pts[k+1],dx=x2-x1,dz=z2-z1,L=Math.hypot(dx,dz)||1,px=-dz/L*w,pz=dx/L*w;rp.push(x1+px,.013,z1+pz,x1-px,.013,z1-pz,x2-px,.013,z2-pz,x2+px,.013,z2+pz);ri.push(rv,rv+1,rv+2,rv,rv+2,rv+3);rv+=4;
+      if(a[0]>=2)for(let s=0;s<L;s+=.07)lp.push(x1+dx*s/L+px*1.3,.02,z1+dz*s/L+pz*1.3)}}
+  const rg=new T.BufferGeometry();rg.setAttribute('position',new T.Float32BufferAttribute(rp,3));rg.setIndex(ri);S.add(new T.Mesh(rg,new T.MeshBasicMaterial({color:0x22405e,transparent:true,opacity:.9,depthWrite:false})));
+  const lg=new T.BufferGeometry();lg.setAttribute('position',new T.Float32BufferAttribute(lp,3));S.add(new T.Points(lg,new T.PointsMaterial({size:.045,color:0xffd28a,transparent:true,opacity:.7,depthWrite:false,blending:T.AdditiveBlending})));
+  M.key='';if(tab==='map')renderMap()}
 async function initMap(){
   M.st=1;
   try{await ensureThree()}catch(e){M.st=3;M.err='The 3D map could not load. Check your connection, then tap Refresh.';const m=$('#mMsg');if(m)m.textContent=M.err;return}
@@ -2220,7 +2261,7 @@ async function initMap(){
     const line=(pts,col,op)=>S.add(new T.Line(new T.BufferGeometry().setFromPoints(pts.map(([la,ln])=>{const [x,z]=toXZ(la,ln);return new T.Vector3(x,.06,z)})),new T.LineBasicMaterial({color:col,transparent:true,opacity:op})));
     line(SHORE.map(([ln,la])=>[la,ln]),0x2bb5d6,.8);HWY.forEach(p=>line(p,0x3d86ff,.5));
     const gr=new T.GridHelper(300,150,0x123040,0x0c1c26);gr.material.transparent=true;gr.material.opacity=.35;gr.position.y=.015;S.add(gr);
-    mCity(T,S);
+    M.city=mCity(T,S);mTower(T,S);if(DT.data)dtBuild();else dtLoad();
     const st=$('#mStage');if(st){st.prepend(R.domElement);$('#mMsg').hidden=true}
     mapRO=new ResizeObserver(mResize);if(st)mapRO.observe(st);mResize();
     mFly(MHOME[0],MHOME[1],130,true);setTimeout(()=>mFly(...MHOME),200);
@@ -2243,8 +2284,9 @@ function mLoop(t){
   if(!mRM&&M.halo){const s=Math.sin(t/480);M.halo.material.size=1.8+s*.45;M.tops.material.opacity=.75+s*.25;if(M.cnL)M.cnL.material.opacity=Math.sin(t/260)>0?1:.15;for(const r of M.rings||[]){const k=(t/2600+r.userData.ph)%1;r.scale.setScalar(.2+k*r.userData.s);r.material.opacity=.6*(1-k)}}
   M.R.render(M.S,M.C);
   const cv=M.R.domElement,W=cv.clientWidth,H=cv.clientHeight,v=M.v||(M.v=new M.T.Vector3());
-  for(const l of M.lbls){if(!l.el)continue;v.set(l.x,l.y,l.z);const d=v.distanceTo(M.C.position);v.project(M.C);
-    if(v.z>1||Math.abs(v.x)>1.1||Math.abs(v.y)>1.1||(!l.n&&!l.lm&&d>60)){l.el.style.visibility='hidden';continue}
+  const LKP=[];for(const l of M.lbls){if(!l.el)continue;v.set(l.x,l.y,l.z);const d=v.distanceTo(M.C.position);v.project(M.C);
+    if(v.z>1||Math.abs(v.x)>1.1||Math.abs(v.y)>1.1||(!l.n&&!l.lm&&!l.lk&&d>60)||(l.lk&&d>7.5)){l.el.style.visibility='hidden';continue}
+    if(l.lk){const sx=(v.x+1)/2*W,sy=(1-v.y)/2*H;if(LKP.some(q=>Math.abs(q[0]-sx)<110&&Math.abs(q[1]-sy)<22)){l.el.style.visibility='hidden';continue}LKP.push([sx,sy])}
     l.el.style.visibility='visible';l.el.style.transform=`translate(${((v.x+1)/2*W).toFixed(1)}px,${((1-v.y)/2*H).toFixed(1)}px) translate(-50%,-100%)`}
 }
 function mapData(L){
@@ -2268,6 +2310,7 @@ function mapData(L){
   M.lbls=Object.keys(AREA_LL).map(a=>{const [x,z]=toXZ(...AREA_LL[a]),c=cnt[a]||0;return{a,x,z,y:c?3.7:.4,n:c}});
   box.innerHTML=M.lbls.map(l=>`<span class="mlb${l.n?'':' dim'}">${esc(l.a)}${l.n?`<b>${l.n}</b>`:''}</span>`).join('');
   if(M.cn){M.lbls.push({a:'CN Tower',x:M.cn[0],z:M.cn[1],y:4.9,n:0,lm:1});box.insertAdjacentHTML('beforeend','<span class="mlb lm">CN Tower</span>')}
+  if(DT.mesh)DT_LM.forEach(([n,la,ln,h])=>{const [x,z]=toXZ(la,ln);M.lbls.push({a:n,x,z,y:h/1000*DT_VEX+.06,n:0,lk:1});box.insertAdjacentHTML('beforeend',`<span class="mlb lk">${esc(n)}</span>`)});
   M.lbls.forEach((l,i)=>l.el=box.children[i]);
 }
 function mPick(e){if(!M.C)return null;const r=M.R.domElement.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,v=new M.T.Vector3();let best=null,bd=26*26;
