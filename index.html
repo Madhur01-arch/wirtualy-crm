@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://apis.google.com https://www.google.com https://static.cloudflareinsights.com 'sha256-1M1HnhQk5UNFgH84+Dm0EQF60obC8EOfurIWO0Swuwc=' 'sha256-3XYcsWuMninxF4mvhLujgVNEXT11hBhTYFrmL7vLLqI=' 'sha256-1rJP+ytBaA4VzWtB+z6gTiDJiLSaIT3ZoYZLmcyHr80='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://script.google.com https://script.googleusercontent.com https://overpass-api.de https://overpass.kumi.systems https://www.google.com https://cloudflareinsights.com; frame-src https://wirtualy-crm.firebaseapp.com https://www.google.com https://recaptcha.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://apis.google.com https://www.google.com https://static.cloudflareinsights.com 'sha256-1M1HnhQk5UNFgH84+Dm0EQF60obC8EOfurIWO0Swuwc=' 'sha256-3XYcsWuMninxF4mvhLujgVNEXT11hBhTYFrmL7vLLqI=' 'sha256-oYADGNXu7knBNgOGZCS3BZwGzPfghblw6m8J/FgBtrI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://script.google.com https://script.googleusercontent.com https://overpass-api.de https://overpass.kumi.systems https://www.google.com https://cloudflareinsights.com; frame-src https://wirtualy-crm.firebaseapp.com https://www.google.com https://recaptcha.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wirtualy CRM</title>
 <meta name="claude:search" content="Wirtualy CRM: a small CRM with an admin portal and a vendor portal for vendors, customers, appointments and payments. Admins also get a revenue board, an ad spend tab with ROAS, cost per lead, cost per customer and channel performance, a 3D map of the region showing where customers come from as glowing gold and blue lights, and automatic thank-you emails with invoices when jobs are completed. It has a light and dark mode switch and opens on a dashboard of commission earned, commission collected and growth by day, week or month, with an Excel download, live Google Sheets sync, automatic review, follow-up, overdue-reminder and statement emails, a vendor scorecard, an activity log and a recycle bin. Black high-contrast glass layout with an electric cyan accent, like a supplier database with bookings, invoices and a marketing KPI dashboard; vendors sign in to see their own jobs and chat with the office.">
@@ -2069,7 +2069,7 @@ const GOLD=0xffc83d,BLUE=0x3da9ff,MHOME=[2,4,44];
 const mRM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const M={st:0,key:'',f:'all',src:'',shape:'sq',spin:!mRM,list:[],lbls:[],mk:[],fly:null,raf:0};
 let mapRO=null;
-const MFX={sh:true,wa:true};try{Object.assign(MFX,JSON.parse(localStorage.getItem('wirtualy.mapfx')||'{}'))}catch(e){}
+const MFX={sh:true,wa:true,pa:true};try{Object.assign(MFX,JSON.parse(localStorage.getItem('wirtualy.mapfx')||'{}'))}catch(e){}
 const mfxSave=()=>{try{localStorage.setItem('wirtualy.mapfx',JSON.stringify(MFX))}catch(e){}};
 function mapAll(){return D.customers.map(c=>{const a=areaOf(c);if(!a)return null;const [la,ln]=custLL(c,a),[x,z]=toXZ(la,ln);return{c,a,x,z,pay:mPaying(c.id),h:2.7+mul(h32(c.id))()*.8}}).filter(Boolean)}
 const mapFilt=all=>all.filter(p=>(!M.src||(M.src==='__none'?!p.c.source:p.c.source===M.src))&&(M.f==='all'||(M.f==='pay')===p.pay));
@@ -2078,7 +2078,7 @@ async function ensureThree(){if(!window.THREE)await loadJs('https://cdn.jsdelivr
 function renderMap(){
   const el=$('#ins');if(!el)return;
   if(!$('#mStage')){
-    el.innerHTML=`<div class="mapx"><div class="mhead"><h2 id="mH">Where your customers are</h2><p id="mHs"></p></div><div class="mgrid"><div class="mstage" id="mStage"><div id="mMsg">Loading 3D map…</div><div id="mLbl"></div><div class="mctl"><button type="button" id="mReset">Reset view</button><button type="button" id="mCN">CN Tower</button><button type="button" id="mSpin" aria-pressed="${M.spin}">Spin</button><button type="button" id="mShape">${M.shape==='sq'?'Show as dots':'Show as squares'}</button><button type="button" id="mShad" aria-pressed="${MFX.sh}">Shadows</button><button type="button" id="mWater" aria-pressed="${MFX.wa}">Water</button></div><div class="mlg"><span><i class="gd"></i>Booked a job</span><span><i class="bl2"></i>Lead, no job yet</span></div><div id="mTip" hidden></div></div><section class="icard mside" id="mSide"></section></div><p class="hint">A stylized 3D model of the GTA. Street-level map tiles can’t load inside a Claude artifact, so each customer is placed in their area. Drag to turn, scroll or pinch to zoom, tap a light for details. It updates live as customers are added.</p></div>`;
+    el.innerHTML=`<div class="mapx"><div class="mhead"><h2 id="mH">Where your customers are</h2><p id="mHs"></p></div><div class="mgrid"><div class="mstage" id="mStage"><div id="mMsg">Loading 3D map…</div><div id="mLbl"></div><div class="mctl"><button type="button" id="mReset">Reset view</button><button type="button" id="mCN">CN Tower</button><button type="button" id="mSpin" aria-pressed="${M.spin}">Spin</button><button type="button" id="mShape">${M.shape==='sq'?'Show as dots':'Show as squares'}</button><button type="button" id="mShad" aria-pressed="${MFX.sh}">Shadows</button><button type="button" id="mWater" aria-pressed="${MFX.wa}">Water</button><button type="button" id="mPart" aria-pressed="${MFX.pa}">Particles</button></div><div class="mlg"><span><i class="gd"></i>Booked a job</span><span><i class="bl2"></i>Lead, no job yet</span></div><div id="mTip" hidden></div></div><section class="icard mside" id="mSide"></section></div><p class="hint">A stylized 3D model of the GTA. Street-level map tiles can’t load inside a Claude artifact, so each customer is placed in their area. Drag to turn, scroll or pinch to zoom, tap a light for details. It updates live as customers are added.</p></div>`;
     M.key='';
     if(M.R){const st=$('#mStage');st.prepend(M.R.domElement);$('#mMsg').hidden=true;if(mapRO){mapRO.disconnect();mapRO.observe(st)}}
     if(M.st===3)$('#mMsg').textContent=M.err||'The 3D map could not load.';
@@ -2246,15 +2246,54 @@ function dtBuild(){const T=M.T,S=M.S,d=DT.data;if(!T||!S||!d||DT.mesh)return;con
   const rg=new T.BufferGeometry();rg.setAttribute('position',new T.Float32BufferAttribute(rp,3));rg.setIndex(ri);S.add(new T.Mesh(rg,new T.MeshBasicMaterial({color:0x22405e,transparent:true,opacity:.9,depthWrite:false})));
   const lg=new T.BufferGeometry();lg.setAttribute('position',new T.Float32BufferAttribute(lp,3));S.add(new T.Points(lg,new T.PointsMaterial({size:.045,color:0xffd28a,transparent:true,opacity:.7,depthWrite:false,blending:T.AdditiveBlending})));
   M.key='';if(tab==='map')renderMap()}
+/* real mirror reflection of the buildings in the lake: the city is drawn upside-down from below the water into a half-size image, then rippled by the waves */
+function mReflect(){const T=M.T,lk=M.lk;if(!lk||lk.material!==M.lkWater||!MFX.wa)return;
+  const W=M.R.domElement.width,H=M.R.domElement.height,rw=Math.max(256,Math.round(W*.5)),rh=Math.max(256,Math.round(H*.5));
+  if(!M.rt){M.rt=new T.WebGLRenderTarget(rw,rh,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,format:T.RGBAFormat});M.vc=new T.PerspectiveCamera();M.rTmp={n:new T.Vector3(),rp:new T.Vector3(),cp:new T.Vector3(),rm:new T.Matrix4(),la:new T.Vector3(),v:new T.Vector3(),tg:new T.Vector3(),pl:new T.Plane(),cl:new T.Vector4(),q:new T.Vector4(),tm:new T.Matrix4()}}
+  else if(M.rt.width!==rw||M.rt.height!==rh)M.rt.setSize(rw,rh);
+  M.rf=(M.rf||0)+1;const ck=M.C.matrixWorld.elements.join(',');if(M.rDone&&ck===M.rCk&&M.rf%12)return;if(M.rDone&&ck!==M.rCk&&M.rf%2)return;M.rCk=ck;
+  const k=M.rTmp,C=M.C,vc=M.vc;lk.updateMatrixWorld();
+  k.rp.setFromMatrixPosition(lk.matrixWorld);k.cp.setFromMatrixPosition(C.matrixWorld);k.rm.extractRotation(lk.matrixWorld);k.n.set(0,0,1).applyMatrix4(k.rm);
+  k.v.subVectors(k.rp,k.cp);if(k.v.dot(k.n)>0)return;k.v.reflect(k.n).negate().add(k.rp);
+  k.rm.extractRotation(C.matrixWorld);k.la.set(0,0,-1).applyMatrix4(k.rm).add(k.cp);k.tg.subVectors(k.rp,k.la).reflect(k.n).negate().add(k.rp);
+  vc.position.copy(k.v);vc.up.set(0,1,0).applyMatrix4(k.rm).reflect(k.n);vc.lookAt(k.tg);vc.far=C.far;vc.near=C.near;vc.updateMatrixWorld();vc.projectionMatrix.copy(C.projectionMatrix);
+  k.tm.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(vc.projectionMatrix).multiply(vc.matrixWorldInverse).multiply(lk.matrixWorld);
+  k.pl.setFromNormalAndCoplanarPoint(k.n,k.rp).applyMatrix4(vc.matrixWorldInverse);k.cl.set(k.pl.normal.x,k.pl.normal.y,k.pl.normal.z,k.pl.constant);
+  const pm=vc.projectionMatrix.elements;k.q.set((Math.sign(k.cl.x)+pm[8])/pm[0],(Math.sign(k.cl.y)+pm[9])/pm[5],-1,(1+pm[10])/pm[14]);k.cl.multiplyScalar(2/k.cl.dot(k.q));pm[2]=k.cl.x;pm[6]=k.cl.y;pm[10]=k.cl.z+1-.003;pm[14]=k.cl.w;
+  const u=M.lkWater.uniforms;u.uTM.value.copy(k.tm);u.tRefl.value=M.rt.texture;u.uRo.value=1;
+  const sv=[lk.visible,M.snow&&M.snow.visible,M.shp&&M.shp.visible],R=M.R;lk.visible=false;if(M.snow)M.snow.visible=false;if(M.shp)M.shp.visible=false;
+  const ot=R.getRenderTarget();R.setRenderTarget(M.rt);R.clear();R.render(M.S,vc);R.setRenderTarget(ot);
+  lk.visible=sv[0];if(M.snow)M.snow.visible=sv[1];if(M.shp)M.shp.visible=sv[2];M.rDone=1;M.rDirty=0}
+/* particle systems: snow drifting around the view, and sparks rising from every customer pin */
+function snowMat(T){return new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uT:{value:0},uC:{value:new T.Vector3()},uR:{value:4},uS:{value:600}},
+  vertexShader:`attribute float aS;uniform float uT;uniform vec3 uC;uniform float uR;uniform float uS;varying float vA;
+void main(){float s=aS,H=max(1.6,uR*.9);vec3 p=position;float y=fract(p.y-uT*(.035+.04*s))*H;
+  vec2 xz=p.xz*uR+vec2(sin(uT*.6+s*6.28),cos(uT*.45+s*9.1))*uR*.04;
+  vec4 mv=viewMatrix*vec4(uC.x+xz.x,y,uC.z+xz.y,1.);gl_Position=projectionMatrix*mv;
+  gl_PointSize=clamp(uS*uR*.0065*(.55+s)/max(-mv.z,.01),1.,18.);
+  vA=(.35+.5*s)*smoothstep(0.,.12*H,y)*smoothstep(H,.75*H,y)*smoothstep(uR*3.,uR*.4,-mv.z);}`,
+  fragmentShader:`varying float vA;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(vec3(.93,.97,1.),vA*smoothstep(.5,.05,d));}`})}
+function sparkMat(T){return new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{uT:{value:0},uS:{value:600}},
+  vertexShader:`attribute vec3 aP;attribute float aS;attribute vec3 aC;uniform float uT;uniform float uS;varying float vA;varying vec3 vC;
+void main(){float l=fract(uT*(.18+.12*fract(aS*7.3))+aS);float a=aS*61.+uT*(.6+aS);float r=.06+.55*l;
+  vec3 w=vec3(aP.x+cos(a)*r,.08+l*aP.z*1.08,aP.y+sin(a)*r);vec4 mv=viewMatrix*vec4(w,1.);gl_Position=projectionMatrix*mv;
+  gl_PointSize=clamp(uS*.09*(1.-l*.45)/max(-mv.z,.01),1.5,28.);vA=sin(l*3.14159)*.9;vC=aC;}`,
+  fragmentShader:`varying float vA;varying vec3 vC;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(mix(vC,vec3(1.),.35)*vA*smoothstep(.5,0.,d)*1.4,1.);}`})}
+function mSnow(T,S){const N=matchMedia('(max-width:700px)').matches?2200:3500,pos=[],sd=[],r=mul(41);for(let i=0;i<N;i++){pos.push(r()*2-1,r(),r()*2-1);sd.push(r())}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('aS',new T.Float32BufferAttribute(sd,1));
+  const p=new T.Points(g,snowMat(T));p.frustumCulled=false;p.renderOrder=20;p.visible=MFX.pa;S.add(p);M.snow=p}
 /* shadows follow what you are looking at; the shadow map only redraws when the view moves */
 function mFx(t){const dl=M.dl;if(dl&&dl.castShadow){const q=M.O.target,d=M.C.position.distanceTo(q),sz=Math.min(16,Math.max(1.6,d*.75)),k=M.shK||(M.shK={x:1e9,z:0,s:0});
     if(Math.abs(q.x-k.x)>sz*.15||Math.abs(q.z-k.z)>sz*.15||Math.abs(sz-k.s)>k.s*.2){k.x=q.x;k.z=q.z;k.s=sz;const c=dl.shadow.camera;c.left=c.bottom=-sz;c.right=c.top=sz;c.updateProjectionMatrix();
       dl.position.set(q.x-18,32,q.z+14);dl.target.position.set(q.x,0,q.z);dl.target.updateMatrixWorld();M.R.shadowMap.needsUpdate=true}}
-  if(M.lk&&M.lk.material===M.lkWater&&!mRM)M.lkWater.uniforms.uT.value=t/1000}
+  if(M.lk&&M.lk.material===M.lkWater&&!mRM)M.lkWater.uniforms.uT.value=t/1000;
+  const pxS=M.R.domElement.height/(2*Math.tan(M.C.fov*Math.PI/360)),tt=mRM?0:t/1000;
+  if(M.snow&&M.snow.visible){const u=M.snow.material.uniforms,q=M.O.target;u.uT.value=tt;u.uC.value.set(q.x,0,q.z);u.uR.value=Math.min(25,Math.max(1.2,M.C.position.distanceTo(q)*.6));u.uS.value=pxS}
+  if(M.sparks&&M.sparks.visible){const u=M.sparks.material.uniforms;u.uT.value=tt;u.uS.value=pxS}}
 /* animated lake: rolling waves, sky reflection at grazing angles, moon glint and city-light sparkles */
-function waterMat(T){return new T.ShaderMaterial({uniforms:{uT:{value:0},uFog:{value:new T.Color(0x071120)},uFN:{value:40},uFF:{value:140}},
-  vertexShader:'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
-  fragmentShader:`uniform float uT;uniform vec3 uFog;uniform float uFN;uniform float uFF;varying vec3 vW;
+function waterMat(T){return new T.ShaderMaterial({uniforms:{uT:{value:0},uFog:{value:new T.Color(0x071120)},uFN:{value:40},uFF:{value:140},uCity:{value:new T.Vector2(...toXZ(43.648,-79.383))},tRefl:{value:null},uTM:{value:new T.Matrix4()},uRo:{value:0}},
+  vertexShader:'uniform mat4 uTM;varying vec3 vW;varying vec4 vRP;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vRP=uTM*vec4(position,1.);gl_Position=projectionMatrix*viewMatrix*w;}',
+  fragmentShader:`uniform float uT;uniform vec3 uFog;uniform float uFN;uniform float uFF;uniform vec2 uCity;uniform sampler2D tRefl;uniform float uRo;varying vec3 vW;varying vec4 vRP;
 float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+1.),f.x),f.y);}
 void main(){vec2 p=vW.xz;float t=uT;
@@ -2267,9 +2306,15 @@ void main(){vec2 p=vW.xz;float t=uT;
   float fr=pow(1.-max(dot(N,V),0.),3.);
   vec3 deep=vec3(.02,.09,.16),sky=vec3(.12,.27,.43);
   vec3 col=mix(deep,sky,.12+fr*.85);
+  if(uRo>.5){vec4 rp=vRP;rp.xy+=g*.018*rp.w;vec3 rc=texture2DProj(tRefl,rp).rgb;float rk=.42+.5*fr;col=mix(col,rc*vec3(.85,.92,1.)+deep*.3,rk);}
   vec3 Rf=reflect(-V,N);vec3 L=normalize(vec3(-.4,.22,-.9));
-  col+=vec3(1.,.82,.55)*pow(max(dot(Rf,L),0.),180.)*1.4;vec3 L2=normalize(vec3(.3,.5,-.8));col+=vec3(.7,.85,1.)*pow(max(dot(Rf,L2),0.),400.)*.8;
+  col+=vec3(1.,.82,.55)*pow(max(dot(Rf,L),0.),180.)*mix(1.4,.55,uRo);vec3 L2=normalize(vec3(.3,.5,-.8));col+=vec3(.7,.85,1.)*pow(max(dot(Rf,L2),0.),400.)*.8;
   float sp=step(.982,vn(p*55.+vec2(t*.9,t*.5)))*(.5+.5*fr);col+=vec3(1.,.8,.5)*sp*.8;
+  vec2 dc=uCity-p;float dl=length(dc);vec2 rr=normalize(Rf.xz+1e-5);float al=dot(rr,dc/dl);
+  float streak=pow(max(al,0.),mix(30.,400.,smoothstep(1.,14.,dl)))*smoothstep(18.,1.5,dl)*(1.-smoothstep(.05,.45,Rf.y));
+  float flick=.55+.45*vn(vec2(dot(normalize(vec2(-dc.y,dc.x)),p)*40.,t*1.5));
+  col+=mix(vec3(1.,.72,.38),vec3(.55,.75,1.),vn(p*3.))*streak*flick*mix(1.3,.35,uRo);
+  float caus=pow(abs(sin(vn(p*6.+t*.3)*12.)),18.);col+=vec3(.2,.45,.6)*caus*.045*(1.-fr);
   float d=length(vW-cameraPosition);col=mix(col,uFog,smoothstep(uFN,uFF,d));
   gl_FragColor=vec4(col,1.);}`})}
 async function initMap(){
@@ -2290,7 +2335,7 @@ async function initMap(){
     const line=(pts,col,op)=>S.add(new T.Line(new T.BufferGeometry().setFromPoints(pts.map(([la,ln])=>{const [x,z]=toXZ(la,ln);return new T.Vector3(x,.06,z)})),new T.LineBasicMaterial({color:col,transparent:true,opacity:op})));
     line(SHORE.map(([ln,la])=>[la,ln]),0x2bb5d6,.8);HWY.forEach(p=>line(p,0x3d86ff,.5));
     const gr=new T.GridHelper(300,150,0x123040,0x0c1c26);gr.material.transparent=true;gr.material.opacity=.35;gr.position.y=.015;S.add(gr);
-    M.city=mCity(T,S);mTower(T,S);if(DT.data)dtBuild();else dtLoad();
+    M.city=mCity(T,S);mTower(T,S);mSnow(T,S);if(DT.data)dtBuild();else dtLoad();
     const st=$('#mStage');if(st){st.prepend(R.domElement);$('#mMsg').hidden=true}
     mapRO=new ResizeObserver(mResize);if(st)mapRO.observe(st);mResize();
     mFly(MHOME[0],MHOME[1],130,true);setTimeout(()=>mFly(...MHOME),200);
@@ -2311,7 +2356,7 @@ function mLoop(t){
   if(M.fly){const f=M.fly,k=Math.min(1,Math.max(0,(t-f.t0)/f.d)),e=1-(1-k)**3;M.C.position.lerpVectors(f.p0,f.p1,e);M.O.target.lerpVectors(f.q0,f.q1,e);if(k>=1)M.fly=null}
   M.O.update();mFx(t);
   if(!mRM&&M.halo){const s=Math.sin(t/480);M.halo.material.size=1.8+s*.45;M.tops.material.opacity=.75+s*.25;if(M.cnL)M.cnL.material.opacity=Math.sin(t/260)>0?1:.15;for(const r of M.rings||[]){const k=(t/2600+r.userData.ph)%1;r.scale.setScalar(.2+k*r.userData.s);r.material.opacity=.6*(1-k)}}
-  M.R.render(M.S,M.C);
+  mReflect();M.R.render(M.S,M.C);
   const cv=M.R.domElement,W=cv.clientWidth,H=cv.clientHeight,v=M.v||(M.v=new M.T.Vector3());
   const LKP=[];for(const l of M.lbls){if(!l.el)continue;v.set(l.x,l.y,l.z);const d=v.distanceTo(M.C.position);v.project(M.C);
     if(v.z>1||Math.abs(v.x)>1.1||Math.abs(v.y)>1.1||(!l.n&&!l.lm&&!l.lk&&d>60)||(l.lk&&d>7.5)){l.el.style.visibility='hidden';continue}
@@ -2333,6 +2378,9 @@ function mapData(L){
     return new T.Points(g,new T.PointsMaterial({size,map:tex,vertexColors:true,transparent:true,depthWrite:false,depthTest:dt,blending:T.AdditiveBlending}))};
   const halo=pts(base,1.8,M.gR,true),tops=pts(top,M.shape==='sq'?1.1:.9,M.shape==='sq'?M.gS:M.gR,false);tops.renderOrder=10;
   [pads,beams,halo,tops].forEach(x=>{S.add(x);M.mk.push(x)});M.halo=halo;M.tops=tops;
+  {const K=22,aP=[],aS=[],aC=[],ps=[],r=mul(5);L.forEach(p=>{const c=new T.Color(p.pay?GOLD:BLUE);for(let k=0;k<K;k++){aP.push(p.x,p.z,p.h);aS.push(r());aC.push(c.r,c.g,c.b);ps.push(p.x,0,p.z)}});
+    const sg=new T.BufferGeometry();sg.setAttribute('position',new T.Float32BufferAttribute(ps.length?ps:[0,0,0],3));sg.setAttribute('aP',new T.Float32BufferAttribute(aP.length?aP:[0,0,0],3));sg.setAttribute('aS',new T.Float32BufferAttribute(aS.length?aS:[0],1));sg.setAttribute('aC',new T.Float32BufferAttribute(aC.length?aC:[0,0,0],3));
+    const sp=new T.Points(sg,sparkMat(T));sp.frustumCulled=false;sp.visible=MFX.pa&&L.length>0;sp.renderOrder=9;S.add(sp);M.mk.push(sp);M.sparks=sp}
   const rgg=new T.RingGeometry(.85,1,48);rgg.rotateX(-Math.PI/2);const ac={};L.forEach(p=>{const q=ac[p.a]||(ac[p.a]={n:0,pay:0});q.n++;if(p.pay)q.pay++});M.rings=[];
   Object.entries(ac).forEach(([a,q],i)=>{const [x,z]=toXZ(...AREA_LL[a]),rm=new T.Mesh(rgg,new T.MeshBasicMaterial({color:q.pay?GOLD:BLUE,transparent:true,opacity:.5,blending:T.AdditiveBlending,depthWrite:false}));rm.position.set(x,.09,z);rm.userData={s:1.2+Math.sqrt(q.n)*1.1,ph:i*.37};rm.scale.setScalar(rm.userData.s*.6);S.add(rm);M.mk.push(rm);M.rings.push(rm)});
   const box=$('#mLbl');if(!box)return;const cnt={};L.forEach(p=>cnt[p.a]=(cnt[p.a]||0)+1);
@@ -2355,7 +2403,8 @@ document.addEventListener('click',e=>{if(tab!=='map')return;const t=e.target;
   if(t.closest('#mCN')){if(M.cn){const [x,z]=M.cn;M.fly=null;mFly(x,z,8.5)}return}
   const sp=t.closest('#mSpin');if(sp){M.spin=!M.spin;if(M.O)M.O.autoRotate=M.spin;sp.setAttribute('aria-pressed',M.spin);return}
   const sb=t.closest('#mShad');if(sb){MFX.sh=!MFX.sh;mfxSave();sb.setAttribute('aria-pressed',MFX.sh);if(M.dl){M.dl.castShadow=MFX.sh;M.shp.visible=MFX.sh;M.shK=null;M.R.shadowMap.needsUpdate=true}return}
-  const wb=t.closest('#mWater');if(wb){MFX.wa=!MFX.wa;mfxSave();wb.setAttribute('aria-pressed',MFX.wa);if(M.lk)M.lk.material=MFX.wa?M.lkWater:M.lkFlat;return}
+  const pb=t.closest('#mPart');if(pb){MFX.pa=!MFX.pa;mfxSave();pb.setAttribute('aria-pressed',MFX.pa);if(M.snow)M.snow.visible=MFX.pa;if(M.sparks)M.sparks.visible=MFX.pa;return}
+  const wb=t.closest('#mWater');if(wb){MFX.wa=!MFX.wa;mfxSave();wb.setAttribute('aria-pressed',MFX.wa);if(M.lk)M.lk.material=MFX.wa?M.lkWater:M.lkFlat;M.rDone=0;return}
   const sh=t.closest('#mShape');if(sh){M.shape=M.shape==='sq'?'dot':'sq';sh.textContent=M.shape==='sq'?'Show as dots':'Show as squares';renderMap();return}
   if(t.closest('#mTip .x')){$('#mTip').hidden=true;return}
   const o=t.closest('[data-mopen]');if(o){history.replaceState(null,'','#customers');go('customers',o.dataset.mopen);if(narrow())document.body.classList.add('det')}});
